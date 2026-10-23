@@ -54,14 +54,14 @@ function verifyToken(token: string): { userId: string } | null {
 }
 
 export async function getSession(): Promise<{ user: Profile } | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  if (!token) return null;
+
+  const verified = verifyToken(token);
+  if (!verified) return null;
+
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-    if (!token) return null;
-
-    const verified = verifyToken(token);
-    if (!verified) return null;
-
     const [profile] = await db
       .select()
       .from(profiles)
@@ -72,7 +72,7 @@ export async function getSession(): Promise<{ user: Profile } | null> {
 
     return { user: profile };
   } catch (error) {
-    console.error("Session lookup error:", error);
+    console.error("Session profile DB lookup error:", error);
     return null;
   }
 }

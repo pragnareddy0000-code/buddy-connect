@@ -58,9 +58,10 @@ export async function GET(request: NextRequest) {
     certificateType: certRow.cert.certificateType,
     generatedAt: certRow.cert.generatedAt,
     recipient: {
-      name: certRow.participant.name,
+      name: certRow.cert.recipientName || certRow.participant.name,
       college: certRow.participant.college,
-      rollNumber: certRow.participant.rollNumber,
+      rollNumber:
+        certRow.cert.recipientRollNumber || certRow.participant.rollNumber,
     },
     event: {
       name: certRow.event.name,

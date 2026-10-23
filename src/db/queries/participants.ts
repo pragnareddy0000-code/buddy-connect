@@ -71,14 +71,17 @@ export async function getCertificatesByParticipant(participantId: string) {
     .select({
       certificate: certificates,
       event: events,
+      registration: registrations,
     })
     .from(certificates)
     .innerJoin(events, eq(certificates.eventId, events.id))
+    .leftJoin(registrations, eq(certificates.registrationId, registrations.id))
     .where(eq(certificates.participantId, participantId))
     .orderBy(desc(certificates.generatedAt));
 
   return rows.map((r) => ({
     ...r.certificate,
     event: r.event,
+    registration: r.registration,
   }));
 }

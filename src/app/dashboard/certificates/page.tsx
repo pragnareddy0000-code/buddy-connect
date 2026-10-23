@@ -115,9 +115,22 @@ export default async function CertificatesPage() {
             >
               <div>
                 <div className="flex justify-between items-center mb-3">
-                  <span className="text-[11px] font-bold tracking-wider text-[#E5BE45] uppercase">
-                    {cert.certificateType} CERTIFICATE
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold tracking-wider text-[#E5BE45] uppercase">
+                      {cert.certificateType} CERTIFICATE
+                    </span>
+                    {cert.registration?.registrationType === "TEAM" && (
+                      <span
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                          !cert.registrationMemberId
+                            ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                            : "bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                        }`}
+                      >
+                        {!cert.registrationMemberId ? "Team Leader" : "Team Member"}
+                      </span>
+                    )}
+                  </div>
                   <span className="font-mono text-[10px] text-[#FFF9EF]/50">
                     ID: {cert.certificateId}
                   </span>
@@ -127,9 +140,27 @@ export default async function CertificatesPage() {
                   {cert.event.name}
                 </h3>
 
-                <p className="text-xs text-[#FFF9EF]/70 mb-4">
-                  Issued to: <strong className="text-white">{user.name}</strong>
-                </p>
+                <div className="text-xs text-[#FFF9EF]/70 mb-4 space-y-1">
+                  <p>
+                    Issued to:{" "}
+                    <strong className="text-white">
+                      {cert.recipientName || user.name}
+                    </strong>
+                  </p>
+                  {(cert.recipientRollNumber || user.rollNumber) && (
+                    <p className="text-[11px] text-[#FFF9EF]/50">
+                      Roll Number:{" "}
+                      <span className="text-[#FFF9EF]/80">
+                        {cert.recipientRollNumber || user.rollNumber}
+                      </span>
+                    </p>
+                  )}
+                  {cert.registration?.teamName && (
+                    <p className="text-[11px] text-[#E5BE45]/80">
+                      Team: {cert.registration.teamName}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="pt-4 border-t border-white/10 flex justify-between items-center">

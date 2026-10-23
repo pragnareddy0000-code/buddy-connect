@@ -1,8 +1,15 @@
 "use server";
 
 import { db } from "@/db";
-import { certificates, events, profiles, registrations, results } from "@/db/schema";
-import { eq, and } from "drizzle-orm";
+import {
+  certificates,
+  events,
+  profiles,
+  registrations,
+  registrationMembers,
+  results,
+} from "@/db/schema";
+import { eq, and, or } from "drizzle-orm";
 import { requireAuth, requireManager } from "@/lib/auth/permissions";
 import { generateCertificatePdfBuffer } from "@/lib/certificates/generator";
 import { uploadCertificatePdf } from "@/lib/storage/certificates";
@@ -15,23 +22,7 @@ export async function generateParticipantCertificateAction(
   const user = await requireAuth();
   const targetParticipantId = participantId || user.id;
 
-  // Check if certificate already exists
-  const [existing] = await db
-    .select()
-    .from(certificates)
-    .where(
-      and(
-        eq(certificates.eventId, eventId),
-        eq(certificates.participantId, targetParticipantId)
-      )
-    )
-    .limit(1);
-
-  if (existing) {
-    return { success: true, certificate: existing };
-  }
-
-  // Fetch event and participant
+  // Fetch event
   const [event] = await db
     .select()
     .from(events)
@@ -42,6 +33,7 @@ export async function generateParticipantCertificateAction(
     return { error: "Event not found." };
   }
 
+  // Fetch target participant (solo participant or team captain/leader profile)
   const [participant] = await db
     .select()
     .from(profiles)
@@ -64,14 +56,21 @@ export async function generateParticipantCertificateAction(
     )
     .limit(1);
 
-  // Check results for winner status
+  if (!registration) {
+    return { error: "Registration not found." };
+  }
+
+  // Check results for winner status (by registrationId or participantId)
   const [winnerResult] = await db
     .select()
     .from(results)
     .where(
       and(
         eq(results.eventId, eventId),
-        eq(results.participantId, targetParticipantId)
+        or(
+          eq(results.registrationId, registration.id),
+          eq(results.participantId, targetParticipantId)
+        )
       )
     )
     .limit(1);
@@ -91,45 +90,129 @@ export async function generateParticipantCertificateAction(
         : `Rank ${winnerResult.position}`;
   }
 
-  const certRand = Math.random().toString(36).substring(2, 8).toUpperCase();
-  const certificateId = `AAROH26-${event.category.substring(0, 3)}-${certRand}`;
+  // Fetch all existing certificates for this registration to ensure strict idempotency
+  const existingCerts = await db
+    .select()
+    .from(certificates)
+    .where(
+      and(
+        eq(certificates.eventId, eventId),
+        eq(certificates.registrationId, registration.id)
+      )
+    );
 
-  // Generate PDF Buffer
-  const pdfBuffer = await generateCertificatePdfBuffer({
-    certificateId,
-    certificateType,
-    recipientName: participant.name,
-    college: participant.college,
-    rollNumber: participant.rollNumber,
-    eventName: event.name,
-    category: event.category,
-    eventDate: new Date(event.eventDate).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }),
-    positionText,
-  });
+  const createdCertificates = [];
 
-  // Upload to Neon Object Storage (aaroh-public)
-  const storagePath = await uploadCertificatePdf(certificateId, pdfBuffer);
+  // 1. Leader / Solo Participant Certificate (registrationMemberId is null)
+  const leaderCert = existingCerts.find(
+    (c) =>
+      c.registrationMemberId === null ||
+      (!c.registrationMemberId && c.participantId === targetParticipantId)
+  );
 
-  // Insert into certificates table
-  const [newCert] = await db
-    .insert(certificates)
-    .values({
-      eventId: event.id,
-      participantId: participant.id,
-      registrationId: registration?.id || null,
-      certificateType,
+  if (!leaderCert) {
+    const certRand = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const certificateId = `AAROH26-${event.category.substring(0, 3)}-${certRand}`;
+
+    const pdfBuffer = await generateCertificatePdfBuffer({
       certificateId,
-      storagePath,
-    })
-    .returning();
+      recipientName: participant.name,
+      rollNumber: participant.rollNumber,
+      eventName: event.name,
+      certificateType,
+      category: event.category,
+      eventDate: new Date(event.eventDate).toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+      positionText,
+    });
+
+    const storagePath = await uploadCertificatePdf(certificateId, pdfBuffer);
+
+    const [newCert] = await db
+      .insert(certificates)
+      .values({
+        eventId: event.id,
+        participantId: targetParticipantId,
+        registrationId: registration.id,
+        registrationMemberId: null,
+        recipientName: participant.name,
+        recipientRollNumber: participant.rollNumber || null,
+        certificateType,
+        certificateId,
+        storagePath,
+      })
+      .returning();
+
+    createdCertificates.push(newCert);
+  } else {
+    createdCertificates.push(leaderCert);
+  }
+
+  // 2. If TEAM registration, process each member in registration_members
+  if (registration.registrationType === "TEAM") {
+    const members = await db
+      .select()
+      .from(registrationMembers)
+      .where(eq(registrationMembers.registrationId, registration.id));
+
+    for (const member of members) {
+      const memberCert = existingCerts.find(
+        (c) => c.registrationMemberId === member.id
+      );
+
+      if (!memberCert) {
+        const certRand = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const certificateId = `AAROH26-${event.category.substring(0, 3)}-${certRand}`;
+
+        const pdfBuffer = await generateCertificatePdfBuffer({
+          certificateId,
+          recipientName: member.name,
+          rollNumber: member.rollNumber,
+          eventName: event.name,
+          certificateType,
+          category: event.category,
+          eventDate: new Date(event.eventDate).toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }),
+          positionText,
+        });
+
+        const storagePath = await uploadCertificatePdf(certificateId, pdfBuffer);
+
+        const [newMemberCert] = await db
+          .insert(certificates)
+          .values({
+            eventId: event.id,
+            participantId: targetParticipantId, // Owned by leader so leader can view & download
+            registrationId: registration.id,
+            registrationMemberId: member.id,
+            recipientName: member.name,
+            recipientRollNumber: member.rollNumber || null,
+            certificateType,
+            certificateId,
+            storagePath,
+          })
+          .returning();
+
+        createdCertificates.push(newMemberCert);
+      } else {
+        createdCertificates.push(memberCert);
+      }
+    }
+  }
 
   revalidatePath("/dashboard/certificates");
-  revalidatePath(`/dashboard/registrations/${registration?.id}`);
-  return { success: true, certificate: newCert };
+  revalidatePath(`/dashboard/registrations/${registration.id}`);
+  return {
+    success: true,
+    certificate: createdCertificates[0],
+    certificates: createdCertificates,
+  };
 }
 
 export async function generateAllEventCertificatesAction(eventId: string) {
@@ -163,9 +246,11 @@ export async function generateAllEventCertificatesAction(eventId: string) {
         eventId,
         reg.participantId
       );
-      if (res.success) generatedCount++;
+      if (res.success && res.certificates) {
+        generatedCount += res.certificates.length;
+      }
     } catch (err) {
-      console.error(`Failed to generate cert for ${reg.participantId}`, err);
+      console.error(`Failed to generate certs for reg ${reg.id}`, err);
     }
   }
 
