@@ -1,29 +1,88 @@
 "use server";
 
-import { requireAdmin } from "@/lib/auth/permissions";
-import { uploadToStorage, BUCKETS } from "@/lib/storage/client";
+import { db } from "@/db";
+import { programSettings, travelOrigins } from "@/db/schema";
+import { getAuthorizedActor } from "@/lib/auth/permissions";
+import { parseISTDateTimeLocal } from "@/lib/date";
+import { logAudit } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
 
-export async function uploadPaymentQrAction(
-  prevState: { success?: boolean; error?: string } | null,
+export async function updateProgramSettingsAction(
+  _prevState: { success?: boolean; error?: string; message?: string } | null,
   formData: FormData
 ) {
-  await requireAdmin();
+  const actor = await getAuthorizedActor(["ADMIN"]);
+  if (!actor) return { error: "Administrator privileges required." };
 
-  const file = formData.get("paymentQr") as File | null;
-  if (!file || file.size === 0) {
-    return { error: "Please select an image file to upload." };
+  const campusName = (formData.get("campusName") as string)?.trim() || "";
+  const campusAddress = (formData.get("campusAddress") as string)?.trim() || null;
+  const campusDirections = (formData.get("campusDirections") as string)?.trim() || null;
+  const campusLat = parseFloat(formData.get("campusLat") as string);
+  const campusLng = parseFloat(formData.get("campusLng") as string);
+  const campusConfirmed = formData.get("campusConfirmed") === "on";
+  const certificatesEnabled = formData.get("certificatesEnabled") === "on";
+  const retentionDate = parseISTDateTimeLocal(
+    formData.get("originRetentionDeleteAt") as string
+  );
+
+  if (!campusName || isNaN(campusLat) || isNaN(campusLng)) {
+    return { error: "Campus name, latitude, and longitude are required." };
   }
 
-  const allowed = ["image/png", "image/jpeg", "image/webp"];
-  if (!allowed.includes(file.type)) {
-    return { error: "QR image must be PNG, JPG, or WebP." };
-  }
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(programSettings)
+      .values({
+        id: "default",
+        programName: "Buddy Connect 2026",
+        campusName,
+        campusAddress,
+        campusDirections,
+        campusLat,
+        campusLng,
+        campusConfirmed,
+        certificatesEnabled,
+        originRetentionDeleteAt: retentionDate,
+        updatedById: actor.user.id,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: programSettings.id,
+        set: {
+          campusName,
+          campusAddress,
+          campusDirections,
+          campusLat,
+          campusLng,
+          campusConfirmed,
+          certificatesEnabled,
+          originRetentionDeleteAt: retentionDate,
+          updatedById: actor.user.id,
+          updatedAt: new Date(),
+        },
+      });
 
-  const buffer = Buffer.from(await file.arrayBuffer());
-  await uploadToStorage("aroha/payment/payment-qr.png", buffer, file.type, BUCKETS.PUBLIC);
+    if (retentionDate) {
+      await tx
+        .update(travelOrigins)
+        .set({ deleteAfter: retentionDate, updatedAt: new Date() });
+    }
+
+    await logAudit(
+      {
+        actorId: actor.user.id,
+        action: "PROGRAM_SETTINGS_UPDATED",
+        targetType: "program_settings",
+        targetId: "default",
+        metadata: { campusConfirmed, certificatesEnabled },
+      },
+      tx
+    );
+  });
 
   revalidatePath("/admin/settings");
-  revalidatePath("/events");
-  return { success: true };
+  revalidatePath("/admin/random-picker");
+  revalidatePath("/admin/certificates");
+  revalidatePath("/");
+  return { success: true, message: "Program settings saved." };
 }

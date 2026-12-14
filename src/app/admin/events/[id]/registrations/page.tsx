@@ -1,105 +1,83 @@
-import { notFound } from "next/navigation";
-import { getEventById } from "@/db/queries/events";
-import { getRegistrationsByEvent } from "@/db/queries/registrations";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getEventAdminById } from "@/db/queries/events";
+import { getEventRoster } from "@/db/queries/dashboard";
+import { formatISTTime } from "@/lib/date";
+import { ArrowLeft } from "lucide-react";
 
-interface EventRegistrationsPageProps {
-  params: Promise<{ id: string }>;
-}
+export const dynamic = "force-dynamic";
 
 export default async function AdminEventRegistrationsPage({
   params,
-}: EventRegistrationsPageProps) {
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
-  const event = await getEventById(id);
-
-  if (!event) {
-    notFound();
-  }
-
-  const registrations = await getRegistrationsByEvent(id);
+  const [ev, roster] = await Promise.all([
+    getEventAdminById(id),
+    getEventRoster(id),
+  ]);
+  if (!ev) notFound();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <Link
-        href={`/admin/events/${event.id}`}
-        className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#E5BE45] hover:text-white transition-colors"
+        href={`/admin/events/${ev.id}`}
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:underline"
       >
-        ← Back to {event.name}
+        <ArrowLeft className="w-4 h-4" /> Back to {ev.title}
       </Link>
 
-      <div className="pb-6 border-b border-white/10">
-        <span className="text-xs font-bold tracking-[0.2em] text-[#E5BE45] uppercase block mb-1">
-          EVENT REGISTRATIONS
-        </span>
-        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-white">
-          Registrations for {event.name}
-        </h1>
-        <p className="text-xs text-[#FFF9EF]/70 mt-1">
-          Total Entries: {registrations.length}
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+        <div>
+          <h1 className="font-serif text-3xl font-bold text-white">
+            {ev.title} — Roster
+          </h1>
+          <p className="text-xs text-slate-400 mt-1">
+            {ev.confirmedCount} confirmed / {ev.capacity} capacity
+          </p>
+        </div>
+
+        <a
+          href={`/api/admin/events/${ev.id}/export`}
+          className="min-h-[40px] px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs inline-flex items-center justify-center"
+        >
+          Export Activity Roster (.xlsx)
+        </a>
       </div>
 
-      <div className="bg-[#171310] border border-white/10 rounded-lg overflow-hidden shadow-xl">
-        {registrations.length === 0 ? (
-          <div className="p-12 text-center text-sm text-[#FFF9EF]/50">
-            No participants have registered for this event yet.
-          </div>
+      <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 overflow-x-auto">
+        {roster.length === 0 ? (
+          <p className="text-sm text-slate-400 text-center py-6">
+            No registrations yet.
+          </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-white/10 text-[#FFF9EF]/60 uppercase tracking-wider bg-[#111111]/40">
-                  <th className="p-4">Reg ID</th>
-                  <th className="p-4">Participant</th>
-                  <th className="p-4">Type</th>
-                  <th className="p-4">Fee Paid</th>
-                  <th className="p-4">UTR Number</th>
-                  <th className="p-4">Status</th>
-                  <th className="p-4 text-right">Action</th>
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider">
+                <th className="pb-3 pr-4">Pass Code</th>
+                <th className="pb-3 pr-4">Student</th>
+                <th className="pb-3 pr-4">Institution</th>
+                <th className="pb-3 pr-4">Status</th>
+                <th className="pb-3">Check-In</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/70">
+              {roster.map((r) => (
+                <tr key={r.registrationId}>
+                  <td className="py-3 pr-4 font-mono text-sky-300">
+                    {r.registrationCode}
+                  </td>
+                  <td className="py-3 pr-4 text-white font-semibold">{r.name}</td>
+                  <td className="py-3 pr-4 text-slate-300">{r.institution || "-"}</td>
+                  <td className="py-3 pr-4">{r.status}</td>
+                  <td className="py-3">
+                    {r.checkedInAt ? formatISTTime(r.checkedInAt) : "Not checked in"}
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {registrations.map((reg) => (
-                  <tr key={reg.id} className="hover:bg-white/[0.02]">
-                    <td className="p-4 font-mono text-white text-[11px]">{reg.id}</td>
-                    <td className="p-4">
-                      <strong className="text-white block">{reg.participant.name}</strong>
-                      <span className="text-[#FFF9EF]/50 text-[10px]">
-                        {reg.participant.college}
-                      </span>
-                    </td>
-                    <td className="p-4 uppercase font-semibold text-[#FFF9EF]/80">
-                      {reg.registrationType}
-                    </td>
-                    <td className="p-4 font-semibold text-[#E5BE45]">₹{reg.fee}</td>
-                    <td className="p-4 font-mono text-[#FFF9EF]/80">{reg.utrNumber}</td>
-                    <td className="p-4">
-                      <span
-                        className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                          reg.status === "APPROVED"
-                            ? "bg-emerald-950 text-emerald-400 border border-emerald-800"
-                            : reg.status === "REJECTED"
-                            ? "bg-red-950 text-red-400 border border-red-800"
-                            : "bg-amber-950 text-amber-400 border border-amber-800"
-                        }`}
-                      >
-                        {reg.status}
-                      </span>
-                    </td>
-                    <td className="p-4 text-right">
-                      <Link
-                        href={`/admin/registrations/${reg.id}`}
-                        className="px-3 py-1 bg-[#9E1B23] text-white text-[11px] font-bold uppercase tracking-wider rounded hover:bg-[#C62828] transition-all"
-                      >
-                        Review Entry →
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         )}
       </div>
     </div>

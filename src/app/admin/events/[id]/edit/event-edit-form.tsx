@@ -2,21 +2,20 @@
 
 import { useActionState, useRef, useState } from "react";
 import { updateEventAction } from "@/actions/events";
-import type { Event, Profile } from "@/db/schema";
-import Image from "next/image";
-import { ImagePlus, AlertCircle } from "lucide-react";
+import { toISTDateTimeLocalValue } from "@/lib/date";
+import type { Event } from "@/db/schema";
+import { AlertCircle, ImagePlus } from "lucide-react";
 
-function EventImageUpload({ currentImageUrl }: { currentImageUrl: string | null }) {
-  const [preview, setPreview] = useState<string | null>(currentImageUrl);
+export function EventEditForm({ event }: { event: Event }) {
+  const [state, formAction, isPending] = useActionState(updateEventAction, null);
+  const [posterUrl, setPosterUrl] = useState(event.posterUrl || "");
   const [uploading, setUploading] = useState(false);
-  const [uploadedUrl, setUploadedUrl] = useState<string>(currentImageUrl || "");
-  const [error, setError] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   async function handleFile(file: File) {
-    setError(null);
+    setUploadError(null);
     setUploading(true);
-    setPreview(URL.createObjectURL(file));
     try {
       const fd = new FormData();
       fd.append("image", file);
@@ -27,88 +26,24 @@ function EventImageUpload({ currentImageUrl }: { currentImageUrl: string | null 
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Upload failed");
-      setUploadedUrl(data.url);
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Upload failed");
-      setPreview(currentImageUrl);
+      setPosterUrl(data.url);
+    } catch (e) {
+      setUploadError(e instanceof Error ? e.message : "Upload failed");
     } finally {
       setUploading(false);
     }
   }
 
   return (
-    <div>
-      <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-        Event Banner Image
-      </label>
-      <input type="hidden" name="imageUrl" value={uploadedUrl} />
-      <div
-        onClick={() => inputRef.current?.click()}
-        className="relative cursor-pointer border-2 border-dashed border-[#D4A72C]/30 hover:border-[#E5BE45] rounded-xl overflow-hidden transition-all"
-        style={{ minHeight: "160px" }}
-      >
-        {preview ? (
-          <div className="relative w-full h-40">
-            <Image
-              src={preview}
-              alt="Event banner preview"
-              fill
-              sizes="100vw"
-              className="object-cover"
-              unoptimized
-            />
-            <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-              <span className="text-white text-xs font-bold uppercase tracking-wider">Click to replace</span>
-            </div>
-          </div>
-        ) : (
-          <div className="h-40 flex flex-col items-center justify-center text-[#FFF9EF]/50 gap-2 p-4">
-            <ImagePlus className="w-8 h-8 text-[#E5BE45]/70 mb-1" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#FFF9EF]/70">Click to upload banner image</span>
-            <span className="text-[10px]">JPG, PNG, WEBP • Recommended 16:9</span>
-          </div>
-        )}
-        {uploading && (
-          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-            <span className="text-[#E5BE45] text-xs font-bold animate-pulse">Uploading...</span>
-          </div>
-        )}
-      </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/jpg"
-        className="hidden"
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
-      />
-      {error && (
-        <p className="text-xs text-red-400 mt-1.5 flex items-center gap-1.5">
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-          <span>{error}</span>
-        </p>
-      )}
-    </div>
-  );
-}
-
-interface EventEditFormProps {
-  event: Event;
-  managers: Profile[];
-}
-
-export function EventEditForm({ event, managers }: EventEditFormProps) {
-  const [state, formAction, isPending] = useActionState(updateEventAction, null);
-
-  const formatDateForInput = (d: Date) => {
-    return new Date(d).toISOString().slice(0, 16);
-  };
-
-  return (
-    <form action={formAction} className="space-y-6">
+    <form
+      action={formAction}
+      className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5 max-w-3xl"
+    >
       <input type="hidden" name="id" value={event.id} />
+      <input type="hidden" name="posterUrl" value={posterUrl} />
 
       {state?.error && (
-        <div className="p-3 bg-red-950/70 border border-red-500/50 rounded text-xs text-red-200 flex items-center gap-2">
+        <div className="p-3.5 bg-red-950/60 border border-red-500/40 rounded-xl text-xs text-red-200 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
           <span>{state.error}</span>
         </div>
@@ -116,38 +51,34 @@ export function EventEditForm({ event, managers }: EventEditFormProps) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-            Event Name *
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            Activity Title *
           </label>
           <input
             type="text"
-            name="name"
+            name="title"
             required
-            defaultValue={event.name}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
+            defaultValue={event.title}
+            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
           />
         </div>
-
         <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-            Category *
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            Seat Capacity *
           </label>
-          <select
-            name="category"
+          <input
+            type="number"
+            name="capacity"
+            min={1}
             required
-            defaultValue={event.category}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
-          >
-            <option value="CULTURAL">Culturals</option>
-            <option value="SPORTS">Sports</option>
-            <option value="CREATIVE_MEDIA">Creative Media</option>
-            <option value="FOOD_FEST">Food Fest</option>
-          </select>
+            defaultValue={event.capacity}
+            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+          />
         </div>
       </div>
 
       <div>
-        <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
+        <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
           Description *
         </label>
         <textarea
@@ -155,25 +86,13 @@ export function EventEditForm({ event, managers }: EventEditFormProps) {
           required
           rows={3}
           defaultValue={event.description}
-          className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
-        />
-      </div>
-
-      <div>
-        <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-          Event Rules & Guidelines
-        </label>
-        <textarea
-          name="rules"
-          rows={4}
-          defaultValue={event.rules || ""}
-          className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
+          className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
         />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
             Venue *
           </label>
           <input
@@ -181,161 +100,144 @@ export function EventEditForm({ event, managers }: EventEditFormProps) {
             name="venue"
             required
             defaultValue={event.venue}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
           />
         </div>
-
         <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-            Registration Type *
-          </label>
-          <select
-            name="registrationType"
-            required
-            defaultValue={event.registrationType}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
-          >
-            <option value="SOLO">Solo Only</option>
-            <option value="TEAM">Team Only</option>
-            <option value="BOTH">Both (Solo & Team)</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-            Solo Fee (₹)
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            Display Order
           </label>
           <input
             type="number"
-            name="soloFee"
-            defaultValue={event.soloFee}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
-          />
-        </div>
-
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-            Team Fee (₹)
-          </label>
-          <input
-            type="number"
-            name="teamFee"
-            defaultValue={event.teamFee}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
-          />
-        </div>
-
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-            Min Team Size
-          </label>
-          <input
-            type="number"
-            name="minTeamSize"
-            defaultValue={event.minTeamSize}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
-          />
-        </div>
-
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-            Max Team Size
-          </label>
-          <input
-            type="number"
-            name="maxTeamSize"
-            defaultValue={event.maxTeamSize}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-            Event Date *
-          </label>
-          <input
-            type="datetime-local"
-            name="eventDate"
-            required
-            defaultValue={formatDateForInput(event.eventDate)}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
-          />
-        </div>
-
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-            Reg. Open *
-          </label>
-          <input
-            type="datetime-local"
-            name="registrationOpen"
-            required
-            defaultValue={formatDateForInput(event.registrationOpen)}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
-          />
-        </div>
-
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-            Reg. Close *
-          </label>
-          <input
-            type="datetime-local"
-            name="registrationClose"
-            required
-            defaultValue={formatDateForInput(event.registrationClose)}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
+            name="sortOrder"
+            defaultValue={event.sortOrder}
+            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-            Event Manager
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            Directions
           </label>
-          <select
-            name="eventManagerId"
-            defaultValue={event.eventManagerId || ""}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
-          >
-            <option value="">No manager assigned</option>
-            {managers.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name} ({m.email})
-              </option>
-            ))}
-          </select>
+          <input
+            type="text"
+            name="directions"
+            defaultValue={event.directions || ""}
+            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+          />
         </div>
-
         <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-            Status
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            Accessibility Information
           </label>
-          <select
-            name="status"
-            defaultValue={event.status}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]"
-          >
-            <option value="DRAFT">DRAFT</option>
-            <option value="PUBLISHED">PUBLISHED</option>
-            <option value="COMPLETED">COMPLETED</option>
-          </select>
+          <input
+            type="text"
+            name="accessibilityInfo"
+            defaultValue={event.accessibilityInfo || ""}
+            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+          />
         </div>
       </div>
 
-      <EventImageUpload currentImageUrl={event.imageUrl || null} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            Registration Opens (IST) *
+          </label>
+          <input
+            type="datetime-local"
+            name="registrationOpen"
+            required
+            defaultValue={toISTDateTimeLocalValue(event.registrationOpen)}
+            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+          />
+        </div>
+        <div>
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            Registration Closes (IST) *
+          </label>
+          <input
+            type="datetime-local"
+            name="registrationClose"
+            required
+            defaultValue={toISTDateTimeLocalValue(event.registrationClose)}
+            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-3 p-4 rounded-xl bg-slate-950 border border-slate-800">
+        <div>
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            Speaker Details (only shown publicly when approved)
+          </label>
+          <input
+            type="text"
+            name="speakerInfo"
+            defaultValue={event.speakerInfo || ""}
+            className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white"
+          />
+        </div>
+        <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input
+            type="checkbox"
+            name="speakerApproved"
+            defaultChecked={event.speakerApproved}
+            className="rounded border-slate-600"
+          />
+          Approve speaker details for public display
+        </label>
+      </div>
+
+      <div>
+        <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+          Remote Meeting Link (kept inside registered student dashboard)
+        </label>
+        <input
+          type="url"
+          name="remoteMeetingUrl"
+          defaultValue={event.remoteMeetingUrl || ""}
+          placeholder="https://meet.example.com/..."
+          className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+        />
+      </div>
+
+      <div>
+        <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+          Poster Image
+        </label>
+        <div
+          onClick={() => fileRef.current?.click()}
+          className="cursor-pointer border-2 border-dashed border-slate-700 hover:border-sky-400 rounded-xl p-4 text-center text-xs text-slate-400"
+        >
+          <ImagePlus className="w-5 h-5 mx-auto mb-1 text-sky-400" />
+          {uploading
+            ? "Uploading..."
+            : posterUrl
+            ? "Poster uploaded — click to replace"
+            : "Click to upload JPG/PNG/WebP (max 5 MB)"}
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) handleFile(f);
+          }}
+        />
+        {uploadError && <p className="text-xs text-red-400 mt-1">{uploadError}</p>}
+      </div>
 
       <button
         type="submit"
-        disabled={isPending}
-        className="w-full py-3.5 bg-[#9E1B23] text-white font-bold text-xs uppercase tracking-wider rounded border border-[#E5BE45]/30 hover:bg-[#C62828] transition-all disabled:opacity-50"
+        disabled={isPending || uploading}
+        className="min-h-[44px] px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer disabled:opacity-50"
       >
-        {isPending ? "Updating Event..." : "Save Changes"}
+        {isPending ? "Saving..." : "Save Activity Updates"}
       </button>
     </form>
   );

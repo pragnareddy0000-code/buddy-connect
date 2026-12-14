@@ -1,448 +1,518 @@
 "use server";
 
 import { db } from "@/db";
-import { registrations, registrationMembers, events, profiles } from "@/db/schema";
-import { eq } from "drizzle-orm";
-import { getSession } from "@/lib/auth/session";
-import { uploadPaymentScreenshot, uploadRegistrationQr } from "@/lib/storage/certificates";
-import QRCode from "qrcode";
-import { redirect } from "next/navigation";
+import {
+  events,
+  schedules,
+  registrations,
+  profiles,
+  attendance,
+  travelOrigins,
+  localities,
+  programSettings,
+} from "@/db/schema";
+import { getAuthorizedActor } from "@/lib/auth/permissions";
+import { profileSchema, travelOriginSchema } from "@/lib/validations/profile";
+import {
+  generateOpaqueToken,
+  hashQrToken,
+  encryptQrToken,
+  generateRegistrationCode,
+} from "@/lib/crypto";
+import { calculateHaversineKm, normalizeLocalityText, normalizePinCode } from "@/lib/geo";
+import { intervalsOverlap, formatISTDateTime } from "@/lib/date";
+import { logAudit } from "@/lib/audit";
+import { sendRegistrationConfirmationEmail } from "@/lib/mail";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 
-export type RegistrationActionResult = {
-  success?: boolean;
-  error?: string;
+export type ActivityOutcomeStatus =
+  | "confirmed"
+  | "already_registered"
+  | "full"
+  | "closed"
+  | "conflict";
+
+export interface ActivityRegistrationOutcome {
+  eventId: string;
+  eventTitle: string;
+  status: ActivityOutcomeStatus;
+  message: string;
+  registrationCode?: string;
   registrationId?: string;
-};
+}
 
-export async function createRegistrationAction(
-  prevState: RegistrationActionResult | null,
+export interface MultiRegistrationActionState {
+  submitted?: boolean;
+  error?: string;
+  emailSent?: boolean;
+  results?: ActivityRegistrationOutcome[];
+}
+
+export async function submitMultiRegistrationAction(
+  _prevState: MultiRegistrationActionState | null,
   formData: FormData
-): Promise<RegistrationActionResult> {
-  const session = await getSession();
-  if (!session) {
-    return { error: "You must be signed in to register for events." };
+): Promise<MultiRegistrationActionState> {
+  const actor = await getAuthorizedActor();
+  if (!actor) {
+    return { error: "Please sign in to register for activities." };
+  }
+  if (!actor.emailVerified) {
+    return { error: "Please verify your email address before registering." };
   }
 
-  const eventId = formData.get("eventId") as string;
-  const registrationType = formData.get("registrationType") as "SOLO" | "TEAM";
-  const teamName = (formData.get("teamName") as string) || null;
-  const utrNumber = (formData.get("utrNumber") as string)?.trim();
-  const paymentScreenshot = formData.get("paymentScreenshot") as File | null;
-
-  if (!eventId || !registrationType || !utrNumber) {
-    return { error: "Please fill in all required registration fields." };
-  }
-
-  if (utrNumber.length < 8) {
-    return { error: "Please enter a valid Bank UTR / Transaction Reference Number." };
-  }
-
-  // Payment screenshot validation
-  if (!paymentScreenshot || paymentScreenshot.size === 0) {
-    return { error: "Payment screenshot is required." };
-  }
-
-  if (paymentScreenshot.size > 5 * 1024 * 1024) {
-    return { error: "Payment screenshot must be smaller than 5 MB." };
-  }
-
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
-  if (!allowedTypes.includes(paymentScreenshot.type)) {
-    return { error: "Payment screenshot must be a JPG, PNG, or WebP image." };
-  }
-
-  // Fetch event and verify registration type and fee
-  const [event] = await db
-    .select()
-    .from(events)
-    .where(eq(events.id, eventId))
-    .limit(1);
-
-  if (!event || event.status !== "PUBLISHED") {
-    return { error: "This event is currently not open for registration." };
-  }
-
-  if (
-    (event.registrationType === "SOLO" && registrationType !== "SOLO") ||
-    (event.registrationType === "TEAM" && registrationType !== "TEAM")
-  ) {
-    return { error: `Invalid registration type for ${event.name}.` };
-  }
-
-  // Calculate fee server-side
-  const fee = registrationType === "SOLO" ? event.soloFee : event.teamFee;
-
-  // Generate registration UUID
-  const regId = `reg_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-
-  // Upload Payment Screenshot to Neon Object Storage
-  const screenshotBuffer = Buffer.from(await paymentScreenshot.arrayBuffer());
-  const screenshotPath = await uploadPaymentScreenshot(
-    regId,
-    screenshotBuffer,
-    paymentScreenshot.type
-  );
-
-  // Generate unique Registration QR code
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  const verificationUrl = `${appUrl}/verify/${regId}`;
-  const qrBuffer = await QRCode.toBuffer(verificationUrl, {
-    errorCorrectionLevel: "H",
-    margin: 2,
-    width: 300,
-    color: {
-      dark: "#111111",
-      light: "#FFFFFF",
-    },
+  // 1. Validate & save participant profile details
+  const profileParsed = profileSchema.safeParse({
+    name: formData.get("name"),
+    institution: formData.get("institution"),
+    department: formData.get("department"),
+    year: formData.get("year"),
   });
 
-  const qrStoragePath = await uploadRegistrationQr(regId, qrBuffer);
+  if (!profileParsed.success) {
+    return { error: profileParsed.error.issues[0]?.message || "Complete your profile details." };
+  }
 
-  // Insert Registration row
-  const [newRegistration] = await db
-    .insert(registrations)
-    .values({
-      id: regId,
-      eventId: event.id,
-      participantId: session.user.id,
-      registrationType,
-      teamName,
-      fee,
-      utrNumber,
-      paymentScreenshotPath: screenshotPath,
-      registrationQrData: verificationUrl,
-      registrationQrStoragePath: qrStoragePath,
-      status: "PENDING",
-      attended: false,
+  // 2. Validate optional travel origin if opted in
+  const optedIn = formData.get("originOptIn") === "true" || formData.get("originOptIn") === "on";
+  const originParsed = travelOriginSchema.safeParse({
+    optedIn,
+    town: formData.get("originTown") || "",
+    state: formData.get("originState") || "",
+    pinCode: formData.get("originPinCode") || "",
+  });
+
+  if (!originParsed.success) {
+    return { error: originParsed.error.issues[0]?.message || "Check your travel origin input." };
+  }
+
+  if (optedIn && !originParsed.data.town.trim() && !normalizePinCode(originParsed.data.pinCode)) {
+    return {
+      error: "Enter your starting town or a 6-digit PIN code if opting into the distance draw, or uncheck the draw option to skip.",
+    };
+  }
+
+  // 3. Collect selected activity IDs
+  const rawIds = formData
+    .getAll("eventIds")
+    .map((v) => String(v).trim())
+    .filter(Boolean);
+  const selectedEventIds = Array.from(new Set(rawIds)).sort();
+
+  if (selectedEventIds.length === 0) {
+    return { error: "Select at least one activity to register." };
+  }
+
+  // Update profile details
+  await db
+    .update(profiles)
+    .set({
+      name: profileParsed.data.name,
+      institution: profileParsed.data.institution,
+      department: profileParsed.data.department,
+      year: profileParsed.data.year,
+      updatedAt: new Date(),
     })
-    .returning();
+    .where(eq(profiles.id, actor.user.id));
 
-  // If team, insert members
-  if (registrationType === "TEAM") {
-    const memberCount = parseInt((formData.get("memberCount") as string) || "0", 10);
-    const membersToInsert = [];
+  // Save travel origin if student opted in (skipping leaves existing or none untouched unless explicitly opted out)
+  if (optedIn) {
+    const town = originParsed.data.town.trim();
+    const state = originParsed.data.state.trim();
+    const pin = normalizePinCode(originParsed.data.pinCode);
+    const normalizedTown = town ? normalizeLocalityText(town) : "";
 
-    for (let i = 0; i < memberCount; i++) {
-      const name = formData.get(`member_${i}_name`) as string;
-      const rollNumber = formData.get(`member_${i}_rollNumber`) as string;
-      const email = formData.get(`member_${i}_email`) as string;
-      const phone = formData.get(`member_${i}_phone`) as string;
-      const year = formData.get(`member_${i}_year`) as string;
-      const department = formData.get(`member_${i}_department`) as string;
+    const conditions = [];
+    if (pin) conditions.push(eq(localities.pinCode, pin));
+    if (normalizedTown && state) {
+      conditions.push(and(eq(localities.normalizedName, normalizedTown), eq(localities.state, state)));
+    } else if (normalizedTown) {
+      conditions.push(eq(localities.normalizedName, normalizedTown));
+    }
 
-      if (name && rollNumber && email && phone) {
-        membersToInsert.push({
-          registrationId: newRegistration.id,
-          name: name.trim(),
-          rollNumber: rollNumber.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          year: year || null,
-          department: department || null,
-        });
+    const matchedLocalities =
+      conditions.length > 0
+        ? await db
+            .select()
+            .from(localities)
+            .where(and(eq(localities.isReviewed, true), or(...conditions)))
+        : [];
+
+    const [settings] = await db
+      .select()
+      .from(programSettings)
+      .where(eq(programSettings.id, "default"))
+      .limit(1);
+
+    let localityId: string | null = null;
+    let reviewStatus: "UNRESOLVED" | "VERIFIED" | "AMBIGUOUS" = "UNRESOLVED";
+    let calculatedDistanceKm: number | null = null;
+
+    if (matchedLocalities.length === 1) {
+      const loc = matchedLocalities[0];
+      localityId = loc.id;
+      reviewStatus = "VERIFIED";
+      if (settings?.campusLat != null && settings?.campusLng != null) {
+        calculatedDistanceKm = calculateHaversineKm(
+          settings.campusLat,
+          settings.campusLng,
+          loc.latitude,
+          loc.longitude
+        );
+      }
+    } else if (matchedLocalities.length > 1) {
+      const exact = matchedLocalities.filter(
+        (l) => (!pin || l.pinCode === pin) && (!normalizedTown || l.normalizedName === normalizedTown)
+      );
+      if (exact.length === 1) {
+        localityId = exact[0].id;
+        reviewStatus = "VERIFIED";
+        if (settings?.campusLat != null && settings?.campusLng != null) {
+          calculatedDistanceKm = calculateHaversineKm(
+            settings.campusLat,
+            settings.campusLng,
+            exact[0].latitude,
+            exact[0].longitude
+          );
+        }
+      } else {
+        reviewStatus = "AMBIGUOUS";
       }
     }
 
-    if (membersToInsert.length > 0) {
-      await db.insert(registrationMembers).values(membersToInsert);
+    await db
+      .insert(travelOrigins)
+      .values({
+        participantId: actor.user.id,
+        optedIn: true,
+        town: town || null,
+        state: state || null,
+        pinCode: pin,
+        localityId,
+        consentAt: new Date(),
+        reviewStatus,
+        calculatedDistanceKm,
+        deleteAfter: settings?.originRetentionDeleteAt ?? null,
+      })
+      .onConflictDoUpdate({
+        target: travelOrigins.participantId,
+        set: {
+          optedIn: true,
+          town: town || null,
+          state: state || null,
+          pinCode: pin,
+          localityId,
+          consentAt: new Date(),
+          reviewStatus,
+          calculatedDistanceKm,
+          deleteAfter: settings?.originRetentionDeleteAt ?? null,
+          updatedAt: new Date(),
+        },
+      });
+  }
+
+  // 4. Fetch schedules for selected events + student's existing confirmed registrations to check timing conflicts
+  const existingConfirmed = await db
+    .select({ eventId: registrations.eventId })
+    .from(registrations)
+    .where(
+      and(
+        eq(registrations.participantId, actor.user.id),
+        eq(registrations.status, "CONFIRMED")
+      )
+    );
+
+  const existingEventIds = new Set(existingConfirmed.map((r) => r.eventId));
+  const checkScheduleIds = Array.from(
+    new Set([...selectedEventIds, ...Array.from(existingEventIds)])
+  );
+
+  const schedRows =
+    checkScheduleIds.length > 0
+      ? await db
+          .select({
+            eventId: schedules.eventId,
+            startTime: schedules.startTime,
+            endTime: schedules.endTime,
+            eventTitle: events.title,
+          })
+          .from(schedules)
+          .innerJoin(events, eq(schedules.eventId, events.id))
+          .where(inArray(schedules.eventId, checkScheduleIds))
+      : [];
+
+  for (let i = 0; i < schedRows.length; i++) {
+    for (let j = i + 1; j < schedRows.length; j++) {
+      const a = schedRows[i];
+      const b = schedRows[j];
+      if (a.eventId === b.eventId) continue;
+      // Only flag if at least one of the pair is newly requested (not already confirmed)
+      const involvesSelected =
+        selectedEventIds.includes(a.eventId) || selectedEventIds.includes(b.eventId);
+      if (
+        involvesSelected &&
+        intervalsOverlap(a.startTime, a.endTime, b.startTime, b.endTime)
+      ) {
+        return {
+          error: `Timing conflict between "${a.eventTitle}" and "${b.eventTitle}". Please adjust your selection so activities do not overlap.`,
+        };
+      }
     }
   }
 
-  redirect(`/dashboard/registrations/${newRegistration.id}`);
-}
+  // 5. Process each requested activity inside its own row-locked DB transaction
+  // so partial success is supported and each choice receives an individual outcome.
+  const outcomes: ActivityRegistrationOutcome[] = [];
+  const newlyConfirmedForMail: Array<{
+    eventTitle: string;
+    registrationCode: string;
+    venue: string;
+    scheduleText: string;
+  }> = [];
 
-export async function approveRegistrationAction(id: string): Promise<{ success: boolean; error?: string }> {
-  const { requireManager } = await import("@/lib/auth/permissions");
-  const { revalidatePath } = await import("next/cache");
-  await requireManager();
+  for (const eventId of selectedEventIds) {
+    const outcome = await db.transaction(async (tx): Promise<ActivityRegistrationOutcome> => {
+      const [ev] = await tx
+        .select()
+        .from(events)
+        .where(eq(events.id, eventId))
+        .for("update");
 
-  await db
-    .update(registrations)
-    .set({ status: "APPROVED", rejectionReason: null, updatedAt: new Date() })
-    .where(eq(registrations.id, id));
+      if (!ev) {
+        return {
+          eventId,
+          eventTitle: "Unknown activity",
+          status: "closed",
+          message: "Activity was not found.",
+        };
+      }
 
-  revalidatePath("/admin/registrations");
-  revalidatePath(`/admin/registrations/${id}`);
-  revalidatePath("/manager/events");
-  return { success: true };
-}
+      const now = new Date();
+      const windowOpen =
+        ev.status === "PUBLISHED" &&
+        now >= ev.registrationOpen &&
+        now <= ev.registrationClose;
 
-export async function rejectRegistrationAction(
-  id: string,
-  rejectionReason = "Payment verification unsuccessful or invalid details"
-): Promise<{ success: boolean; error?: string }> {
-  const { requireManager } = await import("@/lib/auth/permissions");
-  const { revalidatePath } = await import("next/cache");
-  await requireManager();
+      // Check existing registration first: repeated requests return existing confirmed pass!
+      const [existingReg] = await tx
+        .select()
+        .from(registrations)
+        .where(
+          and(
+            eq(registrations.eventId, ev.id),
+            eq(registrations.participantId, actor.user.id)
+          )
+        )
+        .limit(1);
 
-  await db
-    .update(registrations)
-    .set({ status: "REJECTED", rejectionReason, updatedAt: new Date() })
-    .where(eq(registrations.id, id));
+      if (existingReg && existingReg.status === "CONFIRMED") {
+        return {
+          eventId: ev.id,
+          eventTitle: ev.title,
+          status: "already_registered",
+          message: "Already registered — your existing QR pass remains active.",
+          registrationCode: existingReg.registrationCode,
+          registrationId: existingReg.id,
+        };
+      }
 
-  revalidatePath("/admin/registrations");
-  revalidatePath(`/admin/registrations/${id}`);
-  revalidatePath("/manager/events");
-  return { success: true };
-}
+      if (!windowOpen) {
+        return {
+          eventId: ev.id,
+          eventTitle: ev.title,
+          status: "closed",
+          message:
+            ev.status !== "PUBLISHED"
+              ? "This activity is not open for registration."
+              : now < ev.registrationOpen
+              ? `Registration opens on ${formatISTDateTime(ev.registrationOpen)}.`
+              : `Registration closed on ${formatISTDateTime(ev.registrationClose)}.`,
+        };
+      }
 
-export async function checkInParticipantAction(id: string): Promise<{ success: boolean; error?: string }> {
-  const { requireManager } = await import("@/lib/auth/permissions");
-  const { revalidatePath } = await import("next/cache");
-  await requireManager();
+      // Count active confirmed seats under the locked event row
+      const [countRow] = await tx
+        .select({ count: sql<number>`count(*)::int` })
+        .from(registrations)
+        .where(
+          and(
+            eq(registrations.eventId, ev.id),
+            eq(registrations.status, "CONFIRMED")
+          )
+        );
 
-  await db
-    .update(registrations)
-    .set({ attended: true, updatedAt: new Date() })
-    .where(eq(registrations.id, id));
+      const confirmedCount = countRow?.count || 0;
+      if (confirmedCount >= ev.capacity) {
+        return {
+          eventId: ev.id,
+          eventTitle: ev.title,
+          status: "full",
+          message: "All seats are currently taken. No new pass was issued.",
+        };
+      }
 
-  revalidatePath("/admin/registrations");
-  revalidatePath(`/verify/${id}`);
-  return { success: true };
-}
+      const opaqueToken = generateOpaqueToken(24);
+      const tokenHash = hashQrToken(opaqueToken);
+      const tokenCiphertext = encryptQrToken(opaqueToken);
 
-export async function addTeamMemberAction(data: {
-  registrationId: string;
-  name: string;
-  rollNumber: string;
-  email: string;
-  phone: string;
-  year?: string | null;
-  department?: string | null;
-}): Promise<{ success?: boolean; error?: string; memberId?: string }> {
-  const { requireManager } = await import("@/lib/auth/permissions");
-  const { revalidatePath } = await import("next/cache");
-  await requireManager();
+      let registrationId = "";
+      let registrationCode = "";
 
-  const { registrationId, name, rollNumber, email, phone, year, department } = data;
+      if (existingReg && existingReg.status === "CANCELLED") {
+        const [reactivated] = await tx
+          .update(registrations)
+          .set({
+            status: "CONFIRMED",
+            qrTokenHash: tokenHash,
+            qrTokenCiphertext: tokenCiphertext,
+            confirmedAt: now,
+            cancelledAt: null,
+            updatedAt: now,
+          })
+          .where(eq(registrations.id, existingReg.id))
+          .returning();
 
-  if (!name?.trim() || !rollNumber?.trim() || !email?.trim() || !phone?.trim()) {
-    return { error: "Name, roll number, email, and phone number are required." };
+        registrationId = reactivated.id;
+        registrationCode = reactivated.registrationCode;
+      } else {
+        registrationCode = generateRegistrationCode();
+        const [inserted] = await tx
+          .insert(registrations)
+          .values({
+            eventId: ev.id,
+            participantId: actor.user.id,
+            registrationCode,
+            status: "CONFIRMED",
+            qrTokenHash: tokenHash,
+            qrTokenCiphertext: tokenCiphertext,
+            confirmedAt: now,
+          })
+          .returning();
+
+        registrationId = inserted.id;
+      }
+
+      await logAudit(
+        {
+          actorId: actor.user.id,
+          action: "REGISTRATION_CONFIRMED",
+          targetType: "registration",
+          targetId: registrationId,
+          metadata: { eventId: ev.id, registrationCode },
+        },
+        tx
+      );
+
+      const evSlot = schedRows.find((s) => s.eventId === ev.id);
+      newlyConfirmedForMail.push({
+        eventTitle: ev.title,
+        registrationCode,
+        venue: ev.venue,
+        scheduleText: evSlot ? formatISTDateTime(evSlot.startTime) : "See My Buddy Connect",
+      });
+
+      return {
+        eventId: ev.id,
+        eventTitle: ev.title,
+        status: "confirmed",
+        message: "Seat confirmed immediately and QR pass issued.",
+        registrationCode,
+        registrationId,
+      };
+    });
+
+    outcomes.push(outcome);
   }
 
-  // Get registration and event
-  const [reg] = await db
-    .select({
-      registration: registrations,
-      event: events,
-    })
-    .from(registrations)
-    .innerJoin(events, eq(registrations.eventId, events.id))
-    .where(eq(registrations.id, registrationId))
-    .limit(1);
-
-  if (!reg) {
-    return { error: "Registration not found." };
+  let emailSent = false;
+  if (newlyConfirmedForMail.length > 0) {
+    const mailRes = await sendRegistrationConfirmationEmail({
+      to: actor.user.email,
+      studentName: profileParsed.data.name,
+      confirmedItems: newlyConfirmedForMail,
+    });
+    emailSent = mailRes.sent;
   }
 
-  // Fetch current members count
-  const currentMembers = await db
-    .select()
-    .from(registrationMembers)
-    .where(eq(registrationMembers.registrationId, registrationId));
+  revalidatePath("/dashboard");
+  revalidatePath("/events");
+  revalidatePath("/register");
+  revalidatePath("/admin");
+  revalidatePath("/admin/events");
+  revalidatePath("/admin/participants");
 
-  // Total team size is captain (1) + existing members
-  const currentTotal = currentMembers.length + 1;
-  const maxTeamSize = reg.event.maxTeamSize;
-
-  if (currentTotal >= maxTeamSize) {
-    return {
-      error: `Maximum team size limit reached (${maxTeamSize} members allowed including captain).`,
-    };
-  }
-
-  // Insert member
-  const [newMember] = await db
-    .insert(registrationMembers)
-    .values({
-      registrationId,
-      name: name.trim(),
-      rollNumber: rollNumber.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      year: year?.trim() || null,
-      department: department?.trim() || null,
-    })
-    .returning();
-
-  // If registration was SOLO, auto-switch to TEAM
-  if (reg.registration.registrationType !== "TEAM") {
-    await db
-      .update(registrations)
-      .set({
-        registrationType: "TEAM",
-        updatedAt: new Date(),
-      })
-      .where(eq(registrations.id, registrationId));
-  } else {
-    await db
-      .update(registrations)
-      .set({ updatedAt: new Date() })
-      .where(eq(registrations.id, registrationId));
-  }
-
-  revalidatePath(`/admin/registrations/${registrationId}`);
-  revalidatePath("/admin/registrations");
-  revalidatePath(`/dashboard/registrations/${registrationId}`);
-  revalidatePath(`/manager/events/${reg.event.id}/registrations`);
-
-  return { success: true, memberId: newMember.id };
+  return {
+    submitted: true,
+    emailSent,
+    results: outcomes,
+  };
 }
 
-export async function updateTeamMemberAction(data: {
-  memberId: string;
-  registrationId: string;
-  name: string;
-  rollNumber: string;
-  email: string;
-  phone: string;
-  year?: string | null;
-  department?: string | null;
-}): Promise<{ success?: boolean; error?: string }> {
-  const { requireManager } = await import("@/lib/auth/permissions");
-  const { revalidatePath } = await import("next/cache");
-  await requireManager();
-
-  const { memberId, registrationId, name, rollNumber, email, phone, year, department } = data;
-
-  if (!name?.trim() || !rollNumber?.trim() || !email?.trim() || !phone?.trim()) {
-    return { error: "Name, roll number, email, and phone number are required." };
-  }
-
-  await db
-    .update(registrationMembers)
-    .set({
-      name: name.trim(),
-      rollNumber: rollNumber.trim(),
-      email: email.trim(),
-      phone: phone.trim(),
-      year: year?.trim() || null,
-      department: department?.trim() || null,
-    })
-    .where(eq(registrationMembers.id, memberId));
-
-  await db
-    .update(registrations)
-    .set({ updatedAt: new Date() })
-    .where(eq(registrations.id, registrationId));
-
-  const [reg] = await db
-    .select({ eventId: registrations.eventId })
-    .from(registrations)
-    .where(eq(registrations.id, registrationId))
-    .limit(1);
-
-  revalidatePath(`/admin/registrations/${registrationId}`);
-  revalidatePath("/admin/registrations");
-  revalidatePath(`/dashboard/registrations/${registrationId}`);
-  if (reg) {
-    revalidatePath(`/manager/events/${reg.eventId}/registrations`);
-  }
-
-  return { success: true };
-}
-
-export async function deleteTeamMemberAction(data: {
-  memberId: string;
-  registrationId: string;
-}): Promise<{ success?: boolean; error?: string }> {
-  const { requireManager } = await import("@/lib/auth/permissions");
-  const { revalidatePath } = await import("next/cache");
-  await requireManager();
-
-  const { memberId, registrationId } = data;
-
-  // Get registration and event
-  const [reg] = await db
-    .select({
-      registration: registrations,
-      event: events,
-    })
-    .from(registrations)
-    .innerJoin(events, eq(registrations.eventId, events.id))
-    .where(eq(registrations.id, registrationId))
-    .limit(1);
-
-  if (!reg) {
-    return { error: "Registration not found." };
-  }
-
-  // Fetch current members
-  const currentMembers = await db
-    .select()
-    .from(registrationMembers)
-    .where(eq(registrationMembers.registrationId, registrationId));
-
-  // If deleting would drop total team size below minTeamSize
-  // Captain (1) + remaining members (currentMembers.length - 1)
-  const remainingTotal = currentMembers.length; // after removing this member, captain (1) + (length - 1) = length
-  const minTeamSize = reg.event.minTeamSize;
-
-  if (remainingTotal < minTeamSize) {
-    return {
-      error: `Cannot delete member: Minimum team size for this event is ${minTeamSize} (including captain).`,
-    };
-  }
-
-  await db
-    .delete(registrationMembers)
-    .where(eq(registrationMembers.id, memberId));
-
-  await db
-    .update(registrations)
-    .set({ updatedAt: new Date() })
-    .where(eq(registrations.id, registrationId));
-
-  revalidatePath(`/admin/registrations/${registrationId}`);
-  revalidatePath("/admin/registrations");
-  revalidatePath(`/dashboard/registrations/${registrationId}`);
-  revalidatePath(`/manager/events/${reg.event.id}/registrations`);
-
-  return { success: true };
-}
-
-export async function updateRegistrationTeamNameAction(data: {
-  registrationId: string;
-  teamName: string;
-}): Promise<{ success?: boolean; error?: string }> {
-  const { requireManager } = await import("@/lib/auth/permissions");
-  const { revalidatePath } = await import("next/cache");
-  await requireManager();
-
-  const { registrationId, teamName } = data;
-
-  await db
-    .update(registrations)
-    .set({
-      teamName: teamName.trim() || null,
-      updatedAt: new Date(),
-    })
-    .where(eq(registrations.id, registrationId));
-
-  revalidatePath(`/admin/registrations/${registrationId}`);
-  revalidatePath("/admin/registrations");
-
-  return { success: true };
-}
-
-export async function convertToTeamRegistrationAction(
+export async function cancelRegistrationAction(
   registrationId: string
 ): Promise<{ success?: boolean; error?: string }> {
-  const { requireManager } = await import("@/lib/auth/permissions");
-  const { revalidatePath } = await import("next/cache");
-  await requireManager();
+  const actor = await getAuthorizedActor();
+  if (!actor) return { error: "Please sign in." };
 
-  await db
-    .update(registrations)
-    .set({
-      registrationType: "TEAM",
-      updatedAt: new Date(),
-    })
-    .where(eq(registrations.id, registrationId));
+  const outcome = await db.transaction(async (tx) => {
+    const [reg] = await tx
+      .select()
+      .from(registrations)
+      .where(
+        and(
+          eq(registrations.id, registrationId),
+          eq(registrations.participantId, actor.user.id)
+        )
+      )
+      .for("update");
 
-  revalidatePath(`/admin/registrations/${registrationId}`);
-  revalidatePath("/admin/registrations");
+    if (!reg) return { error: "Registration not found." };
+    if (reg.status === "CANCELLED") {
+      return { success: true };
+    }
 
-  return { success: true };
+    const [checkedIn] = await tx
+      .select()
+      .from(attendance)
+      .where(eq(attendance.registrationId, reg.id))
+      .limit(1);
+
+    if (checkedIn) {
+      return { error: "Cannot cancel after check-in attendance has been recorded." };
+    }
+
+    await tx
+      .update(registrations)
+      .set({
+        status: "CANCELLED",
+        cancelledAt: new Date(),
+        qrTokenHash: null,
+        qrTokenCiphertext: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(registrations.id, reg.id));
+
+    await logAudit(
+      {
+        actorId: actor.user.id,
+        action: "REGISTRATION_CANCELLED",
+        targetType: "registration",
+        targetId: reg.id,
+        metadata: { eventId: reg.eventId },
+      },
+      tx
+    );
+
+    return { success: true };
+  });
+
+  if (outcome.success) {
+    revalidatePath("/dashboard");
+    revalidatePath("/events");
+    revalidatePath("/register");
+    revalidatePath("/admin");
+    revalidatePath("/admin/events");
+    revalidatePath("/admin/participants");
+  }
+  return outcome;
 }
-

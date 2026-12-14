@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArohaLogo } from "@/components/aroha/aroha-logo";
+import { BuddyLogo } from "@/components/buddy/buddy-logo";
 import {
   Menu,
   X,
@@ -21,7 +21,11 @@ import {
   User,
   Shield,
   Briefcase,
-  LucideIcon,
+  Shuffle,
+  Image as ImageIcon,
+  QrCode,
+  MapPin,
+  type LucideIcon,
 } from "lucide-react";
 
 export type SidebarIconName =
@@ -29,30 +33,38 @@ export type SidebarIconName =
   | "events"
   | "registrations"
   | "participants"
-  | "managers"
+  | "coordinators"
   | "schedule"
   | "results"
   | "settings"
   | "certificates"
   | "profile"
   | "admin"
-  | "manager"
-  | "user";
+  | "coordinator"
+  | "user"
+  | "shuffle"
+  | "gallery"
+  | "qr"
+  | "map";
 
 const ICON_MAP: Record<SidebarIconName, LucideIcon> = {
   dashboard: LayoutDashboard,
   events: Calendar,
   registrations: ClipboardList,
   participants: Users,
-  managers: UserCheck,
+  coordinators: UserCheck,
   schedule: Clock,
   results: Trophy,
   settings: Settings,
   certificates: Award,
   profile: User,
   admin: Shield,
-  manager: Briefcase,
+  coordinator: Briefcase,
   user: User,
+  shuffle: Shuffle,
+  gallery: ImageIcon,
+  qr: QrCode,
+  map: MapPin,
 };
 
 export interface SidebarLink {
@@ -68,7 +80,7 @@ export interface DashboardSidebarProps {
     name: string;
     role: string;
     department?: string | null;
-    college?: string | null;
+    institution?: string | null;
   };
   links: SidebarLink[];
   extraLinks?: SidebarLink[];
@@ -83,21 +95,12 @@ export function DashboardSidebar({
   extraLinks,
   logoutAction,
 }: DashboardSidebarProps) {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openPath, setOpenPath] = useState<string | null>(null);
   const pathname = usePathname();
+  const mobileOpen = openPath === pathname;
 
-  // Close mobile drawer on route change
   useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
-  // Prevent body scroll when mobile drawer is open
-  useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
+    document.body.style.overflow = mobileOpen ? "hidden" : "unset";
     return () => {
       document.body.style.overflow = "unset";
     };
@@ -106,27 +109,27 @@ export function DashboardSidebar({
   const renderNavContent = () => (
     <>
       <div>
-        <div className="pb-5 border-b border-white/10 mb-5">
-          <ArohaLogo size="sm" />
-          <div className="mt-4 p-3 bg-[#111111] rounded border border-[#D4A72C]/30 shadow-inner">
-            <span className="text-[10px] font-bold tracking-[0.2em] text-[#E5BE45] uppercase block truncate">
+        <div className="pb-5 border-b border-slate-800 mb-5">
+          <BuddyLogo size="sm" />
+          <div className="mt-4 p-3 bg-slate-950 rounded-xl border border-slate-800">
+            <span className="text-[10px] font-bold tracking-[0.2em] text-sky-400 uppercase block truncate">
               {portalTitle}
             </span>
             <strong className="text-white text-xs block truncate mt-1">
               {user.name}
             </strong>
-            <span className="text-[10px] text-[#FFF9EF]/60 block truncate mt-0.5">
-              {user.department || user.college || user.role}
+            <span className="text-[11px] text-slate-400 block truncate mt-0.5">
+              {user.department || user.institution || user.role.replace(/_/g, " ")}
             </span>
           </div>
         </div>
 
-        <nav className="flex flex-col gap-1.5">
+        <nav className="flex flex-col gap-1">
           {links.map((link) => {
             const isActive =
               pathname === link.href ||
               (link.href !== "/admin" &&
-                link.href !== "/manager" &&
+                link.href !== "/coordinator" &&
                 link.href !== "/dashboard" &&
                 pathname.startsWith(link.href));
 
@@ -136,19 +139,19 @@ export function DashboardSidebar({
               <Link
                 key={link.label}
                 href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded text-xs font-semibold uppercase tracking-wider transition-all group ${
+                onClick={() => setOpenPath(null)}
+                className={`flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold tracking-wide transition-all group ${
                   isActive
-                    ? "bg-[#E5BE45]/15 text-[#E5BE45] border-l-2 border-[#E5BE45] font-bold shadow-sm"
-                    : "text-[#FFF9EF]/80 hover:text-[#E5BE45] hover:bg-[#111111]"
+                    ? "bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold"
+                    : "text-slate-300 hover:text-white hover:bg-slate-900"
                 }`}
               >
                 {Icon && (
                   <Icon
                     className={`w-4 h-4 transition-colors ${
                       isActive
-                        ? "text-[#E5BE45]"
-                        : "text-[#E5BE45]/60 group-hover:text-[#E5BE45]"
+                        ? "text-sky-400"
+                        : "text-slate-400 group-hover:text-sky-400"
                     }`}
                   />
                 )}
@@ -158,15 +161,15 @@ export function DashboardSidebar({
           })}
 
           {extraLinks && extraLinks.length > 0 && (
-            <div className="pt-3 mt-3 border-t border-white/10 flex flex-col gap-1.5">
+            <div className="pt-3 mt-3 border-t border-slate-800 flex flex-col gap-1.5">
               {extraLinks.map((link) => {
                 const Icon = link.iconName ? ICON_MAP[link.iconName] : undefined;
                 return (
                   <Link
                     key={link.label}
                     href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 px-3.5 py-2.5 rounded text-xs font-bold uppercase tracking-wider text-amber-300 bg-amber-950/40 border border-amber-600/30 hover:bg-amber-900/50 transition-all"
+                    onClick={() => setOpenPath(null)}
+                    className="flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold tracking-wide text-amber-300 bg-amber-950/30 border border-amber-500/25 hover:bg-amber-950/50 transition-all"
                   >
                     {Icon && <Icon className="w-4 h-4 text-amber-400" />}
                     <span>{link.label}</span>
@@ -178,11 +181,11 @@ export function DashboardSidebar({
         </nav>
       </div>
 
-      <div className="pt-5 border-t border-white/10 mt-6 flex items-center justify-between text-xs">
+      <div className="pt-5 border-t border-slate-800 mt-6 flex items-center justify-between text-xs">
         <Link
           href="/"
-          onClick={() => setMobileOpen(false)}
-          className="inline-flex items-center gap-1.5 text-[11px] text-[#FFF9EF]/60 hover:text-white uppercase tracking-wider transition-colors"
+          onClick={() => setOpenPath(null)}
+          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors py-2"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Public Site</span>
@@ -190,7 +193,7 @@ export function DashboardSidebar({
         <form action={logoutAction}>
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 text-[11px] text-red-400 font-bold uppercase tracking-wider hover:text-red-300 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs text-red-400 font-semibold hover:text-red-300 transition-colors cursor-pointer py-2"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
@@ -202,12 +205,11 @@ export function DashboardSidebar({
 
   return (
     <>
-      {/* 1. Mobile Top Bar (Visible only on < md) */}
-      <header className="md:hidden sticky top-0 z-40 bg-[#171310]/95 backdrop-blur-md border-b border-[#D4A72C]/25 px-5 py-3.5 flex items-center justify-between shadow-lg">
-        <div className="flex items-center gap-3">
-          <ArohaLogo size="sm" />
+      <header className="md:hidden sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <BuddyLogo size="sm" />
           {portalBadge && (
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#E5BE45]/15 text-[#E5BE45] border border-[#E5BE45]/30">
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">
               {portalBadge}
             </span>
           )}
@@ -215,8 +217,8 @@ export function DashboardSidebar({
 
         <button
           type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="p-2 rounded-lg bg-[#111111] border border-[#D4A72C]/30 text-[#E5BE45] hover:bg-[#E5BE45] hover:text-[#111111] transition-all flex items-center justify-center cursor-pointer shadow"
+          onClick={() => setOpenPath((prev) => (prev === pathname ? null : pathname))}
+          className="p-2.5 min-w-[44px] min-h-[44px] rounded-xl bg-slate-950 border border-slate-700 text-sky-300 hover:bg-slate-800 transition-all flex items-center justify-center cursor-pointer"
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
         >
@@ -224,36 +226,29 @@ export function DashboardSidebar({
         </button>
       </header>
 
-      {/* 2. Mobile Drawer & Backdrop (Visible only when mobileOpen is true on < md) */}
       {mobileOpen && (
         <div className="md:hidden fixed inset-0 z-50 flex">
-          {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity duration-300"
-            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm"
+            onClick={() => setOpenPath(null)}
           />
-
-          {/* Slide-out Drawer Panel */}
-          <aside className="relative w-[82%] max-w-xs bg-[#171310] border-r border-[#D4A72C]/30 p-6 flex flex-col justify-between shadow-2xl z-10 overflow-y-auto">
-            {/* Close button inside drawer top-right */}
+          <aside className="relative w-[84%] max-w-xs bg-slate-900 border-r border-slate-800 p-6 flex flex-col justify-between shadow-2xl z-10 overflow-y-auto">
             <div className="absolute top-4 right-4">
               <button
                 type="button"
-                onClick={() => setMobileOpen(false)}
-                className="p-1.5 rounded-full bg-[#111111] border border-white/10 text-[#FFF9EF]/70 hover:text-white hover:border-[#E5BE45] transition-all cursor-pointer"
+                onClick={() => setOpenPath(null)}
+                className="p-2 rounded-full bg-slate-950 border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
                 aria-label="Close menu"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-
             {renderNavContent()}
           </aside>
         </div>
       )}
 
-      {/* 3. Desktop Fixed Sidebar (Visible only on md+) */}
-      <aside className="hidden md:flex w-64 bg-[#171310] border-r border-[#D4A72C]/20 p-6 flex-col justify-between shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto">
+      <aside className="hidden md:flex w-64 bg-slate-900 border-r border-slate-800 p-6 flex-col justify-between shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto">
         {renderNavContent()}
       </aside>
     </>

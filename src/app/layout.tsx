@@ -1,21 +1,10 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import "./globals.css";
 
-const cormorantGaramond = Cormorant_Garamond({
-  variable: "--font-serif",
-  subsets: ["latin"],
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-sans",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Aaroh 2K26 — Where Culture Meets Celebration",
+  title: "Buddy Connect 2026 — Meet Peers, Explore Campus & Global Pathways",
   description:
-    "Aaroh 2K26 is a premier 3-day college cultural festival celebrating Indian heritage, youth, competition, dance, sports, creative media, and food.",
+    "Free campus welcome, peer networking, guided tour, international tech expert session, study abroad pathways, and team games.",
 };
 
 export default function RootLayout({
@@ -24,11 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${cormorantGaramond.variable} ${dmSans.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col font-sans bg-[#111111] text-[#FFF9EF]">
+    <html lang="en" className="h-full antialiased">
+      <body className="min-h-full flex flex-col font-sans bg-slate-950 text-slate-50">
         {children}
       </body>
     </html>

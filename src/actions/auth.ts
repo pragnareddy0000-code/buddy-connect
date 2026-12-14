@@ -1,169 +1,241 @@
 "use server";
 
+import { auth } from "@/lib/auth/server";
+import { getSession } from "@/lib/auth/session";
 import { db } from "@/db";
-import { profiles } from "@/db/schema";
-import { eq } from "drizzle-orm";
-import { loginSchema, registerSchema } from "@/lib/validations/auth";
-import { profileSchema } from "@/lib/validations/profile";
-import {
-  hashPassword,
-  verifyPassword,
-  setSession,
-  clearSession,
-  getSession,
-} from "@/lib/auth/session";
+import { profiles, travelOrigins, localities, programSettings } from "@/db/schema";
+import { profileSchema, travelOriginSchema } from "@/lib/validations/profile";
+import { calculateHaversineKm, normalizeLocalityText, normalizePinCode } from "@/lib/geo";
+import { eq, and, or } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 
-export type AuthActionResult = {
+export type ActionResult = {
   success?: boolean;
   error?: string;
+  message?: string;
 };
 
-export async function loginAction(
-  prevState: AuthActionResult | null,
-  formData: FormData
-): Promise<AuthActionResult> {
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
-
-  const parsed = loginSchema.safeParse({ email, password });
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message || "Invalid input" };
-  }
-
-  const [profile] = await db
-    .select()
-    .from(profiles)
-    .where(eq(profiles.email, parsed.data.email.toLowerCase().trim()))
-    .limit(1);
-
-  if (!profile || !profile.passwordHash) {
-    return { error: "Invalid email or password" };
-  }
-
-  const isValid = verifyPassword(parsed.data.password, profile.passwordHash);
-  if (!isValid) {
-    return { error: "Invalid email or password" };
-  }
-
-  await setSession(profile.id);
-
-  if (profile.role === "ADMIN") {
-    redirect("/admin");
-  } else if (profile.role === "EVENT_MANAGER") {
-    redirect("/manager");
-  } else {
-    redirect("/dashboard");
-  }
-}
-
-export async function registerAction(
-  prevState: AuthActionResult | null,
-  formData: FormData
-): Promise<AuthActionResult> {
-  const name = formData.get("name") as string;
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
-  const phone = (formData.get("phone") as string) || "";
-  const rollNumber = (formData.get("rollNumber") as string) || "";
-  const college = (formData.get("college") as string) || "";
-  const department = (formData.get("department") as string) || "";
-  const year = (formData.get("year") as string) || "";
-
-  const parsed = registerSchema.safeParse({
-    name,
-    email,
-    password,
-    phone,
-    rollNumber,
-    college,
-    department,
-    year,
-  });
-
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message || "Invalid input" };
-  }
-
-  const [existing] = await db
-    .select()
-    .from(profiles)
-    .where(eq(profiles.email, parsed.data.email.toLowerCase().trim()))
-    .limit(1);
-
-  if (existing) {
-    return { error: "An account with this email already exists" };
-  }
-
-  const passwordHash = hashPassword(parsed.data.password);
-  const userId = `usr_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-
-  const [newProfile] = await db
-    .insert(profiles)
-    .values({
-      userId,
-      name: parsed.data.name.trim(),
-      email: parsed.data.email.toLowerCase().trim(),
-      passwordHash,
-      phone: parsed.data.phone || null,
-      rollNumber: parsed.data.rollNumber || null,
-      college: parsed.data.college || null,
-      department: parsed.data.department || null,
-      year: parsed.data.year || null,
-      role: "PARTICIPANT", // Rule 2A.8: Auto-assign PARTICIPANT role
-    })
-    .returning();
-
-  await setSession(newProfile.id);
-  redirect("/dashboard");
-}
-
 export async function logoutAction(): Promise<void> {
-  await clearSession();
+  try {
+    await auth.signOut();
+  } catch (err) {
+    console.error("Sign out error:", err);
+  }
   redirect("/auth/login");
 }
 
 export async function updateProfileAction(
-  prevState: AuthActionResult | null,
+  _prevState: ActionResult | null,
   formData: FormData
-): Promise<AuthActionResult> {
+): Promise<ActionResult> {
   const session = await getSession();
-  if (!session) {
-    return { error: "Not authenticated" };
+  if (!session || !session.user.isActive) {
+    return { error: "Please sign in to update your profile." };
   }
 
-  const name = formData.get("name") as string;
-  const phone = formData.get("phone") as string;
-  const rollNumber = formData.get("rollNumber") as string;
-  const college = formData.get("college") as string;
-  const department = formData.get("department") as string;
-  const year = formData.get("year") as string;
-
   const parsed = profileSchema.safeParse({
-    name,
-    phone,
-    rollNumber,
-    college,
-    department,
-    year,
+    name: formData.get("name"),
+    institution: formData.get("institution"),
+    department: formData.get("department"),
+    year: formData.get("year"),
   });
 
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message || "Invalid input" };
+    return { error: parsed.error.issues[0]?.message || "Invalid profile details." };
   }
 
   await db
     .update(profiles)
     .set({
-      name: parsed.data.name.trim(),
-      phone: parsed.data.phone.trim(),
-      rollNumber: parsed.data.rollNumber.trim(),
-      college: parsed.data.college.trim(),
-      department: parsed.data.department.trim(),
-      year: parsed.data.year.trim(),
+      name: parsed.data.name,
+      institution: parsed.data.institution,
+      department: parsed.data.department,
+      year: parsed.data.year,
       updatedAt: new Date(),
     })
     .where(eq(profiles.id, session.user.id));
 
-  return { success: true };
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/profile");
+  revalidatePath("/register");
+  return { success: true, message: "Profile details saved." };
+}
+
+export async function saveTravelOriginAction(
+  _prevState: ActionResult | null,
+  formData: FormData
+): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session || !session.user.isActive) {
+    return { error: "Please sign in to save your travel origin." };
+  }
+
+  const optedIn = formData.get("optedIn") === "true" || formData.get("optedIn") === "on";
+  const parsed = travelOriginSchema.safeParse({
+    optedIn,
+    town: formData.get("town") || "",
+    state: formData.get("state") || "",
+    pinCode: formData.get("pinCode") || "",
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message || "Invalid travel origin." };
+  }
+
+  if (!parsed.data.optedIn) {
+    await db
+      .insert(travelOrigins)
+      .values({
+        participantId: session.user.id,
+        optedIn: false,
+        town: null,
+        state: null,
+        pinCode: null,
+        localityId: null,
+        consentAt: null,
+        reviewStatus: "DECLINED",
+        calculatedDistanceKm: null,
+      })
+      .onConflictDoUpdate({
+        target: travelOrigins.participantId,
+        set: {
+          optedIn: false,
+          town: null,
+          state: null,
+          pinCode: null,
+          localityId: null,
+          consentAt: null,
+          reviewStatus: "DECLINED",
+          calculatedDistanceKm: null,
+          updatedAt: new Date(),
+        },
+      });
+
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/profile");
+    return { success: true, message: "You opted out of the distance draw." };
+  }
+
+  const town = parsed.data.town.trim();
+  const state = parsed.data.state.trim();
+  const pin = normalizePinCode(parsed.data.pinCode);
+
+  if (!town && !pin) {
+    return { error: "Enter at least your starting town or a 6-digit PIN code to enter the distance draw." };
+  }
+
+  const normalizedTown = town ? normalizeLocalityText(town) : "";
+  const conditions = [];
+  if (pin) conditions.push(eq(localities.pinCode, pin));
+  if (normalizedTown && state) {
+    conditions.push(
+      and(eq(localities.normalizedName, normalizedTown), eq(localities.state, state))
+    );
+  } else if (normalizedTown) {
+    conditions.push(eq(localities.normalizedName, normalizedTown));
+  }
+
+  const matchedLocalities =
+    conditions.length > 0
+      ? await db
+          .select()
+          .from(localities)
+          .where(and(eq(localities.isReviewed, true), or(...conditions)))
+      : [];
+
+  const [settings] = await db
+    .select()
+    .from(programSettings)
+    .where(eq(programSettings.id, "default"))
+    .limit(1);
+
+  let localityId: string | null = null;
+  let reviewStatus: "UNRESOLVED" | "VERIFIED" | "AMBIGUOUS" = "UNRESOLVED";
+  let calculatedDistanceKm: number | null = null;
+  let reviewNote: string | null = null;
+
+  if (matchedLocalities.length === 1) {
+    const loc = matchedLocalities[0];
+    localityId = loc.id;
+    reviewStatus = "VERIFIED";
+    if (
+      settings?.campusLat != null &&
+      settings?.campusLng != null
+    ) {
+      calculatedDistanceKm = calculateHaversineKm(
+        settings.campusLat,
+        settings.campusLng,
+        loc.latitude,
+        loc.longitude
+      );
+    }
+  } else if (matchedLocalities.length > 1) {
+    // Prefer exact PIN + name match if unique
+    const exactPinAndName = matchedLocalities.filter(
+      (l) => (!pin || l.pinCode === pin) && (!normalizedTown || l.normalizedName === normalizedTown)
+    );
+    if (exactPinAndName.length === 1) {
+      const loc = exactPinAndName[0];
+      localityId = loc.id;
+      reviewStatus = "VERIFIED";
+      if (settings?.campusLat != null && settings?.campusLng != null) {
+        calculatedDistanceKm = calculateHaversineKm(
+          settings.campusLat,
+          settings.campusLng,
+          loc.latitude,
+          loc.longitude
+        );
+      }
+    } else {
+      reviewStatus = "AMBIGUOUS";
+      reviewNote = "Multiple matching localities found; awaiting admin verification.";
+    }
+  } else {
+    reviewStatus = "UNRESOLVED";
+    reviewNote = "Locality not yet matched in reference table; awaiting admin review.";
+  }
+
+  await db
+    .insert(travelOrigins)
+    .values({
+      participantId: session.user.id,
+      optedIn: true,
+      town: town || null,
+      state: state || null,
+      pinCode: pin,
+      localityId,
+      consentAt: new Date(),
+      reviewStatus,
+      reviewNote,
+      calculatedDistanceKm,
+      deleteAfter: settings?.originRetentionDeleteAt ?? null,
+    })
+    .onConflictDoUpdate({
+      target: travelOrigins.participantId,
+      set: {
+        optedIn: true,
+        town: town || null,
+        state: state || null,
+        pinCode: pin,
+        localityId,
+        consentAt: new Date(),
+        reviewStatus,
+        reviewNote,
+        calculatedDistanceKm,
+        deleteAfter: settings?.originRetentionDeleteAt ?? null,
+        updatedAt: new Date(),
+      },
+    });
+
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/profile");
+  revalidatePath("/register");
+  return {
+    success: true,
+    message:
+      reviewStatus === "VERIFIED"
+        ? "Travel origin verified against our locality table."
+        : "Travel origin saved and queued for admin locality verification before the cutoff.",
+  };
 }

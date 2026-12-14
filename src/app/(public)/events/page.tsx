@@ -1,148 +1,119 @@
 import Link from "next/link";
 import Image from "next/image";
-import { getPublishedEvents } from "@/db/queries/events";
-import { MapPin, Calendar, ArrowRight } from "lucide-react";
+import { getPublishedEventsWithDetails } from "@/db/queries/events";
+import { formatISTDateTime } from "@/lib/date";
+import { MapPin, Clock, Users, Accessibility, ArrowRight } from "lucide-react";
 
+export const dynamic = "force-dynamic";
 
-interface EventsPageProps {
-  searchParams: Promise<{ category?: string }>;
-}
-
-export default async function EventsPage({ searchParams }: EventsPageProps) {
-  const { category } = await searchParams;
-  const allEvents = await getPublishedEvents();
-
-  const filteredEvents = category
-    ? allEvents.filter((e) => e.category === category)
-    : allEvents;
-
-  const categories = [
-    { label: "All Events", value: "" },
-    { label: "Culturals", value: "CULTURAL" },
-    { label: "Sports", value: "SPORTS" },
-    { label: "Creative Media", value: "CREATIVE_MEDIA" },
-    { label: "Food Fest", value: "FOOD_FEST" },
-  ];
+export default async function EventsPage() {
+  const events = await getPublishedEventsWithDetails();
 
   return (
-    <div className="pt-32 pb-24 px-6 md:px-14 max-w-7xl mx-auto">
-      {/* Page Header */}
-      <div className="text-center mb-16">
-        <span className="text-xs font-bold tracking-[0.25em] text-[#E5BE45] uppercase block mb-3">
-          THE AAROH PROGRAM
-        </span>
-        <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl font-bold tracking-wide text-white mb-4">
-          EXPLORE <span className="text-[#E5BE45] italic">EVENTS</span>
-        </h1>
-        <p className="text-[#FFF9EF]/70 text-base md:text-lg max-w-xl mx-auto">
-          Every event. Every competition. Every moment. Choose your arena and make your mark.
-        </p>
-      </div>
-
-      {/* Category Filter Tabs */}
-      <div className="flex flex-wrap items-center justify-center gap-3 mb-14">
-        {categories.map((cat) => {
-          const isActive = (category || "") === cat.value;
-          return (
-            <Link
-              key={cat.label}
-              href={cat.value ? `/events?category=${cat.value}` : "/events"}
-              className={`px-6 py-2.5 rounded text-xs font-bold tracking-[0.12em] uppercase transition-all ${
-                isActive
-                  ? "bg-[#9E1B23] text-white border border-[#E5BE45]/60 shadow-lg shadow-[#9E1B23]/30"
-                  : "bg-[#1A1512] text-[#FFF9EF]/80 border border-[#D4A72C]/20 hover:border-[#E5BE45] hover:text-[#E5BE45]"
-              }`}
-            >
-              {cat.label}
-            </Link>
-          );
-        })}
-      </div>
-
-      {/* Events Grid */}
-      {filteredEvents.length === 0 ? (
-        <div className="text-center py-20 bg-[#1A1512] rounded border border-white/10">
-          <p className="text-lg text-[#FFF9EF]/60">
-            No events found in this category yet.
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800 pb-6">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
+            Buddy Connect 2026
+          </span>
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-white mt-1">
+            Activities &amp; Sessions
+          </h1>
+          <p className="text-sm text-slate-400 mt-1">
+            Free individual registration. Select one or more activities without timing conflicts.
           </p>
-          <Link
-            href="/events"
-            className="mt-4 inline-block text-xs font-bold tracking-wider text-[#E5BE45] uppercase hover:underline"
-          >
-            Clear filter →
-          </Link>
+        </div>
+
+        <Link
+          href="/register"
+          className="min-h-[48px] px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm inline-flex items-center justify-center gap-2 shrink-0"
+        >
+          Register free <ArrowRight className="w-4 h-4" />
+        </Link>
+      </div>
+
+      {events.length === 0 ? (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-10 text-center text-slate-400 text-sm">
+          No activities are published yet. Please check back soon.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredEvents.map((event) => {
-            const dateStr = new Date(event.eventDate).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            });
-
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {events.map((ev) => {
+            const firstSlot = ev.schedules[0];
             return (
-              <Link
-                key={event.id}
-                href={`/events/${event.slug}`}
-                className="group relative bg-[#1A1512] border border-[#D4A72C]/20 rounded overflow-hidden flex flex-col justify-end hover:border-[#E5BE45] hover:-translate-y-2 transition-all duration-400 shadow-xl min-h-[340px]"
+              <div
+                key={ev.id}
+                className="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden flex flex-col justify-between"
               >
-                {/* Banner Image or Gradient Fallback */}
-                {event.imageUrl ? (
-                  <div className="absolute inset-0">
+                <div className="relative h-52 bg-slate-800">
+                  {ev.posterUrl ? (
                     <Image
-                      src={event.imageUrl}
-                      alt={event.name}
+                      src={ev.posterUrl}
+                      alt={ev.title}
                       fill
                       unoptimized
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/95 via-[#111111]/50 to-black/10" />
-                  </div>
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#1A1512] to-[#0d0a08]">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-radial from-[#9E1B23]/20 to-transparent" />
-                  </div>
-                )}
-
-                {/* Card Content */}
-                <div className="relative z-10 p-8">
-                  <div className="flex items-center justify-between text-xs font-bold tracking-wider mb-4">
-                    <span className="text-[#E5BE45] uppercase">
-                      {event.category.replace("_", " ")}
-                    </span>
-                    <span className="bg-black/50 backdrop-blur-sm text-[#FFF9EF]/80 px-2.5 py-1 rounded border border-white/10">
-                      {event.registrationType}
-                    </span>
-                  </div>
-
-                  <h3 className="font-serif text-2xl md:text-3xl font-bold text-white mb-3 group-hover:text-[#E5BE45] transition-colors">
-                    {event.name}
-                  </h3>
-
-                  <p className="text-[#FFF9EF]/70 text-sm line-clamp-2 mb-6 leading-relaxed">
-                    {event.description}
-                  </p>
-
-                  <div className="pt-4 border-t border-white/10 flex items-center justify-between">
-                    <div className="text-xs text-[#FFF9EF]/60 space-y-1">
-                      <div className="flex items-center gap-1.5">
-                        <MapPin className="w-3 h-3 text-[#E5BE45]" />
-                        <span>{event.venue}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <Calendar className="w-3 h-3 text-[#E5BE45]" />
-                        <span>{dateStr}</span>
-                      </div>
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#9E1B23] text-white text-xs font-bold uppercase tracking-wider rounded group-hover:bg-[#C62828] transition-all">
-                      <span>Details</span>
-                      <ArrowRight className="w-3 h-3" />
+                  ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-sky-900/50 via-slate-900 to-cyan-950" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent" />
+                  <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
+                    <h2 className="font-serif text-2xl font-bold text-white">
+                      {ev.title}
+                    </h2>
+                    <span className="px-2.5 py-1 rounded-md bg-slate-950/90 border border-white/15 text-xs font-semibold text-sky-300 shrink-0">
+                      {ev.remainingSeats} / {ev.capacity} left
                     </span>
                   </div>
                 </div>
-              </Link>
+
+                <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
+                  <div className="space-y-3">
+                    <p className="text-sm text-slate-300">{ev.description}</p>
+                    <div className="space-y-1.5 text-xs text-slate-400">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-4 h-4 text-sky-400 shrink-0" />
+                        <span>{ev.venue}</span>
+                      </div>
+                      {firstSlot && (
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4 text-sky-400 shrink-0" />
+                          <span>{formatISTDateTime(firstSlot.startTime)}</span>
+                        </div>
+                      )}
+                      {ev.accessibilityInfo && (
+                        <div className="flex items-start gap-2">
+                          <Accessibility className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                          <span>{ev.accessibilityInfo}</span>
+                        </div>
+                      )}
+                      <div className="flex items-center gap-2">
+                        <Users className="w-4 h-4 text-sky-400 shrink-0" />
+                        <span>
+                          {ev.coordinators.map((c) => c.name).join(", ") || "Coordinators TBA"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3 pt-2">
+                    <Link
+                      href={`/events/${ev.slug}`}
+                      className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold"
+                    >
+                      View full details
+                    </Link>
+                    <Link
+                      href={`/register?activity=${encodeURIComponent(ev.slug)}`}
+                      className="min-h-[44px] px-5 inline-flex items-center justify-center rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold"
+                    >
+                      Register free
+                    </Link>
+                  </div>
+                </div>
+              </div>
             );
           })}
         </div>

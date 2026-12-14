@@ -3,259 +3,174 @@
 import { db } from "@/db";
 import {
   certificates,
+  registrations,
+  attendance,
   events,
   profiles,
-  registrations,
-  registrationMembers,
-  results,
+  programSettings,
 } from "@/db/schema";
-import { eq, and, or } from "drizzle-orm";
-import { requireAuth, requireManager } from "@/lib/auth/permissions";
-import { generateCertificatePdfBuffer } from "@/lib/certificates/generator";
-import { uploadCertificatePdf } from "@/lib/storage/certificates";
+import { getAuthorizedActor } from "@/lib/auth/permissions";
+import { generateCertificateCode } from "@/lib/crypto";
+import { logAudit } from "@/lib/audit";
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
-export async function generateParticipantCertificateAction(
-  eventId: string,
-  participantId?: string
-) {
-  const user = await requireAuth();
-  const targetParticipantId = participantId || user.id;
+export async function issueAttendanceCertificateAction(
+  registrationId: string
+): Promise<{ success?: boolean; error?: string; verificationCode?: string }> {
+  const actor = await getAuthorizedActor();
+  if (!actor) return { error: "Please sign in." };
 
-  // Fetch event
-  const [event] = await db
+  const [settings] = await db
     .select()
-    .from(events)
-    .where(eq(events.id, eventId))
+    .from(programSettings)
+    .where(eq(programSettings.id, "default"))
     .limit(1);
 
-  if (!event) {
-    return { error: "Event not found." };
+  if (!settings?.certificatesEnabled) {
+    return { error: "Attendance certificates are currently disabled by organizers." };
   }
 
-  // Fetch target participant (solo participant or team captain/leader profile)
-  const [participant] = await db
-    .select()
-    .from(profiles)
-    .where(eq(profiles.id, targetParticipantId))
-    .limit(1);
+  const outcome = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({
+        registration: registrations,
+        participant: profiles,
+        event: events,
+        attendance: attendance,
+      })
+      .from(registrations)
+      .innerJoin(profiles, eq(registrations.participantId, profiles.id))
+      .innerJoin(events, eq(registrations.eventId, events.id))
+      .leftJoin(attendance, eq(attendance.registrationId, registrations.id))
+      .where(eq(registrations.id, registrationId))
+      .limit(1);
 
-  if (!participant) {
-    return { error: "Participant not found." };
-  }
+    if (!row) return { error: "Registration not found." };
 
-  // Verify participant registration
-  const [registration] = await db
-    .select()
-    .from(registrations)
-    .where(
-      and(
-        eq(registrations.eventId, eventId),
-        eq(registrations.participantId, targetParticipantId)
-      )
-    )
-    .limit(1);
+    const isOwner = row.registration.participantId === actor.user.id;
+    const isAdmin = actor.user.role === "ADMIN";
+    if (!isOwner && !isAdmin) {
+      return { error: "Not authorized to issue this certificate." };
+    }
 
-  if (!registration) {
-    return { error: "Registration not found." };
-  }
+    if (row.registration.status !== "CONFIRMED" || !row.attendance) {
+      return {
+        error: "Certificates are issued only after attendance check-in is recorded.",
+      };
+    }
 
-  // Check results for winner status (by registrationId or participantId)
-  const [winnerResult] = await db
-    .select()
-    .from(results)
-    .where(
-      and(
-        eq(results.eventId, eventId),
-        or(
-          eq(results.registrationId, registration.id),
-          eq(results.participantId, targetParticipantId)
-        )
-      )
-    )
-    .limit(1);
+    // Strict idempotency: one certificate per attended registration
+    const [existing] = await tx
+      .select()
+      .from(certificates)
+      .where(eq(certificates.registrationId, registrationId))
+      .limit(1);
 
-  let certificateType: "PARTICIPATION" | "MERIT" | "WINNER" = "PARTICIPATION";
-  let positionText = "";
+    if (existing) {
+      return {
+        success: true,
+        verificationCode: existing.verificationCode,
+      };
+    }
 
-  if (winnerResult) {
-    certificateType = "WINNER";
-    positionText =
-      winnerResult.position === 1
-        ? "1st Place (Winner)"
-        : winnerResult.position === 2
-        ? "2nd Place (Runner-up)"
-        : winnerResult.position === 3
-        ? "3rd Place (2nd Runner-up)"
-        : `Rank ${winnerResult.position}`;
-  }
-
-  // Fetch all existing certificates for this registration to ensure strict idempotency
-  const existingCerts = await db
-    .select()
-    .from(certificates)
-    .where(
-      and(
-        eq(certificates.eventId, eventId),
-        eq(certificates.registrationId, registration.id)
-      )
-    );
-
-  const createdCertificates = [];
-
-  // 1. Leader / Solo Participant Certificate (registrationMemberId is null)
-  const leaderCert = existingCerts.find(
-    (c) =>
-      c.registrationMemberId === null ||
-      (!c.registrationMemberId && c.participantId === targetParticipantId)
-  );
-
-  if (!leaderCert) {
-    const certRand = Math.random().toString(36).substring(2, 8).toUpperCase();
-    const certificateId = `AAROH26-${event.category.substring(0, 3)}-${certRand}`;
-
-    const pdfBuffer = await generateCertificatePdfBuffer({
-      certificateId,
-      recipientName: participant.name,
-      rollNumber: participant.rollNumber,
-      eventName: event.name,
-      certificateType,
-      category: event.category,
-      eventDate: new Date(event.eventDate).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }),
-      positionText,
-    });
-
-    const storagePath = await uploadCertificatePdf(certificateId, pdfBuffer);
-
-    const [newCert] = await db
+    const verificationCode = generateCertificateCode();
+    const [inserted] = await tx
       .insert(certificates)
       .values({
-        eventId: event.id,
-        participantId: targetParticipantId,
-        registrationId: registration.id,
-        registrationMemberId: null,
-        recipientName: participant.name,
-        recipientRollNumber: participant.rollNumber || null,
-        certificateType,
-        certificateId,
-        storagePath,
+        registrationId: row.registration.id,
+        eventId: row.event.id,
+        participantId: row.participant.id,
+        recipientName: row.participant.name,
+        institution: row.participant.institution,
+        verificationCode,
       })
       .returning();
 
-    createdCertificates.push(newCert);
-  } else {
-    createdCertificates.push(leaderCert);
-  }
-
-  // 2. If TEAM registration, process each member in registration_members
-  if (registration.registrationType === "TEAM") {
-    const members = await db
-      .select()
-      .from(registrationMembers)
-      .where(eq(registrationMembers.registrationId, registration.id));
-
-    for (const member of members) {
-      const memberCert = existingCerts.find(
-        (c) => c.registrationMemberId === member.id
-      );
-
-      if (!memberCert) {
-        const certRand = Math.random().toString(36).substring(2, 8).toUpperCase();
-        const certificateId = `AAROH26-${event.category.substring(0, 3)}-${certRand}`;
-
-        const pdfBuffer = await generateCertificatePdfBuffer({
-          certificateId,
-          recipientName: member.name,
-          rollNumber: member.rollNumber,
-          eventName: event.name,
-          certificateType,
-          category: event.category,
-          eventDate: new Date(event.eventDate).toLocaleDateString("en-IN", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          }),
-          positionText,
-        });
-
-        const storagePath = await uploadCertificatePdf(certificateId, pdfBuffer);
-
-        const [newMemberCert] = await db
-          .insert(certificates)
-          .values({
-            eventId: event.id,
-            participantId: targetParticipantId, // Owned by leader so leader can view & download
-            registrationId: registration.id,
-            registrationMemberId: member.id,
-            recipientName: member.name,
-            recipientRollNumber: member.rollNumber || null,
-            certificateType,
-            certificateId,
-            storagePath,
-          })
-          .returning();
-
-        createdCertificates.push(newMemberCert);
-      } else {
-        createdCertificates.push(memberCert);
-      }
-    }
-  }
-
-  revalidatePath("/dashboard/certificates");
-  revalidatePath(`/dashboard/registrations/${registration.id}`);
-  return {
-    success: true,
-    certificate: createdCertificates[0],
-    certificates: createdCertificates,
-  };
-}
-
-export async function generateAllEventCertificatesAction(eventId: string) {
-  await requireManager();
-
-  const [event] = await db
-    .select()
-    .from(events)
-    .where(eq(events.id, eventId))
-    .limit(1);
-
-  if (!event) {
-    return { error: "Event not found" };
-  }
-
-  // Find all approved registrations
-  const approvedRegs = await db
-    .select()
-    .from(registrations)
-    .where(
-      and(
-        eq(registrations.eventId, eventId),
-        eq(registrations.status, "APPROVED")
-      )
+    await logAudit(
+      {
+        actorId: actor.user.id,
+        action: "CERTIFICATE_ISSUED",
+        targetType: "certificate",
+        targetId: inserted.id,
+        metadata: { eventId: row.event.id, verificationCode },
+      },
+      tx
     );
 
-  let generatedCount = 0;
-  for (const reg of approvedRegs) {
-    try {
-      const res = await generateParticipantCertificateAction(
-        eventId,
-        reg.participantId
-      );
-      if (res.success && res.certificates) {
-        generatedCount += res.certificates.length;
-      }
-    } catch (err) {
-      console.error(`Failed to generate certs for reg ${reg.id}`, err);
+    return {
+      success: true,
+      verificationCode: inserted.verificationCode,
+    };
+  });
+
+  if (outcome.success) {
+    revalidatePath("/dashboard/certificates");
+    revalidatePath("/admin/certificates");
+  }
+  return outcome;
+}
+
+export async function issueAllAttendedCertificatesAction(): Promise<{
+  success?: boolean;
+  error?: string;
+  count?: number;
+}> {
+  const actor = await getAuthorizedActor(["ADMIN"]);
+  if (!actor) return { error: "Administrator privileges required." };
+
+  const [settings] = await db
+    .select()
+    .from(programSettings)
+    .where(eq(programSettings.id, "default"))
+    .limit(1);
+
+  if (!settings?.certificatesEnabled) {
+    return { error: "Enable attendance certificates in Program Settings first." };
+  }
+
+  const attended = await db
+    .select({
+      registrationId: registrations.id,
+      eventId: registrations.eventId,
+      participantId: registrations.participantId,
+      name: profiles.name,
+      institution: profiles.institution,
+    })
+    .from(attendance)
+    .innerJoin(registrations, eq(attendance.registrationId, registrations.id))
+    .innerJoin(profiles, eq(registrations.participantId, profiles.id))
+    .where(eq(registrations.status, "CONFIRMED"));
+
+  let issuedCount = 0;
+  for (const row of attended) {
+    const [existing] = await db
+      .select()
+      .from(certificates)
+      .where(eq(certificates.registrationId, row.registrationId))
+      .limit(1);
+
+    if (!existing) {
+      await db.insert(certificates).values({
+        registrationId: row.registrationId,
+        eventId: row.eventId,
+        participantId: row.participantId,
+        recipientName: row.name,
+        institution: row.institution,
+        verificationCode: generateCertificateCode(),
+      });
+      issuedCount += 1;
     }
   }
 
+  await logAudit({
+    actorId: actor.user.id,
+    action: "CERTIFICATES_BULK_ISSUED",
+    targetType: "certificate",
+    metadata: { issuedCount },
+  });
+
+  revalidatePath("/admin/certificates");
   revalidatePath("/dashboard/certificates");
-  revalidatePath(`/manager/events/${eventId}`);
-  revalidatePath(`/admin/events/${eventId}`);
-  return { success: true, count: generatedCount };
+  return { success: true, count: issuedCount };
 }

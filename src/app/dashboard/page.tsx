@@ -1,145 +1,165 @@
-import { requireAuth } from "@/lib/auth/permissions";
-import { getParticipantDashboardStats } from "@/db/queries/dashboard";
-import { getRegistrationsByParticipant } from "@/db/queries/registrations";
 import Link from "next/link";
+import { requireSession } from "@/lib/auth/permissions";
+import {
+  getMyBuddyConnectData,
+  getParticipantDashboardStats,
+} from "@/db/queries/registrations";
+import { QrPassCard } from "@/components/buddy/qr-pass-card";
+import { MapPin, MailWarning, ArrowRight, CheckCircle2, AlertTriangle } from "lucide-react";
+
+export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const user = await requireAuth();
-  const stats = await getParticipantDashboardStats(user.id);
-  const myRegistrations = await getRegistrationsByParticipant(user.id);
+  const session = await requireSession();
+  const [stats, data] = await Promise.all([
+    getParticipantDashboardStats(session.user.id),
+    getMyBuddyConnectData(session.user.id),
+  ]);
+
+  const confirmedPasses = data.registrations.filter(
+    (r) => r.status === "CONFIRMED"
+  );
 
   return (
-    <div className="space-y-10">
-      {/* Welcome Banner */}
-      <div className="bg-[#1A1512] border border-[#D4A72C]/30 rounded-lg p-8 shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+    <div className="space-y-8">
+      {!session.emailVerified && (
+        <div className="p-4 rounded-2xl bg-amber-950/60 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-100">
+          <div className="flex items-start gap-2.5">
+            <MailWarning className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+            <span>
+              Your email is not verified yet. Verify your email to register for activities and qualify for the distance draw.
+            </span>
+          </div>
+          <Link
+            href="/auth/verify-email"
+            className="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold shrink-0 text-center"
+          >
+            Verify Email
+          </Link>
+        </div>
+      )}
+
+      {/* Welcome Header */}
+      <div className="p-6 sm:p-8 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold tracking-[0.2em] text-[#E5BE45] uppercase block mb-1">
-            PARTICIPANT DASHBOARD
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
+            My Buddy Connect
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-white mb-2">
-            Welcome, {user.name}
+          <h1 className="font-serif text-3xl font-bold text-white mt-1">
+            Welcome, {session.user.name}
           </h1>
-          <p className="text-xs text-[#FFF9EF]/70">
-            {user.college || "Aroha 2K26 Participant"} • {user.department || "General"}
+          <p className="text-xs text-slate-400 mt-1">
+            {session.user.institution || "Add your institution in Profile"} •{" "}
+            {session.user.department || "Department"} • {session.user.year || "Year"}
           </p>
         </div>
 
         <Link
-          href="/events"
-          className="px-6 py-3 bg-[#9E1B23] text-white text-xs font-bold uppercase tracking-wider rounded border border-[#E5BE45]/30 hover:bg-[#C62828] transition-all shrink-0"
+          href="/register"
+          className="min-h-[46px] px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 shrink-0"
         >
-          Browse All Events →
+          Register for Activities <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-        <div className="bg-[#1A1512] border border-white/10 rounded-lg p-6">
-          <span className="text-[11px] font-bold tracking-wider text-[#FFF9EF]/60 uppercase block mb-2">
-            My Registrations
+      {/* Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Confirmed Passes
           </span>
-          <strong className="font-serif text-4xl font-bold text-white block">
-            {stats.registeredCount}
-          </strong>
+          <div className="font-serif text-3xl font-bold text-white mt-2">
+            {stats.confirmedCount}
+          </div>
         </div>
-
-        <div className="bg-[#1A1512] border border-white/10 rounded-lg p-6">
-          <span className="text-[11px] font-bold tracking-wider text-[#FFF9EF]/60 uppercase block mb-2">
-            Approved Passes
+        <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Checked In
           </span>
-          <strong className="font-serif text-4xl font-bold text-emerald-400 block">
-            {stats.approvedCount}
-          </strong>
+          <div className="font-serif text-3xl font-bold text-emerald-400 mt-2">
+            {stats.attendedCount}
+          </div>
         </div>
-
-        <div className="bg-[#1A1512] border border-white/10 rounded-lg p-6">
-          <span className="text-[11px] font-bold tracking-wider text-[#FFF9EF]/60 uppercase block mb-2">
-            Certificates Earned
+        <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Certificates
           </span>
-          <strong className="font-serif text-4xl font-bold text-[#E5BE45] block">
+          <div className="font-serif text-3xl font-bold text-sky-300 mt-2">
             {stats.certificatesCount}
-          </strong>
+          </div>
         </div>
       </div>
 
-      {/* Recent Registrations Table */}
-      <div className="bg-[#1A1512] border border-white/10 rounded-lg p-6 sm:p-8">
-        <div className="flex justify-between items-center mb-6">
+      {/* Recorded Travel Origin Locality (Before Cutoff) */}
+      <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <MapPin className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
+          <div className="space-y-1 text-xs">
+            <div className="font-bold text-sm text-white">
+              Distance Draw Travel Origin
+            </div>
+            {!data.travelOrigin || !data.travelOrigin.optedIn ? (
+              <p className="text-slate-400">
+                Not entered (optional). You can opt in anytime before the draw cutoff.
+              </p>
+            ) : data.travelOrigin.reviewStatus === "VERIFIED" ? (
+              <p className="text-emerald-300 flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                Recorded locality: {data.travelOrigin.localityName},{" "}
+                {data.travelOrigin.localityState}
+                {data.travelOrigin.calculatedDistanceKm != null
+                  ? ` (~${data.travelOrigin.calculatedDistanceKm.toFixed(1)} km straight-line approx.)`
+                  : ""}
+              </p>
+            ) : (
+              <p className="text-amber-300 flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                Submitted ({data.travelOrigin.town || data.travelOrigin.pinCode}) — status:{" "}
+                {data.travelOrigin.reviewStatus}. Update or await admin verification before cutoff.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <Link
+          href="/dashboard/profile"
+          className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold shrink-0 text-center"
+        >
+          Update Profile / Origin
+        </Link>
+      </div>
+
+      {/* Confirmed Passes & Reminders */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
           <h2 className="font-serif text-2xl font-bold text-white">
-            Recent Event Registrations
+            Your Confirmed Activity Passes
           </h2>
           <Link
             href="/dashboard/registrations"
-            className="text-xs font-bold text-[#E5BE45] hover:underline uppercase tracking-wider"
+            className="text-xs font-semibold text-sky-400 hover:underline"
           >
-            View All →
+            View all history →
           </Link>
         </div>
 
-        {myRegistrations.length === 0 ? (
-          <div className="text-center py-12 text-[#FFF9EF]/50 text-sm">
-            You haven&apos;t registered for any events yet.
-            <div className="mt-3">
-              <Link
-                href="/events"
-                className="text-xs text-[#E5BE45] font-bold uppercase tracking-wider hover:underline"
-              >
-                Register for your first event →
-              </Link>
-            </div>
+        {confirmedPasses.length === 0 ? (
+          <div className="p-10 rounded-2xl bg-slate-900 border border-slate-800 text-center space-y-3">
+            <p className="text-sm text-slate-400">
+              You have no active registrations yet.
+            </p>
+            <Link
+              href="/register"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs"
+            >
+              Register free now
+            </Link>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-white/10 text-[#FFF9EF]/60 uppercase tracking-wider">
-                  <th className="pb-3">Event</th>
-                  <th className="pb-3">Type</th>
-                  <th className="pb-3">Fee</th>
-                  <th className="pb-3">Status</th>
-                  <th className="pb-3 text-right">Pass</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {myRegistrations.slice(0, 5).map((reg) => (
-                  <tr key={reg.id} className="hover:bg-white/[0.02]">
-                    <td className="py-4">
-                      <strong className="text-white text-sm block">
-                        {reg.event.name}
-                      </strong>
-                      <span className="text-[10px] text-[#E5BE45]">
-                        {reg.event.category.replace("_", " ")}
-                      </span>
-                    </td>
-                    <td className="py-4 text-[#FFF9EF]/80 font-medium">
-                      {reg.registrationType}
-                    </td>
-                    <td className="py-4 text-[#FFF9EF]/80">₹{reg.fee}</td>
-                    <td className="py-4">
-                      <span
-                        className={`px-2.5 py-1 rounded text-[10px] font-bold tracking-wider uppercase ${
-                          reg.status === "APPROVED"
-                            ? "bg-emerald-950 text-emerald-400 border border-emerald-800"
-                            : reg.status === "REJECTED"
-                            ? "bg-red-950 text-red-400 border border-red-800"
-                            : "bg-amber-950 text-amber-400 border border-amber-800"
-                        }`}
-                      >
-                        {reg.status}
-                      </span>
-                    </td>
-                    <td className="py-4 text-right">
-                      <Link
-                        href={`/dashboard/registrations/${reg.id}`}
-                        className="text-xs text-[#E5BE45] font-bold hover:underline"
-                      >
-                        View Pass →
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="space-y-5">
+            {confirmedPasses.map((reg) => (
+              <QrPassCard key={reg.id} registration={reg} />
+            ))}
           </div>
         )}
       </div>

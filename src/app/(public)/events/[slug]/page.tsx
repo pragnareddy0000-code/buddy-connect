@@ -1,250 +1,187 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { getEventBySlug } from "@/db/queries/events";
-import { getSession } from "@/lib/auth/session";
-import { ScrollText, Clock, MapPin, ArrowLeft } from "lucide-react";
+import { getPublishedEventBySlug } from "@/db/queries/events";
+import { formatISTDateTime, formatISTTime } from "@/lib/date";
+import {
+  MapPin,
+  Clock,
+  Users,
+  Accessibility,
+  ArrowLeft,
+  Compass,
+  Mic,
+} from "lucide-react";
 
-interface EventDetailPageProps {
+export const dynamic = "force-dynamic";
+
+export default async function EventDetailPage({
+  params,
+}: {
   params: Promise<{ slug: string }>;
-}
-
-export default async function EventDetailPage({ params }: EventDetailPageProps) {
+}) {
   const { slug } = await params;
-  const event = await getEventBySlug(slug);
-
-  if (!event) {
-    notFound();
-  }
-
-  const session = await getSession();
-
-  const formattedDate = new Date(event.eventDate).toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-
-  const regOpen = new Date(event.registrationOpen) <= new Date();
-  const regClosed = new Date(event.registrationClose) < new Date();
-  const canRegister = regOpen && !regClosed && event.status === "PUBLISHED";
+  const ev = await getPublishedEventBySlug(slug);
+  if (!ev) notFound();
 
   return (
-    <div className="pt-32 pb-24 px-6 md:px-14 max-w-5xl mx-auto">
-      {/* Back button */}
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
       <Link
         href="/events"
-        className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#E5BE45] hover:text-white mb-8 transition-colors"
+        className="inline-flex items-center gap-2 text-xs font-semibold text-sky-400 hover:underline"
       >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Back to all events</span>
+        <ArrowLeft className="w-4 h-4" /> Back to all activities
       </Link>
 
-      {/* Header */}
-      <div className="bg-[#1A1512] border border-[#D4A72C]/30 rounded mb-10 shadow-2xl relative overflow-hidden">
-        {/* Banner Image Showcase */}
-        {event.imageUrl && (
-          <div className="relative w-full h-[360px] sm:h-[460px] md:h-[520px] bg-[#0A0807] overflow-hidden border-b border-[#D4A72C]/20">
-            {/* Ambient blurred backdrop to fill letterbox smoothly */}
-            <div className="absolute inset-0 opacity-30 filter blur-2xl scale-110 pointer-events-none">
-              <Image
-                src={event.imageUrl}
-                alt=""
-                fill
-                unoptimized
-                sizes="100vw"
-                className="object-cover object-center"
-                aria-hidden="true"
-              />
+      <div className="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden shadow-xl">
+        <div className="relative h-64 sm:h-80 bg-slate-800">
+          {ev.posterUrl ? (
+            <Image
+              src={ev.posterUrl}
+              alt={ev.title}
+              fill
+              unoptimized
+              sizes="(max-width: 768px) 100vw, 900px"
+              className="object-cover"
+            />
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-br from-sky-900/60 via-slate-900 to-cyan-950" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-black/20" />
+          <div className="absolute bottom-6 left-6 right-6 space-y-2">
+            <span className="inline-block px-3 py-1 rounded-full bg-slate-950/90 border border-white/15 text-xs font-semibold text-sky-300">
+              Free Entry •{" "}
+              {ev.remainingSeats > 0
+                ? `${ev.remainingSeats} of ${ev.capacity} seats available`
+                : "Currently Full"}
+            </span>
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-white">
+              {ev.title}
+            </h1>
+          </div>
+        </div>
+
+        <div className="p-6 sm:p-8 space-y-8">
+          <p className="text-base text-slate-200 leading-relaxed">{ev.description}</p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400">
+                <MapPin className="w-4 h-4" /> Venue
+              </div>
+              <p className="text-sm text-white font-medium">{ev.venue}</p>
+              {ev.directions && (
+                <p className="text-xs text-slate-400 flex items-start gap-1.5 pt-1">
+                  <Compass className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                  <span>{ev.directions}</span>
+                </p>
+              )}
             </div>
-            {/* Full, clear, unclipped event image */}
-            <div className="relative w-full h-full">
-              <Image
-                src={event.imageUrl}
-                alt={event.name}
-                fill
-                unoptimized
-                sizes="(max-width: 1280px) 100vw, 1280px"
-                className="object-contain object-center"
-                priority
-              />
+
+            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400">
+                <Clock className="w-4 h-4" /> Registration Window (IST)
+              </div>
+              <p className="text-xs text-slate-300">
+                Opens: {formatISTDateTime(ev.registrationOpen)}
+              </p>
+              <p className="text-xs text-slate-300">
+                Closes: {formatISTDateTime(ev.registrationClose)}
+              </p>
             </div>
           </div>
-        )}
 
-        <div className="p-8 md:p-12 relative">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-radial from-[#9E1B23]/30 to-transparent pointer-events-none" />
-
-        <div className="flex flex-wrap items-center gap-3 mb-4">
-          <span className="text-xs font-bold tracking-[0.2em] text-[#E5BE45] uppercase">
-            {event.category.replace("_", " ")}
-          </span>
-          <span className="text-[#D4A72C]">•</span>
-          <span className="text-xs font-bold tracking-[0.15em] text-[#FFF9EF]/70 uppercase">
-            {event.registrationType} REGISTRATION
-          </span>
-        </div>
-
-        <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-6">
-          {event.name}
-        </h1>
-
-        <p className="text-[#FFF9EF]/80 text-lg leading-relaxed max-w-3xl mb-8">
-          {event.description}
-        </p>
-
-        {/* Quick Info Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-6 border-t border-white/10 text-xs">
-          <div>
-            <span className="text-[#FFF9EF]/50 uppercase tracking-wider block mb-1">
-              Date
-            </span>
-            <strong className="text-white text-sm font-semibold">{formattedDate}</strong>
-          </div>
-          <div>
-            <span className="text-[#FFF9EF]/50 uppercase tracking-wider block mb-1">
-              Venue
-            </span>
-            <strong className="text-white text-sm font-semibold">{event.venue}</strong>
-          </div>
-          <div>
-            <span className="text-[#FFF9EF]/50 uppercase tracking-wider block mb-1">
-              Registration Fee
-            </span>
-            <strong className="text-[#E5BE45] text-sm font-semibold">
-              {event.registrationType === "SOLO"
-                ? `₹${event.soloFee} (Solo)`
-                : event.registrationType === "TEAM"
-                ? `₹${event.teamFee} (Team)`
-                : `₹${event.soloFee} / ₹${event.teamFee}`}
-            </strong>
-          </div>
-          <div>
-            <span className="text-[#FFF9EF]/50 uppercase tracking-wider block mb-1">
-              Team Size
-            </span>
-            <strong className="text-white text-sm font-semibold">
-              {event.minTeamSize === event.maxTeamSize
-                ? `${event.minTeamSize} Member(s)`
-                : `${event.minTeamSize} - ${event.maxTeamSize} Members`}
-            </strong>
-          </div>
-        </div>
-        </div>
-      </div>
-
-      {/* Rules & Details Section */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="md:col-span-2 space-y-8">
-          {/* Rules */}
-          {event.rules && (
-            <div className="bg-[#1A1512] border border-white/10 rounded p-8">
-              <h2 className="font-serif text-2xl font-bold text-white mb-4 flex items-center gap-2.5">
-                <ScrollText className="w-5 h-5 text-[#E5BE45]" />
-                <span>Event Rules & Guidelines</span>
-              </h2>
-              <div className="text-sm text-[#FFF9EF]/80 leading-relaxed whitespace-pre-line space-y-2">
-                {event.rules}
+          {ev.accessibilityInfo && (
+            <div className="p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/30 flex items-start gap-3">
+              <Accessibility className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1">
+                  Accessibility Information
+                </h2>
+                <p className="text-sm text-slate-200">{ev.accessibilityInfo}</p>
               </div>
             </div>
           )}
 
-          {/* Schedule Rounds */}
-          {event.schedules && event.schedules.length > 0 && (
-            <div className="bg-[#1A1512] border border-white/10 rounded p-8">
-              <h2 className="font-serif text-2xl font-bold text-white mb-4 flex items-center gap-2.5">
-                <Clock className="w-5 h-5 text-[#E5BE45]" />
-                <span>Schedule & Timeline</span>
-              </h2>
-              <div className="space-y-4">
-                {event.schedules.map((sch) => {
-                  const start = new Date(sch.startTime).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  });
-                  const end = new Date(sch.endTime).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  });
-
-                  return (
-                    <div
-                      key={sch.id}
-                      className="flex items-center justify-between p-3.5 bg-[#111111] rounded border border-white/5"
-                    >
-                      <div>
-                        <strong className="text-white text-sm block">
-                          {sch.roundName || "Round"}
-                        </strong>
-                        <span className="text-xs text-[#FFF9EF]/60 inline-flex items-center gap-1 mt-0.5">
-                          <MapPin className="w-3 h-3 text-[#E5BE45]" />
-                          <span>{sch.venue}</span>
-                        </span>
-                      </div>
-                      <span className="text-xs font-semibold text-[#E5BE45]">
-                        {start} - {end}
-                      </span>
-                    </div>
-                  );
-                })}
+          {ev.speakerInfo && (
+            <div className="p-4 rounded-xl bg-sky-950/30 border border-sky-500/30 flex items-start gap-3">
+              <Mic className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-sky-300 mb-1">
+                  Confirmed Speaker Details
+                </h2>
+                <p className="text-sm text-slate-200">{ev.speakerInfo}</p>
               </div>
             </div>
           )}
-        </div>
 
-        {/* Registration CTA Sidebar */}
-        <div>
-          <div className="bg-[#1A1512] border border-[#D4A72C]/40 rounded p-8 sticky top-28 shadow-xl">
-            <h3 className="font-serif text-xl font-bold text-white mb-2">
-              Join the Competition
-            </h3>
-            <p className="text-xs text-[#FFF9EF]/70 mb-6">
-              Complete payment, submit your transaction UTR and screenshot, and secure your spot.
-            </p>
-
-            <div className="space-y-3 mb-6 p-4 bg-[#111111] rounded text-xs">
-              <div className="flex justify-between">
-                <span className="text-[#FFF9EF]/60">Status:</span>
-                <span
-                  className={`font-bold ${
-                    canRegister ? "text-emerald-400" : "text-amber-400"
-                  }`}
+          {/* Schedule Slots */}
+          <div className="space-y-3">
+            <h2 className="font-serif text-xl font-bold text-white">
+              Schedule Slots (IST)
+            </h2>
+            <div className="space-y-2">
+              {ev.schedules.map((slot) => (
+                <div
+                  key={slot.id}
+                  className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                 >
-                  {canRegister
-                    ? "Registrations Open"
-                    : regClosed
-                    ? "Registrations Closed"
-                    : "Opening Soon"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#FFF9EF]/60">Closes:</span>
-                <span className="text-white">
-                  {new Date(event.registrationClose).toLocaleDateString()}
-                </span>
-              </div>
+                  <div>
+                    <div className="text-sm font-semibold text-white">
+                      {slot.sessionLabel || ev.title}
+                    </div>
+                    <div className="text-xs text-slate-400">{slot.venue}</div>
+                  </div>
+                  <div className="text-xs font-semibold text-sky-300">
+                    {formatISTDateTime(slot.startTime)} – {formatISTTime(slot.endTime)}
+                  </div>
+                </div>
+              ))}
             </div>
+          </div>
 
-            {canRegister ? (
-              <Link
-                href={
-                  session
-                    ? `/events/${event.slug}/register`
-                    : `/auth/login?redirect=/events/${event.slug}/register`
-                }
-                className="w-full inline-flex items-center justify-center gap-2 py-3.5 bg-[#9E1B23] text-white font-bold text-xs uppercase tracking-wider rounded border border-[#E5BE45]/40 shadow-lg shadow-[#9E1B23]/30 hover:bg-[#C62828] hover:-translate-y-0.5 transition-all text-center"
-              >
-                {session ? "Register Now →" : "Login to Register →"}
-              </Link>
-            ) : (
-              <button
-                disabled
-                className="w-full py-3.5 bg-neutral-800 text-neutral-400 font-bold text-xs uppercase tracking-wider rounded cursor-not-allowed"
-              >
-                Registrations Closed
-              </button>
-            )}
+          {/* Public Coordinator List (Names, Roles, Duties only — no private contacts) */}
+          <div className="space-y-3">
+            <h2 className="font-serif text-xl font-bold text-white flex items-center gap-2">
+              <Users className="w-5 h-5 text-sky-400" />
+              Activity Coordinators
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {ev.coordinators.map((coord, idx) => (
+                <div
+                  key={`${coord.slot}-${idx}`}
+                  className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1"
+                >
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
+                    {coord.slot === "FACULTY"
+                      ? "Faculty Coordinator"
+                      : coord.slot === "STUDENT_1"
+                      ? "Student Coordinator 1"
+                      : "Student Coordinator 2"}
+                  </span>
+                  <div className="text-sm font-bold text-white">{coord.name}</div>
+                  {coord.department && (
+                    <div className="text-xs text-slate-400">{coord.department}</div>
+                  )}
+                  <p className="text-xs text-slate-300 pt-1">{coord.duty}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-slate-800 flex flex-col sm:flex-row gap-3">
+            <Link
+              href={`/register?activity=${encodeURIComponent(ev.slug)}`}
+              className="flex-1 min-h-[48px] inline-flex items-center justify-center rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm px-6"
+            >
+              Register free for this activity
+            </Link>
+            <Link
+              href="/dashboard"
+              className="min-h-[48px] inline-flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm px-6"
+            >
+              Go to My Buddy Connect
+            </Link>
           </div>
         </div>
       </div>

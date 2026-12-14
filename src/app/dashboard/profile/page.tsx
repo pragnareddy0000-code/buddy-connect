@@ -1,26 +1,28 @@
 import { requireAuth } from "@/lib/auth/permissions";
-import { ProfileForm } from "./profile-form";
+import { getMyBuddyConnectData } from "@/db/queries/registrations";
+import { ProfileForms } from "./profile-form";
 
-export default async function ProfilePage() {
+export const dynamic = "force-dynamic";
+
+export default async function DashboardProfilePage() {
   const user = await requireAuth();
+  const data = await getMyBuddyConnectData(user.id);
 
   return (
-    <div className="space-y-8 max-w-2xl">
-      <div className="pb-6 border-b border-white/10">
-        <span className="text-xs font-bold tracking-[0.2em] text-[#E5BE45] uppercase block mb-1">
-          PERSONAL DETAILS
+    <div className="space-y-8 max-w-3xl">
+      <div className="border-b border-slate-800 pb-5">
+        <span className="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
+          Student Account
         </span>
-        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-white">
-          My Profile
+        <h1 className="font-serif text-3xl font-bold text-white mt-1">
+          Profile &amp; Travel Origin
         </h1>
-        <p className="text-xs text-[#FFF9EF]/70 mt-1">
-          Update your student identification and contact details used for event registrations and certificates.
+        <p className="text-sm text-slate-400 mt-1">
+          Keep your student details up to date and optionally provide your starting town/PIN for the distance draw.
         </p>
       </div>
 
-      <div className="bg-[#1A1512] border border-[#D4A72C]/30 rounded-lg p-6 sm:p-8 shadow-xl">
-        <ProfileForm user={user} />
-      </div>
+      <ProfileForms user={user} travelOrigin={data.travelOrigin} />
     </div>
   );
 }

@@ -1,1 +1,0 @@
-// TODO: Certificate PDF template

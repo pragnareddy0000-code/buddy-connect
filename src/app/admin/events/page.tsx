@@ -1,122 +1,110 @@
-import { getAllEvents } from "@/db/queries/events";
-import { db } from "@/db";
-import { profiles } from "@/db/schema";
-import { eq } from "drizzle-orm";
 import Link from "next/link";
-import { CategoryExcelExportMenu } from "./export-category-excel-menu";
+import { getAllEventsAdmin } from "@/db/queries/events";
+import { formatISTDateTime } from "@/lib/date";
+import { Plus, AlertTriangle, CheckCircle2, Users } from "lucide-react";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminEventsPage() {
-  const events = await getAllEvents();
-  const allManagers = await db
-    .select()
-    .from(profiles)
-    .where(eq(profiles.role, "EVENT_MANAGER"));
-
-  const managerMap = new Map(allManagers.map((m) => [m.id, m.name]));
+  const events = await getAllEventsAdmin();
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-6 border-b border-white/10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
         <div>
-          <span className="text-xs font-bold tracking-[0.2em] text-[#E5BE45] uppercase block mb-1">
-            FESTIVAL CATALOG
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
+            Program Management
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-white">
-            Events Management
+          <h1 className="font-serif text-3xl font-bold text-white mt-1">
+            Events &amp; Activities
           </h1>
+          <p className="text-sm text-slate-400 mt-1">
+            Drafts stay hidden from students until 1 Faculty + 1–2 Student Coordinators and an IST schedule are assigned.
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <CategoryExcelExportMenu />
-          <Link
-            href="/admin/events/new"
-            className="px-5 py-2.5 bg-[#9E1B23] text-white text-xs font-bold uppercase tracking-wider rounded border border-[#E5BE45]/30 hover:bg-[#C62828] transition-all"
-          >
-            + Create New Event
-          </Link>
-        </div>
+        <Link
+          href="/admin/events/new"
+          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs uppercase tracking-wider inline-flex items-center gap-2 shrink-0"
+        >
+          <Plus className="w-4 h-4" /> New Activity
+        </Link>
       </div>
 
-      <div className="bg-[#171310] border border-white/10 rounded-lg overflow-hidden shadow-xl">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-white/10 text-[#FFF9EF]/60 uppercase tracking-wider bg-[#111111]/40">
-                <th className="p-4">Event Name</th>
-                <th className="p-4">Category</th>
-                <th className="p-4">Type / Fees</th>
-                <th className="p-4">Manager</th>
-                <th className="p-4">Status</th>
-                <th className="p-4">Event Date</th>
-                <th className="p-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {events.map((ev) => (
-                <tr key={ev.id} className="hover:bg-white/[0.02]">
-                  <td className="p-4">
-                    <strong className="text-white text-sm block">{ev.name}</strong>
-                    <span className="text-[#FFF9EF]/50 font-mono text-[10px]">
-                      /{ev.slug}
-                    </span>
-                  </td>
-                  <td className="p-4">
-                    <span className="text-[#E5BE45] font-semibold uppercase">
-                      {ev.category.replace("_", " ")}
-                    </span>
-                  </td>
-                  <td className="p-4">
-                    <div className="text-white font-medium">{ev.registrationType}</div>
-                    <div className="text-[#FFF9EF]/60 text-[10px]">
-                      Solo: ₹{ev.soloFee} | Team: ₹{ev.teamFee}
-                    </div>
-                  </td>
-                  <td className="p-4 text-[#FFF9EF]/80">
-                    {ev.eventManagerId
-                      ? managerMap.get(ev.eventManagerId) || "Assigned"
-                      : "Unassigned"}
-                  </td>
-                  <td className="p-4">
+      <div className="grid grid-cols-1 gap-4">
+        {events.map((ev) => (
+          <div
+            key={ev.id}
+            className="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+          >
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider ${
+                    ev.status === "PUBLISHED"
+                      ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                      : ev.status === "COMPLETED"
+                      ? "bg-purple-500/15 text-purple-300 border border-purple-500/30"
+                      : "bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                  }`}
+                >
+                  {ev.status}
+                </span>
+                {ev.isCoordinatorStaffingComplete ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Staffing ready
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[11px] text-amber-400">
+                    <AlertTriangle className="w-3.5 h-3.5" /> Missing coordinators
+                  </span>
+                )}
+              </div>
+
+              <h2 className="font-serif text-xl font-bold text-white">{ev.title}</h2>
+              <div className="text-xs text-slate-400 flex flex-wrap gap-4">
+                <span>Venue: {ev.venue}</span>
+                <span>
+                  Seats: {ev.confirmedCount} / {ev.capacity} ({ev.remainingSeats} left)
+                </span>
+                <span>Reg closes: {formatISTDateTime(ev.registrationClose)}</span>
+              </div>
+
+              <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-slate-300">
+                <span className="inline-flex items-center gap-1 text-slate-400">
+                  <Users className="w-3.5 h-3.5" />
+                </span>
+                {ev.coordinators.length === 0 ? (
+                  <span className="text-slate-500">No coordinators assigned</span>
+                ) : (
+                  ev.coordinators.map((c) => (
                     <span
-                      className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                        ev.status === "PUBLISHED"
-                          ? "bg-emerald-950 text-emerald-400 border border-emerald-800"
-                          : ev.status === "COMPLETED"
-                          ? "bg-blue-950 text-blue-400 border border-blue-800"
-                          : "bg-neutral-800 text-neutral-300 border border-neutral-700"
-                      }`}
+                      key={c.id}
+                      className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800"
                     >
-                      {ev.status}
+                      {c.slot}: {c.name}
                     </span>
-                  </td>
-                  <td className="p-4 text-[#FFF9EF]/80">
-                    {new Date(ev.eventDate).toLocaleDateString()}
-                  </td>
-                  <td className="p-4 text-right space-x-2 whitespace-nowrap">
-                    <Link
-                      href={`/admin/events/${ev.id}`}
-                      className="px-2.5 py-1 bg-[#111111] text-[#E5BE45] border border-[#D4A72C]/30 rounded text-[11px] font-bold uppercase tracking-wider hover:bg-[#E5BE45] hover:text-black transition-all"
-                    >
-                      View
-                    </Link>
-                    <Link
-                      href={`/admin/events/${ev.id}/edit`}
-                      className="px-2.5 py-1 bg-[#111111] text-white border border-white/20 rounded text-[11px] font-bold uppercase tracking-wider hover:bg-white hover:text-black transition-all"
-                    >
-                      Edit
-                    </Link>
-                    <Link
-                      href={`/admin/events/${ev.id}/registrations`}
-                      className="px-2.5 py-1 bg-[#9E1B23] text-white rounded text-[11px] font-bold uppercase tracking-wider hover:bg-[#C62828] transition-all"
-                    >
-                      Regs
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <Link
+                href={`/admin/events/${ev.id}`}
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-bold inline-flex items-center"
+              >
+                Manage &amp; Staffing
+              </Link>
+              <Link
+                href={`/admin/events/${ev.id}/edit`}
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold inline-flex items-center"
+              >
+                Edit
+              </Link>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

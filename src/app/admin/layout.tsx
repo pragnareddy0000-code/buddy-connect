@@ -2,6 +2,8 @@ import { requireAdmin } from "@/lib/auth/permissions";
 import { logoutAction } from "@/actions/auth";
 import { DashboardSidebar, type SidebarLink } from "@/components/dashboard/dashboard-sidebar";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminLayout({
   children,
 }: {
@@ -10,39 +12,41 @@ export default async function AdminLayout({
   const user = await requireAdmin();
 
   const links: SidebarLink[] = [
-    { label: "Dashboard", href: "/admin", iconName: "dashboard" },
+    { label: "Overview", href: "/admin", iconName: "dashboard" },
     { label: "Events", href: "/admin/events", iconName: "events" },
-    { label: "Registrations", href: "/admin/registrations", iconName: "registrations" },
+    { label: "Schedule (IST)", href: "/admin/schedule", iconName: "schedule" },
+    { label: "Coordinators", href: "/admin/coordinators", iconName: "coordinators" },
     { label: "Participants", href: "/admin/participants", iconName: "participants" },
-    { label: "Event Managers", href: "/admin/managers", iconName: "managers" },
-    { label: "Schedule", href: "/admin/schedule", iconName: "schedule" },
-    { label: "Results", href: "/admin/results", iconName: "results" },
+    { label: "Random Picker", href: "/admin/random-picker", iconName: "shuffle" },
+    { label: "Gallery & Results", href: "/admin/gallery", iconName: "gallery" },
+    { label: "Certificates", href: "/admin/certificates", iconName: "certificates" },
     { label: "Settings", href: "/admin/settings", iconName: "settings" },
   ];
 
   const extraLinks: SidebarLink[] = [
-    { label: "Manager Panel", href: "/manager", iconName: "manager" },
-    { label: "Participant View", href: "/dashboard", iconName: "user" },
+    { label: "Coordinator Portal", href: "/coordinator", iconName: "coordinator" },
+    { label: "My Buddy Connect", href: "/dashboard", iconName: "user" },
   ];
 
   return (
-    <div className="min-h-screen bg-[#111111] text-[#FFF9EF] flex flex-col md:flex-row">
+    <div className="min-h-screen bg-slate-950 text-slate-50 flex flex-col md:flex-row">
       <DashboardSidebar
-        portalTitle="CONTROL CENTER"
+        portalTitle="ADMIN CONTROL CENTER"
         portalBadge="Admin"
         user={{
           name: user.name,
           role: user.role,
-          department: user.department || "Festival Convenor Committee",
-          college: user.college,
+          department: user.department || "Buddy Connect Organizing Team",
+          institution: user.institution,
         }}
         links={links}
         extraLinks={extraLinks}
         logoutAction={logoutAction}
       />
 
-      {/* Main Content Area */}
-      <main className="flex-1 p-6 md:p-12 overflow-y-auto max-w-6xl">{children}</main>
+      <main className="flex-1 p-5 sm:p-8 lg:p-10 overflow-y-auto max-w-6xl">
+        {children}
+      </main>
     </div>
   );
 }

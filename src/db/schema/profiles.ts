@@ -1,5 +1,14 @@
-import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, boolean, timestamp } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+
+export const PROFILE_ROLES = [
+  "PARTICIPANT",
+  "STUDENT_COORDINATOR",
+  "FACULTY_COORDINATOR",
+  "ADMIN",
+] as const;
+
+export type ProfileRole = (typeof PROFILE_ROLES)[number];
 
 export const profiles = pgTable("profiles", {
   id: text("id")
@@ -8,15 +17,13 @@ export const profiles = pgTable("profiles", {
   userId: text("user_id").notNull().unique(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
-  phone: text("phone"),
-  rollNumber: text("roll_number"),
-  college: text("college"),
+  institution: text("institution"),
   department: text("department"),
   year: text("year"),
-  passwordHash: text("password_hash"),
-  role: text("role", { enum: ["ADMIN", "EVENT_MANAGER", "PARTICIPANT"] })
+  role: text("role", { enum: PROFILE_ROLES })
     .default("PARTICIPANT")
     .notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

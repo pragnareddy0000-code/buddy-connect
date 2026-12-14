@@ -1,100 +1,55 @@
-import { requireAdmin } from "@/lib/auth/permissions";
-import { getPresignedDownloadUrl, BUCKETS } from "@/lib/storage/client";
-import { PaymentQrForm } from "./payment-qr-form";
-import { Calendar, MapPin } from "lucide-react";
+import { getProgramSettings } from "@/db/queries/events";
+import { checkStorageAvailability, BUCKETS } from "@/lib/storage/client";
+import { SettingsForm } from "./settings-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
-  await requireAdmin();
-
-  let qrUrl: string | null = null;
-  try {
-    qrUrl = await getPresignedDownloadUrl("aroha/payment/payment-qr.png", 3600, BUCKETS.PUBLIC);
-  } catch (err) {
-    console.error("Failed to fetch payment QR url", err);
-  }
+  const [settings, publicStorage, privateStorage] = await Promise.all([
+    getProgramSettings(),
+    checkStorageAvailability(BUCKETS.PUBLIC),
+    checkStorageAvailability(BUCKETS.PRIVATE),
+  ]);
 
   return (
-    <div className="space-y-8">
-      <div>
-        <span className="text-xs uppercase font-bold tracking-[0.2em] text-[#E5BE45]">
-          Aaroh 2K26 • Configuration
+    <div className="space-y-8 max-w-3xl">
+      <div className="border-b border-slate-800 pb-6">
+        <span className="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
+          Buddy Connect 2026
         </span>
-        <h1 className="text-3xl font-serif font-bold text-white mt-1">
-          Festival Settings
+        <h1 className="font-serif text-3xl font-bold text-white mt-1">
+          Program &amp; Campus Settings
         </h1>
-        <p className="text-sm text-white/60 mt-1">
-          Configure payment gateway details, UPI QR code, and global festival parameters.
+        <p className="text-sm text-slate-400 mt-1">
+          Confirm campus coordinates for the Haversine distance draw, manage origin retention, and toggle optional certificates.
         </p>
       </div>
 
-      {/* QR Code Component */}
-      <PaymentQrForm currentQrUrl={qrUrl} />
-
-      {/* General Settings Card */}
-      <div className="bg-[#171310] border border-[#D4A72C]/20 rounded-xl p-6 space-y-6">
+      {/* Object Storage Health Check */}
+      <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
         <div>
-          <h3 className="font-serif text-lg font-bold text-white">
-            Festival Global Parameters
-          </h3>
-          <p className="text-xs text-white/60 mt-0.5">
-            Operational settings for the Aaroh 2K26 national inter-college fest.
-          </p>
+          <span className="text-slate-400 uppercase font-bold block mb-1">
+            Public Storage Bucket
+          </span>
+          <span className={publicStorage.available ? "text-emerald-400 font-semibold" : "text-red-400"}>
+            {publicStorage.available
+              ? `Available (${BUCKETS.PUBLIC})`
+              : `Unavailable: ${publicStorage.reason}`}
+          </span>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
-          <div className="p-4 bg-[#111111] rounded-lg border border-white/10 space-y-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#E5BE45]">
-              Festival Name & Dates
-            </span>
-            <div className="text-white font-medium text-sm">
-              Aaroh 2K26
-            </div>
-            <div className="text-white/60 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#E5BE45]" />
-              <span>OCTOBER 14 – OCTOBER 16, 2026 (3 Days)</span>
-            </div>
-          </div>
-
-          <div className="p-4 bg-[#111111] rounded-lg border border-white/10 space-y-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#E5BE45]">
-              Primary Venue
-            </span>
-            <div className="text-white font-medium text-sm">
-              Sanskrithi School of Engineering
-            </div>
-            <div className="text-white/60 flex items-start gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-[#E5BE45] shrink-0 mt-0.5" />
-              <span>Knowledge Park, Near Super Speciality Hospital, Puttaparthi, Andhra Pradesh 515134</span>
-            </div>
-          </div>
-
-          <div className="p-4 bg-[#111111] rounded-lg border border-white/10 space-y-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#E5BE45]">
-              Payment UPI Information
-            </span>
-            <div className="text-white font-mono font-medium">
-              VPA: tallamnishnath
-            </div>
-            <div className="text-white/60">
-              Account Name: Tallam Nishanth
-            </div>
-          </div>
-
-          <div className="p-4 bg-[#111111] rounded-lg border border-white/10 space-y-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#E5BE45]">
-              Storage Infrastructure
-            </span>
-            <div className="text-white font-medium">
-              Neon Object Storage (S3-Compatible)
-            </div>
-            <div className="text-white/60">
-              Presigned download security with path-style addressing
-            </div>
-          </div>
+        <div>
+          <span className="text-slate-400 uppercase font-bold block mb-1">
+            Private Storage Bucket
+          </span>
+          <span className={privateStorage.available ? "text-emerald-400 font-semibold" : "text-red-400"}>
+            {privateStorage.available
+              ? `Available (${BUCKETS.PRIVATE})`
+              : `Unavailable: ${privateStorage.reason}`}
+          </span>
         </div>
       </div>
+
+      <SettingsForm settings={settings} />
     </div>
   );
 }

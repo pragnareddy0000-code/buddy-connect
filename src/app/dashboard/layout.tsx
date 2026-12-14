@@ -2,6 +2,8 @@ import { requireAuth } from "@/lib/auth/permissions";
 import { logoutAction } from "@/actions/auth";
 import { DashboardSidebar, type SidebarLink } from "@/components/dashboard/dashboard-sidebar";
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardLayout({
   children,
 }: {
@@ -10,37 +12,46 @@ export default async function DashboardLayout({
   const user = await requireAuth();
 
   const links: SidebarLink[] = [
-    { label: "Dashboard", href: "/dashboard", iconName: "dashboard" },
-    { label: "My Registrations", href: "/dashboard/registrations", iconName: "registrations" },
+    { label: "My Buddy Connect", href: "/dashboard", iconName: "dashboard" },
+    { label: "Register Activities", href: "/register", iconName: "events" },
+    { label: "My Passes", href: "/dashboard/registrations", iconName: "qr" },
     { label: "Certificates", href: "/dashboard/certificates", iconName: "certificates" },
-    { label: "My Profile", href: "/dashboard/profile", iconName: "profile" },
+    { label: "Profile & Origin", href: "/dashboard/profile", iconName: "profile" },
   ];
 
   const extraLinks: SidebarLink[] = [];
   if (user.role === "ADMIN") {
     extraLinks.push({ label: "Admin Panel →", href: "/admin", iconName: "admin" });
-  } else if (user.role === "EVENT_MANAGER") {
-    extraLinks.push({ label: "Manager Panel →", href: "/manager", iconName: "manager" });
+  } else if (
+    user.role === "FACULTY_COORDINATOR" ||
+    user.role === "STUDENT_COORDINATOR"
+  ) {
+    extraLinks.push({
+      label: "Coordinator Portal →",
+      href: "/coordinator",
+      iconName: "coordinator",
+    });
   }
 
   return (
-    <div className="min-h-screen bg-[#111111] text-[#FFF9EF] flex flex-col md:flex-row">
+    <div className="min-h-screen bg-slate-950 text-slate-50 flex flex-col md:flex-row">
       <DashboardSidebar
-        portalTitle="PARTICIPANT DASHBOARD"
-        portalBadge="Participant"
+        portalTitle="MY BUDDY CONNECT"
+        portalBadge="Student"
         user={{
           name: user.name,
           role: user.role,
           department: user.department,
-          college: user.college,
+          institution: user.institution,
         }}
         links={links}
         extraLinks={extraLinks}
         logoutAction={logoutAction}
       />
 
-      {/* Main Content */}
-      <main className="flex-1 p-6 md:p-12 overflow-y-auto max-w-6xl">{children}</main>
+      <main className="flex-1 p-5 sm:p-8 lg:p-10 overflow-y-auto max-w-6xl">
+        {children}
+      </main>
     </div>
   );
 }

@@ -1,51 +1,39 @@
 import { notFound } from "next/navigation";
-import { getEventById } from "@/db/queries/events";
-import { db } from "@/db";
-import { profiles } from "@/db/schema";
-import { eq } from "drizzle-orm";
-import { EventEditForm } from "./event-edit-form";
 import Link from "next/link";
+import { getEventAdminById } from "@/db/queries/events";
+import { EventEditForm } from "./event-edit-form";
+import { ArrowLeft } from "lucide-react";
 
-interface AdminEditEventPageProps {
-  params: Promise<{ id: string }>;
-}
+export const dynamic = "force-dynamic";
 
-export default async function AdminEditEventPage({
+export default async function AdminEventEditPage({
   params,
-}: AdminEditEventPageProps) {
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
-  const event = await getEventById(id);
-
-  if (!event) {
-    notFound();
-  }
-
-  const managers = await db
-    .select()
-    .from(profiles)
-    .where(eq(profiles.role, "EVENT_MANAGER"));
+  const ev = await getEventAdminById(id);
+  if (!ev) notFound();
 
   return (
-    <div className="space-y-8 max-w-3xl mx-auto">
+    <div className="space-y-6">
       <Link
-        href={`/admin/events/${event.id}`}
-        className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#E5BE45] hover:text-white transition-colors"
+        href={`/admin/events/${ev.id}`}
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:underline"
       >
-        ← Back to {event.name}
+        <ArrowLeft className="w-4 h-4" /> Back to {ev.title}
       </Link>
 
-      <div className="pb-6 border-b border-white/10">
-        <span className="text-xs font-bold tracking-[0.2em] text-[#E5BE45] uppercase block mb-1">
-          EVENT CONFIGURATION
+      <div>
+        <span className="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
+          Edit Activity
         </span>
-        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-white">
-          Edit {event.name}
+        <h1 className="font-serif text-3xl font-bold text-white mt-1">
+          {ev.title}
         </h1>
       </div>
 
-      <div className="bg-[#171310] border border-[#D4A72C]/30 rounded-lg p-6 sm:p-10 shadow-2xl">
-        <EventEditForm event={event} managers={managers} />
-      </div>
+      <EventEditForm event={ev} />
     </div>
   );
 }

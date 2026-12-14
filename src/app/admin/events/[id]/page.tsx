@@ -1,204 +1,149 @@
 import { notFound } from "next/navigation";
-import { getEventById } from "@/db/queries/events";
-import { getRegistrationsByEvent } from "@/db/queries/registrations";
-import { togglePublishEventAction, markEventCompletedAction } from "@/actions/events";
 import Link from "next/link";
-import { MapPin, Calendar, Trophy, ArrowLeft } from "lucide-react";
+import { db } from "@/db";
+import { profiles } from "@/db/schema";
+import { getEventAdminById } from "@/db/queries/events";
+import { formatISTDateTime, formatISTTime } from "@/lib/date";
+import { and, eq, inArray } from "drizzle-orm";
+import { EventAdminControls } from "./event-controls";
+import { ArrowLeft, MapPin, Clock } from "lucide-react";
 
-interface AdminEventDetailPageProps {
-  params: Promise<{ id: string }>;
-}
+export const dynamic = "force-dynamic";
 
 export default async function AdminEventDetailPage({
   params,
-}: AdminEventDetailPageProps) {
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
-  const event = await getEventById(id);
+  const ev = await getEventAdminById(id);
+  if (!ev) notFound();
 
-  if (!event) {
-    notFound();
-  }
+  const eligibleCoordinators = await db
+    .select()
+    .from(profiles)
+    .where(
+      and(
+        eq(profiles.isActive, true),
+        inArray(profiles.role, ["FACULTY_COORDINATOR", "STUDENT_COORDINATOR"])
+      )
+    );
 
-  const registrations = await getRegistrationsByEvent(id);
-  const pendingCount = registrations.filter((r) => r.status === "PENDING").length;
-  const approvedCount = registrations.filter((r) => r.status === "APPROVED").length;
-  const totalRevenue = registrations
-    .filter((r) => r.status === "APPROVED")
-    .reduce((sum, r) => sum + r.fee, 0);
+  const facultyOptions = eligibleCoordinators.filter(
+    (p) => p.role === "FACULTY_COORDINATOR"
+  );
+  const studentOptions = eligibleCoordinators.filter(
+    (p) => p.role === "STUDENT_COORDINATOR"
+  );
 
   return (
-    <div className="space-y-8 max-w-5xl mx-auto">
-      <Link
-        href="/admin/events"
-        className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] uppercase text-[#E5BE45] hover:text-white transition-colors"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Back to all events</span>
-      </Link>
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link
+          href="/admin/events"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:underline"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to Events
+        </Link>
 
-      {/* Header Banner */}
-      <div className="bg-[#171310] border border-[#D4A72C]/30 rounded-lg p-8 shadow-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div>
-          <div className="flex items-center gap-3 mb-2">
-            <span className="text-xs font-bold tracking-[0.2em] text-[#E5BE45] uppercase">
-              {event.category.replace("_", " ")}
-            </span>
-            <span
-              className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                event.status === "PUBLISHED"
-                  ? "bg-emerald-950 text-emerald-400 border border-emerald-800"
-                  : event.status === "COMPLETED"
-                  ? "bg-blue-950 text-blue-400 border border-blue-800"
-                  : "bg-neutral-800 text-neutral-300 border border-neutral-700"
-              }`}
-            >
-              {event.status}
-            </span>
-          </div>
-
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-white mb-2">
-            {event.name}
-          </h1>
-
-          <div className="text-xs text-[#FFF9EF]/70 flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="w-3 h-3 text-[#E5BE45]" />
-              <span>{event.venue}</span>
-            </span>
-            <span className="text-white/30">•</span>
-            <span className="inline-flex items-center gap-1">
-              <Calendar className="w-3 h-3 text-[#E5BE45]" />
-              <span>{new Date(event.eventDate).toLocaleDateString()}</span>
-            </span>
-          </div>
-        </div>
-
-        {/* Action Controls */}
-        <div className="flex flex-wrap gap-2.5">
+        <div className="flex gap-2">
           <Link
-            href={`/admin/events/${event.id}/edit`}
-            className="px-4 py-2 bg-[#111111] text-white border border-white/20 rounded text-xs font-bold uppercase tracking-wider hover:bg-white hover:text-black transition-all"
+            href={`/admin/events/${ev.id}/edit`}
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold inline-flex items-center"
           >
-            Edit
+            Edit Event Details
           </Link>
-
-          <Link
-            href={`/admin/events/${event.id}/registrations`}
-            className="px-4 py-2 bg-[#111111] text-[#E5BE45] border border-[#D4A72C]/30 rounded text-xs font-bold uppercase tracking-wider hover:bg-[#E5BE45] hover:text-black transition-all"
-          >
-            Registrations ({registrations.length})
-          </Link>
-
-          {event.status === "DRAFT" ? (
-            <form
-              action={async () => {
-                "use server";
-                await togglePublishEventAction(event.id, "PUBLISHED");
-              }}
+          {ev.status !== "DRAFT" && (
+            <Link
+              href={`/events/${ev.slug}`}
+              className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sky-300 text-xs font-semibold inline-flex items-center"
             >
-              <button
-                type="submit"
-                className="px-4 py-2 bg-emerald-900 text-emerald-200 border border-emerald-700 rounded text-xs font-bold uppercase tracking-wider hover:bg-emerald-800 transition-all"
-              >
-                Publish Event
-              </button>
-            </form>
-          ) : event.status === "PUBLISHED" ? (
-            <form
-              action={async () => {
-                "use server";
-                await togglePublishEventAction(event.id, "DRAFT");
-              }}
-            >
-              <button
-                type="submit"
-                className="px-4 py-2 bg-neutral-800 text-neutral-300 border border-neutral-700 rounded text-xs font-bold uppercase tracking-wider hover:bg-neutral-700 transition-all"
-              >
-                Unpublish
-              </button>
-            </form>
-          ) : null}
-
-          {event.status !== "COMPLETED" && (
-            <form
-              action={async () => {
-                "use server";
-                await markEventCompletedAction(event.id);
-              }}
-            >
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#9E1B23] text-white border border-[#E5BE45]/30 rounded text-xs font-bold uppercase tracking-wider hover:bg-[#C62828] transition-all"
-              >
-                <Trophy className="w-3.5 h-3.5" />
-                <span>Mark Completed</span>
-              </button>
-            </form>
+              View Public Page →
+            </Link>
           )}
         </div>
       </div>
 
-      {/* Quick Metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="p-5 bg-[#171310] rounded-lg border border-white/10">
-          <span className="text-[10px] text-[#FFF9EF]/60 uppercase tracking-wider block mb-1">
-            Total Entries
-          </span>
-          <strong className="font-serif text-2xl font-bold text-white">
-            {registrations.length}
-          </strong>
-        </div>
-
-        <div className="p-5 bg-[#171310] rounded-lg border border-amber-600/30">
-          <span className="text-[10px] text-amber-400 uppercase tracking-wider block mb-1">
-            Pending Review
-          </span>
-          <strong className="font-serif text-2xl font-bold text-amber-400">
-            {pendingCount}
-          </strong>
-        </div>
-
-        <div className="p-5 bg-[#171310] rounded-lg border border-emerald-600/30">
-          <span className="text-[10px] text-emerald-400 uppercase tracking-wider block mb-1">
-            Approved Passes
-          </span>
-          <strong className="font-serif text-2xl font-bold text-emerald-400">
-            {approvedCount}
-          </strong>
-        </div>
-
-        <div className="p-5 bg-[#171310] rounded-lg border border-white/10">
-          <span className="text-[10px] text-[#E5BE45] uppercase tracking-wider block mb-1">
-            Revenue Collected
-          </span>
-          <strong className="font-serif text-2xl font-bold text-[#E5BE45]">
-            ₹{totalRevenue.toLocaleString()}
-          </strong>
-        </div>
-      </div>
-
-      {/* Description & Rules */}
-      <div className="bg-[#171310] border border-white/10 rounded-lg p-6 sm:p-8 space-y-6">
-        <div>
-          <h3 className="text-xs font-bold tracking-[0.2em] text-[#E5BE45] uppercase mb-2">
-            Event Description
-          </h3>
-          <p className="text-sm text-[#FFF9EF]/80 leading-relaxed">
-            {event.description}
-          </p>
-        </div>
-
-        {event.rules && (
-          <div className="pt-6 border-t border-white/10">
-            <h3 className="text-xs font-bold tracking-[0.2em] text-[#E5BE45] uppercase mb-2">
-              Rules & Guidelines
-            </h3>
-            <div className="text-xs text-[#FFF9EF]/70 leading-relaxed whitespace-pre-line">
-              {event.rules}
-            </div>
+      {/* Header Summary */}
+      <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-sky-400">
+              Status: {ev.status}
+            </span>
+            <h1 className="font-serif text-3xl font-bold text-white mt-1">
+              {ev.title}
+            </h1>
           </div>
-        )}
+          <div className="text-right text-xs text-slate-300">
+            <div>
+              Confirmed: <strong>{ev.confirmedCount}</strong> / {ev.capacity}
+            </div>
+            <div className="text-sky-300">{ev.remainingSeats} seats remaining</div>
+          </div>
+        </div>
+
+        <p className="text-sm text-slate-300">{ev.description}</p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300 pt-2">
+          <div className="flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-sky-400" />
+            <span>{ev.venue}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Clock className="w-4 h-4 text-sky-400" />
+            <span>
+              Reg window: {formatISTDateTime(ev.registrationOpen)} –{" "}
+              {formatISTDateTime(ev.registrationClose)}
+            </span>
+          </div>
+        </div>
+
+        {/* Schedule slots */}
+        <div className="pt-3 border-t border-slate-800 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Schedule Slots (IST)
+            </span>
+            <Link
+              href="/admin/schedule"
+              className="text-xs text-sky-400 hover:underline"
+            >
+              Manage schedule →
+            </Link>
+          </div>
+          {ev.schedules.length === 0 ? (
+            <p className="text-xs text-amber-400">
+              No schedule slots added yet. Add at least one slot before publishing.
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              {ev.schedules.map((s) => (
+                <div
+                  key={s.id}
+                  className="text-xs text-slate-300 flex justify-between bg-slate-950 p-2.5 rounded-lg border border-slate-800"
+                >
+                  <span>
+                    {s.sessionLabel || "Main Session"} ({s.venue})
+                  </span>
+                  <span className="text-sky-300">
+                    {formatISTDateTime(s.startTime)} – {formatISTTime(s.endTime)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
+
+      {/* Publication & Atomic Coordinator Staffing Controls */}
+      <EventAdminControls
+        eventId={ev.id}
+        status={ev.status}
+        facultyOptions={facultyOptions}
+        studentOptions={studentOptions}
+        currentCoordinators={ev.coordinators}
+      />
     </div>
   );
 }

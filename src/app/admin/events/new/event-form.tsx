@@ -2,25 +2,24 @@
 
 import { useActionState, useRef, useState } from "react";
 import { createEventAction } from "@/actions/events";
-import type { Profile } from "@/db/schema";
 import Image from "next/image";
-import { ImagePlus, AlertCircle } from "lucide-react";
+import { AlertCircle, ImagePlus, MapPin, Clock } from "lucide-react";
 
-interface EventCreateFormProps {
-  managers: Profile[];
-}
+export function EventCreateForm() {
+  const [state, formAction, isPending] = useActionState(createEventAction, null);
 
-function EventImageUpload({ currentImageUrl }: { currentImageUrl: string | null }) {
-  const [preview, setPreview] = useState<string | null>(currentImageUrl);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [venue, setVenue] = useState("");
+  const [capacity, setCapacity] = useState("100");
+  const [posterUrl, setPosterUrl] = useState("");
   const [uploading, setUploading] = useState(false);
-  const [uploadedUrl, setUploadedUrl] = useState<string>(currentImageUrl || "");
-  const [error, setError] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   async function handleFile(file: File) {
-    setError(null);
+    setUploadError(null);
     setUploading(true);
-    setPreview(URL.createObjectURL(file));
     try {
       const fd = new FormData();
       fd.append("image", file);
@@ -31,189 +30,267 @@ function EventImageUpload({ currentImageUrl }: { currentImageUrl: string | null 
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Upload failed");
-      setUploadedUrl(data.url);
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Upload failed");
-      setPreview(currentImageUrl);
+      setPosterUrl(data.url);
+    } catch (e) {
+      setUploadError(e instanceof Error ? e.message : "Upload failed");
     } finally {
       setUploading(false);
     }
   }
 
   return (
-    <div>
-      <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">
-        Event Banner Image
-      </label>
-      <input type="hidden" name="imageUrl" value={uploadedUrl} />
-      <div
-        onClick={() => inputRef.current?.click()}
-        className="relative cursor-pointer border-2 border-dashed border-[#D4A72C]/30 hover:border-[#E5BE45] rounded-xl overflow-hidden transition-all"
-        style={{ minHeight: "160px" }}
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      <form
+        action={formAction}
+        className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5"
       >
-        {preview ? (
-          <div className="relative w-full h-40">
-            <Image
-              src={preview}
-              alt="Event banner preview"
-              fill
-              unoptimized
-              sizes="100vw"
-              className="object-cover"
+        {state?.error && (
+          <div className="p-3.5 bg-red-950/60 border border-red-500/40 rounded-xl text-xs text-red-200 flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <span>{state.error}</span>
+          </div>
+        )}
+
+        <input type="hidden" name="posterUrl" value={posterUrl} />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              Activity Title *
+            </label>
+            <input
+              type="text"
+              name="title"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Student Networking"
+              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
             />
-            <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-              <span className="text-white text-xs font-bold uppercase tracking-wider">Click to replace</span>
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              Seat Capacity *
+            </label>
+            <input
+              type="number"
+              name="capacity"
+              min={1}
+              required
+              value={capacity}
+              onChange={(e) => setCapacity(e.target.value)}
+              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            Description *
+          </label>
+          <textarea
+            name="description"
+            required
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Describe what participants will do..."
+            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              Venue *
+            </label>
+            <input
+              type="text"
+              name="venue"
+              required
+              value={venue}
+              onChange={(e) => setVenue(e.target.value)}
+              placeholder="e.g. Main Auditorium"
+              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              Display Order
+            </label>
+            <input
+              type="number"
+              name="sortOrder"
+              defaultValue={10}
+              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              Directions
+            </label>
+            <input
+              type="text"
+              name="directions"
+              placeholder="How students reach this room"
+              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              Accessibility Info
+            </label>
+            <input
+              type="text"
+              name="accessibilityInfo"
+              placeholder="Step-free access, seating, captions..."
+              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              Registration Opens (IST) *
+            </label>
+            <input
+              type="datetime-local"
+              name="registrationOpen"
+              required
+              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              Registration Closes (IST) *
+            </label>
+            <input
+              type="datetime-local"
+              name="registrationClose"
+              required
+              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              Initial Session Start (IST)
+            </label>
+            <input
+              type="datetime-local"
+              name="startTime"
+              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              Initial Session End (IST)
+            </label>
+            <input
+              type="datetime-local"
+              name="endTime"
+              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            Remote Meeting Link (visible only to registered students)
+          </label>
+          <input
+            type="url"
+            name="remoteMeetingUrl"
+            placeholder="https://meet.example.com/..."
+            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
+          />
+        </div>
+
+        <div>
+          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            Activity Poster (optional)
+          </label>
+          <div
+            onClick={() => fileRef.current?.click()}
+            className="cursor-pointer border-2 border-dashed border-slate-700 hover:border-sky-400 rounded-xl p-4 text-center text-xs text-slate-400"
+          >
+            <ImagePlus className="w-6 h-6 mx-auto mb-1 text-sky-400" />
+            {uploading ? "Uploading poster..." : "Click to upload JPG/PNG/WebP (max 5 MB)"}
+          </div>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) handleFile(f);
+            }}
+          />
+          {uploadError && <p className="text-xs text-red-400 mt-1">{uploadError}</p>}
+        </div>
+
+        <button
+          type="submit"
+          disabled={isPending || uploading}
+          className="w-full min-h-[48px] py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer disabled:opacity-50"
+        >
+          {isPending ? "Saving Draft..." : "Save Activity Draft"}
+        </button>
+      </form>
+
+      {/* Mobile Card Live Preview */}
+      <div className="space-y-3">
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
+          Mobile Card Preview
+        </span>
+        <div className="w-full max-w-[340px] rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden shadow-xl">
+          <div className="relative h-40 bg-slate-800">
+            {posterUrl ? (
+              <Image
+                src={posterUrl}
+                alt="Poster preview"
+                fill
+                unoptimized
+                className="object-cover"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-gradient-to-br from-sky-900/60 via-slate-900 to-cyan-950" />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent" />
+            <div className="absolute bottom-3 left-4 right-4">
+              <span className="inline-block px-2 py-0.5 rounded bg-slate-950/90 text-[10px] font-semibold text-sky-300 mb-1">
+                {capacity || 0} seats
+              </span>
+              <h3 className="font-serif text-lg font-bold text-white leading-tight">
+                {title || "Activity Title"}
+              </h3>
             </div>
           </div>
-        ) : (
-          <div className="h-40 flex flex-col items-center justify-center text-[#FFF9EF]/50 gap-2 p-4">
-            <ImagePlus className="w-8 h-8 text-[#E5BE45]/70 mb-1" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#FFF9EF]/70">Click to upload banner image</span>
-            <span className="text-[10px]">JPG, PNG, WEBP • Recommended 16:9</span>
+          <div className="p-4 space-y-2">
+            <p className="text-xs text-slate-300 line-clamp-3">
+              {description || "Activity description preview appears here."}
+            </p>
+            <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-sky-400" />
+              <span>{venue || "Venue TBA"}</span>
+            </div>
+            <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-sky-400" />
+              <span>IST schedule slot</span>
+            </div>
           </div>
-        )}
-        {uploading && (
-          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-            <span className="text-[#E5BE45] text-xs font-bold animate-pulse">Uploading…</span>
-          </div>
-        )}
+        </div>
       </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/jpg"
-        className="hidden"
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
-      />
-      {error && (
-        <p className="text-xs text-red-400 mt-1.5 flex items-center gap-1.5">
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-          <span>{error}</span>
-        </p>
-      )}
     </div>
-  );
-}
-
-export function EventCreateForm({ managers }: EventCreateFormProps) {
-  const [state, formAction, isPending] = useActionState(createEventAction, null);
-
-  return (
-    <form action={formAction} className="space-y-6">
-      {state?.error && (
-        <div className="p-3 bg-red-950/70 border border-red-500/50 rounded text-xs text-red-200 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-          <span>{state.error}</span>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Event Name *</label>
-          <input type="text" name="name" required placeholder="e.g. Nritya Tarang"
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]" />
-        </div>
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Category *</label>
-          <select name="category" required className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]">
-            <option value="CULTURAL">Culturals (Dance / Music / Drama)</option>
-            <option value="SPORTS">Sports (Cricket / Futsal / Athletics)</option>
-            <option value="CREATIVE_MEDIA">Creative Media (Film / Design / Photo)</option>
-            <option value="FOOD_FEST">Food Fest (Culinary / Mocktails)</option>
-          </select>
-        </div>
-      </div>
-
-      <div>
-        <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Description *</label>
-        <textarea name="description" required rows={3} placeholder="Brief overview and exciting premise..."
-          className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]" />
-      </div>
-
-      <div>
-        <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Event Rules &amp; Guidelines</label>
-        <textarea name="rules" rows={4} placeholder="Numbered rules, time limits, scoring criteria..."
-          className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]" />
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Venue *</label>
-          <input type="text" name="venue" required placeholder="e.g. Main Amphitheatre"
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]" />
-        </div>
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Registration Type *</label>
-          <select name="registrationType" required className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]">
-            <option value="SOLO">Solo Only</option>
-            <option value="TEAM">Team Only</option>
-            <option value="BOTH">Both (Solo &amp; Team Allowed)</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Solo Fee (₹)</label>
-          <input type="number" name="soloFee" defaultValue={0} className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]" />
-        </div>
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Team Fee (₹)</label>
-          <input type="number" name="teamFee" defaultValue={0} className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]" />
-        </div>
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Min Team Size</label>
-          <input type="number" name="minTeamSize" defaultValue={1} className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]" />
-        </div>
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Max Team Size</label>
-          <input type="number" name="maxTeamSize" defaultValue={1} className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]" />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Event Date *</label>
-          <input type="datetime-local" name="eventDate" required defaultValue="2026-04-15T10:00"
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]" />
-        </div>
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Reg. Open *</label>
-          <input type="datetime-local" name="registrationOpen" required defaultValue="2026-03-01T00:00"
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]" />
-        </div>
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Reg. Close *</label>
-          <input type="datetime-local" name="registrationClose" required defaultValue="2026-04-12T23:59"
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]" />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Assign Event Manager</label>
-          <select name="eventManagerId" className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]">
-            <option value="">No manager assigned</option>
-            {managers.map((m) => (
-              <option key={m.id} value={m.id}>{m.name} ({m.email})</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="text-xs font-bold tracking-wider text-[#FFF9EF]/80 uppercase block mb-1.5">Publication Status</label>
-          <select name="status" className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/20 rounded text-sm text-white focus:outline-none focus:border-[#E5BE45]">
-            <option value="DRAFT">DRAFT (Hidden from public)</option>
-            <option value="PUBLISHED">PUBLISHED (Visible on website)</option>
-          </select>
-        </div>
-      </div>
-
-      <EventImageUpload currentImageUrl={null} />
-
-      <button type="submit" disabled={isPending}
-        className="w-full py-3.5 bg-[#9E1B23] text-white font-bold text-xs uppercase tracking-wider rounded border border-[#E5BE45]/30 hover:bg-[#C62828] transition-all disabled:opacity-50">
-        {isPending ? "Creating Event..." : "Create Event & Publish →"}
-      </button>
-    </form>
   );
 }

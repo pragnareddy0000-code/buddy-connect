@@ -3,19 +3,23 @@ import {
   PutObjectCommand,
   GetObjectCommand,
   DeleteObjectCommand,
+  HeadBucketCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export const BUCKETS = {
-  PRIVATE: process.env.AWS_PRIVATE_BUCKET_NAME || "aaroh-private",
-  PUBLIC: process.env.AWS_PUBLIC_BUCKET_NAME || "aaroh-public",
+  PRIVATE: process.env.AWS_PRIVATE_BUCKET_NAME || "buddy-private",
+  PUBLIC: process.env.AWS_PUBLIC_BUCKET_NAME || "buddy-public",
 } as const;
 
-export type BucketName = typeof BUCKETS.PRIVATE | typeof BUCKETS.PUBLIC | string;
+export function isStorageConfigured(): boolean {
+  return Boolean(
+    process.env.AWS_ENDPOINT_URL_S3 &&
+      process.env.AWS_ACCESS_KEY_ID &&
+      process.env.AWS_SECRET_ACCESS_KEY
+  );
+}
 
-export const BUCKET_NAME = BUCKETS.PRIVATE;
-
-// Neon Object Storage requires path-style addressing (forcePathStyle: true)
 export const s3 = new S3Client({
   forcePathStyle: true,
   region: process.env.AWS_REGION || "us-east-2",
@@ -25,6 +29,23 @@ export const s3 = new S3Client({
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || "",
   },
 });
+
+export async function checkStorageAvailability(
+  bucket: string = BUCKETS.PRIVATE
+): Promise<{ available: boolean; reason?: string }> {
+  if (!isStorageConfigured()) {
+    return { available: false, reason: "Object storage credentials are not configured." };
+  }
+  try {
+    await s3.send(new HeadBucketCommand({ Bucket: bucket }));
+    return { available: true };
+  } catch (err) {
+    return {
+      available: false,
+      reason: err instanceof Error ? err.message : "Storage bucket unreachable",
+    };
+  }
+}
 
 export async function uploadToStorage(
   key: string,

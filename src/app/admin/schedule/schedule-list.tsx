@@ -1,103 +1,86 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState } from "react";
 import { deleteScheduleAction } from "@/actions/schedules";
+import { formatISTDateTime, formatISTTime, intervalsOverlap } from "@/lib/date";
+import { Trash2, AlertTriangle } from "lucide-react";
 
-type ScheduleItem = {
+interface SlotItem {
   id: string;
-  roundName: string | null;
+  eventId: string;
   venue: string;
   startTime: Date;
   endTime: Date;
-  event: {
-    id: string;
-    name: string;
-    category: string;
-  };
-};
+  sessionLabel: string | null;
+  eventTitle: string;
+  eventStatus: string;
+}
 
-export function ScheduleList({ schedules }: { schedules: ScheduleItem[] }) {
-  const [isPending, startTransition] = useTransition();
+export function ScheduleList({ slots }: { slots: SlotItem[] }) {
+  const [busyId, setBusyId] = useState<string | null>(null);
 
-  const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this schedule slot?")) {
-      startTransition(async () => {
-        await deleteScheduleAction(id);
-      });
+  const conflictIds = new Set<string>();
+  for (let i = 0; i < slots.length; i++) {
+    for (let j = i + 1; j < slots.length; j++) {
+      if (
+        slots[i].venue.toLowerCase().trim() === slots[j].venue.toLowerCase().trim() &&
+        intervalsOverlap(slots[i].startTime, slots[i].endTime, slots[j].startTime, slots[j].endTime)
+      ) {
+        conflictIds.add(slots[i].id);
+        conflictIds.add(slots[j].id);
+      }
     }
-  };
-
-  if (schedules.length === 0) {
-    return (
-      <div className="bg-[#171310] border border-[#D4A72C]/20 rounded-xl p-12 text-center text-white/50">
-        No schedule slots created yet. Click "+ Add Schedule Slot" above to publish timelines.
-      </div>
-    );
   }
 
   return (
-    <div className="bg-[#171310] border border-[#D4A72C]/20 rounded-xl overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-[#111111] border-b border-[#D4A72C]/20 text-[#E5BE45] uppercase tracking-wider font-semibold">
-            <tr>
-              <th className="px-5 py-3.5">Event</th>
-              <th className="px-5 py-3.5">Round / Activity</th>
-              <th className="px-5 py-3.5">Venue</th>
-              <th className="px-5 py-3.5">Start Time</th>
-              <th className="px-5 py-3.5">End Time</th>
-              <th className="px-5 py-3.5 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/5">
-            {schedules.map((s) => (
-              <tr key={s.id} className="hover:bg-white/[0.02] transition-colors">
-                <td className="px-5 py-4">
-                  <strong className="block text-white font-medium">
-                    {s.event.name}
-                  </strong>
-                  <span className="text-[10px] text-[#E5BE45] font-semibold uppercase">
-                    {s.event.category}
+    <div className="space-y-3">
+      {slots.length === 0 ? (
+        <div className="p-8 rounded-2xl bg-slate-900 border border-slate-800 text-center text-sm text-slate-400">
+          No schedule slots created yet.
+        </div>
+      ) : (
+        slots.map((slot) => (
+          <div
+            key={slot.id}
+            className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <strong className="text-white text-sm">{slot.eventTitle}</strong>
+                <span className="text-[10px] px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400">
+                  {slot.eventStatus}
+                </span>
+                {conflictIds.has(slot.id) && (
+                  <span className="inline-flex items-center gap-1 text-[11px] text-amber-400 font-semibold">
+                    <AlertTriangle className="w-3.5 h-3.5" /> Venue conflict
                   </span>
-                </td>
-                <td className="px-5 py-4 text-white/90 font-medium">
-                  {s.roundName || "General Round"}
-                </td>
-                <td className="px-5 py-4 text-white/70">
-                  📍 {s.venue}
-                </td>
-                <td className="px-5 py-4 text-white/80">
-                  {new Date(s.startTime).toLocaleString("en-IN", {
-                    month: "short",
-                    day: "numeric",
-                    hour: "numeric",
-                    minute: "2-digit",
-                    hour12: true,
-                  })}
-                </td>
-                <td className="px-5 py-4 text-white/80">
-                  {new Date(s.endTime).toLocaleString("en-IN", {
-                    month: "short",
-                    day: "numeric",
-                    hour: "numeric",
-                    minute: "2-digit",
-                    hour12: true,
-                  })}
-                </td>
-                <td className="px-5 py-4 text-right">
-                  <button
-                    onClick={() => handleDelete(s.id)}
-                    disabled={isPending}
-                    className="text-red-400 hover:text-red-300 font-bold uppercase tracking-wider text-[11px] disabled:opacity-50"
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                )}
+              </div>
+              <div className="text-xs text-slate-400">
+                {slot.sessionLabel ? `${slot.sessionLabel} • ` : ""}
+                {slot.venue}
+              </div>
+              <div className="text-xs font-medium text-sky-300">
+                {formatISTDateTime(slot.startTime)} – {formatISTTime(slot.endTime)}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={busyId === slot.id}
+              onClick={async () => {
+                setBusyId(slot.id);
+                await deleteScheduleAction(slot.id);
+                setBusyId(null);
+              }}
+              className="p-2.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-500/30 text-red-300 cursor-pointer self-start sm:self-center"
+              aria-label="Delete schedule slot"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+        ))
+      )}
     </div>
   );
 }

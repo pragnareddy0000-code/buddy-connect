@@ -1,117 +1,70 @@
-import { getCompletedEventsWithResults } from "@/db/queries/events";
-import Link from "next/link";
-import { Trophy, Medal, Award, ArrowRight } from "lucide-react";
+import { db } from "@/db";
+import { results, events } from "@/db/schema";
+import { asc, eq } from "drizzle-orm";
+import { Trophy } from "lucide-react";
 
-export default async function ResultsPage() {
-  const completedEvents = await getCompletedEventsWithResults();
+export const dynamic = "force-dynamic";
 
-  const getMedalBadge = (position: number) => {
-    if (position === 1) {
-      return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-amber-400 uppercase mb-2">
-          <Trophy className="w-4 h-4" /> 1st Place
-        </span>
-      );
-    }
-    if (position === 2) {
-      return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-300 uppercase mb-2">
-          <Medal className="w-4 h-4" /> 2nd Place
-        </span>
-      );
-    }
-    if (position === 3) {
-      return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-amber-600 uppercase mb-2">
-          <Award className="w-4 h-4" /> 3rd Place
-        </span>
-      );
-    }
-    return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#E5BE45] uppercase mb-2">
-        <Award className="w-4 h-4" /> Rank {position}
-      </span>
-    );
-  };
+export default async function PublicResultsPage() {
+  const approvedResults = await db
+    .select({
+      id: results.id,
+      teamOrLabel: results.teamOrLabel,
+      position: results.position,
+      score: results.score,
+      remarks: results.remarks,
+      eventTitle: events.title,
+    })
+    .from(results)
+    .innerJoin(events, eq(results.eventId, events.id))
+    .where(eq(results.status, "APPROVED"))
+    .orderBy(asc(events.sortOrder), asc(results.position));
 
   return (
-    <div className="pt-32 pb-24 px-6 md:px-14 max-w-5xl mx-auto">
-      <div className="text-center mb-16">
-        <span className="text-xs font-bold tracking-[0.25em] text-[#E5BE45] uppercase block mb-3">
-          CHAMPIONS OF AAROH
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+      <div className="border-b border-slate-800 pb-6">
+        <span className="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
+          Optional Game Outcomes
         </span>
-        <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl font-bold tracking-wide text-white mb-4">
-          EVENT <span className="text-[#E5BE45] italic">RESULTS</span>
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-white mt-1">
+          Fun Activities Results
         </h1>
-        <p className="text-[#FFF9EF]/70 text-base md:text-lg max-w-xl mx-auto">
-          Celebrating the excellence, skill, and glory of our top festival performers.
+        <p className="text-sm text-slate-400 mt-1">
+          Game outcomes are separate from the distance-based random draw.
         </p>
       </div>
 
-      {completedEvents.length === 0 ? (
-        <div className="text-center py-20 bg-[#1A1512] rounded border border-white/10 p-8">
-          <Trophy className="w-12 h-12 text-[#E5BE45] mx-auto mb-4" />
-          <h3 className="font-serif text-2xl font-bold text-white mb-2">
-            Competitions in Progress
-          </h3>
-          <p className="text-sm text-[#FFF9EF]/70 max-w-md mx-auto mb-6">
-            Official event results and winner announcements will be posted here as each event concludes.
-          </p>
-          <Link
-            href="/events"
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#9E1B23] text-white text-xs font-bold uppercase tracking-wider rounded"
-          >
-            <span>Explore Active Events</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+      {approvedResults.length === 0 ? (
+        <div className="p-10 rounded-2xl bg-slate-900 border border-slate-800 text-center text-sm text-slate-400">
+          No approved game results have been published yet.
         </div>
       ) : (
-        <div className="space-y-10">
-          {completedEvents.map((event) => (
+        <div className="space-y-3">
+          {approvedResults.map((r) => (
             <div
-              key={event.id}
-              className="bg-[#1A1512] border border-[#D4A72C]/30 rounded p-8 shadow-xl"
+              key={r.id}
+              className="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-4"
             >
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10 mb-6">
+              <div className="flex items-center gap-4">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 flex items-center justify-center font-bold">
+                  <Trophy className="w-5 h-5" />
+                </div>
                 <div>
-                  <span className="text-xs font-bold tracking-[0.2em] text-[#E5BE45] uppercase block mb-1">
-                    {event.category.replace("_", " ")}
+                  <span className="text-xs text-sky-400 font-semibold block">
+                    {r.eventTitle} • Position #{r.position}
                   </span>
-                  <h2 className="font-serif text-3xl font-bold text-white">
-                    {event.name}
-                  </h2>
+                  <strong className="text-white text-lg">
+                    {r.teamOrLabel || "Participant"}
+                  </strong>
+                  {r.remarks && (
+                    <p className="text-xs text-slate-400">{r.remarks}</p>
+                  )}
                 </div>
-                <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 text-xs font-semibold px-3 py-1 rounded">
-                  COMPLETED
-                </span>
               </div>
-
-              {event.results.length === 0 ? (
-                <p className="text-xs text-[#FFF9EF]/60 italic">
-                  Results verification in progress.
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {event.results.map((res) => (
-                    <div
-                      key={res.id}
-                      className="p-5 bg-[#111111] rounded border border-white/5 flex flex-col justify-between"
-                    >
-                      {getMedalBadge(res.position)}
-                      <strong className="text-white text-lg font-serif block mb-1">
-                        {res.participantName || "Team"}
-                      </strong>
-                      <span className="text-xs text-[#FFF9EF]/60 block">
-                        {res.college || "Participant"}
-                      </span>
-                      {res.score && (
-                        <div className="mt-3 pt-3 border-t border-white/5 text-xs text-[#E5BE45] font-semibold">
-                          Score: {res.score}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
+              {r.score && (
+                <span className="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-sky-300">
+                  {r.score}
+                </span>
               )}
             </div>
           ))}

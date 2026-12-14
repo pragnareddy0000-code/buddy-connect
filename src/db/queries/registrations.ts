@@ -2,137 +2,150 @@ import { db } from "../index";
 import {
   registrations,
   events,
+  schedules,
+  eventCoordinators,
   profiles,
-  registrationMembers,
+  attendance,
+  travelOrigins,
+  localities,
+  certificates,
 } from "../schema";
-import { eq, desc, sql } from "drizzle-orm";
+import { decryptQrToken } from "@/lib/crypto";
+import { asc, desc, eq, inArray, and, sql } from "drizzle-orm";
 
-export async function getRegistrationById(id: string) {
-  const [registration] = await db
+export async function getMyBuddyConnectData(participantId: string) {
+  const regRows = await db
     .select({
       registration: registrations,
       event: events,
-      participant: profiles,
+      attendance: attendance,
+      certificate: certificates,
     })
     .from(registrations)
     .innerJoin(events, eq(registrations.eventId, events.id))
-    .innerJoin(profiles, eq(registrations.participantId, profiles.id))
-    .where(eq(registrations.id, id))
+    .leftJoin(attendance, eq(attendance.registrationId, registrations.id))
+    .leftJoin(certificates, eq(certificates.registrationId, registrations.id))
+    .where(eq(registrations.participantId, participantId))
+    .orderBy(desc(registrations.confirmedAt));
+
+  const eventIds = Array.from(new Set(regRows.map((r) => r.event.id)));
+
+  const schedRows =
+    eventIds.length > 0
+      ? await db
+          .select()
+          .from(schedules)
+          .where(inArray(schedules.eventId, eventIds))
+          .orderBy(asc(schedules.startTime))
+      : [];
+
+  const coordRows =
+    eventIds.length > 0
+      ? await db
+          .select({
+            eventId: eventCoordinators.eventId,
+            slot: eventCoordinators.slot,
+            duty: eventCoordinators.duty,
+            name: profiles.name,
+            department: profiles.department,
+          })
+          .from(eventCoordinators)
+          .innerJoin(profiles, eq(eventCoordinators.userId, profiles.id))
+          .where(inArray(eventCoordinators.eventId, eventIds))
+          .orderBy(asc(eventCoordinators.slot))
+      : [];
+
+  const schedMap = new Map<string, typeof schedRows>();
+  for (const s of schedRows) {
+    const list = schedMap.get(s.eventId) || [];
+    list.push(s);
+    schedMap.set(s.eventId, list);
+  }
+
+  const coordMap = new Map<string, typeof coordRows>();
+  for (const c of coordRows) {
+    const list = coordMap.get(c.eventId) || [];
+    list.push(c);
+    coordMap.set(c.eventId, list);
+  }
+
+  const [originRow] = await db
+    .select({
+      origin: travelOrigins,
+      locality: localities,
+    })
+    .from(travelOrigins)
+    .leftJoin(localities, eq(travelOrigins.localityId, localities.id))
+    .where(eq(travelOrigins.participantId, participantId))
     .limit(1);
 
-  if (!registration) return null;
+  const items = regRows.map((r) => {
+    const isConfirmed = r.registration.status === "CONFIRMED";
+    const qrToken =
+      isConfirmed && r.registration.qrTokenCiphertext
+        ? decryptQrToken(r.registration.qrTokenCiphertext)
+        : null;
 
-  const members = await db
-    .select()
-    .from(registrationMembers)
-    .where(eq(registrationMembers.registrationId, id));
+    return {
+      id: r.registration.id,
+      registrationCode: r.registration.registrationCode,
+      status: r.registration.status,
+      confirmedAt: r.registration.confirmedAt,
+      cancelledAt: r.registration.cancelledAt,
+      qrToken,
+      checkedInAt: r.attendance?.checkedInAt ?? null,
+      certificateCode: r.certificate?.verificationCode ?? null,
+      event: {
+        id: r.event.id,
+        slug: r.event.slug,
+        title: r.event.title,
+        venue: r.event.venue,
+        directions: r.event.directions,
+        accessibilityInfo: r.event.accessibilityInfo,
+        remoteMeetingUrl: isConfirmed ? r.event.remoteMeetingUrl : null,
+      },
+      schedules: schedMap.get(r.event.id) || [],
+      coordinators: coordMap.get(r.event.id) || [],
+    };
+  });
 
   return {
-    ...registration.registration,
-    event: registration.event,
-    participant: registration.participant,
-    members,
+    registrations: items,
+    travelOrigin: originRow
+      ? {
+          ...originRow.origin,
+          localityName: originRow.locality?.name ?? null,
+          localityState: originRow.locality?.state ?? null,
+        }
+      : null,
   };
 }
 
-export async function getRegistrationsByParticipant(participantId: string) {
-  const rows = await db
-    .select({
-      registration: registrations,
-      event: events,
-    })
+export async function getParticipantDashboardStats(participantId: string) {
+  const [confirmed] = await db
+    .select({ count: sql<number>`count(*)::int` })
     .from(registrations)
-    .innerJoin(events, eq(registrations.eventId, events.id))
-    .where(eq(registrations.participantId, participantId))
-    .orderBy(desc(registrations.createdAt));
+    .where(
+      and(
+        eq(registrations.participantId, participantId),
+        eq(registrations.status, "CONFIRMED")
+      )
+    );
 
-  return rows.map((r) => ({
-    ...r.registration,
-    event: r.event,
-  }));
-}
+  const [attended] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(attendance)
+    .innerJoin(registrations, eq(attendance.registrationId, registrations.id))
+    .where(eq(registrations.participantId, participantId));
 
-export async function getRegistrationsByEvent(eventId: string) {
-  const rows = await db
-    .select({
-      registration: registrations,
-      participant: profiles,
-    })
-    .from(registrations)
-    .innerJoin(profiles, eq(registrations.participantId, profiles.id))
-    .where(eq(registrations.eventId, eventId))
-    .orderBy(desc(registrations.createdAt));
+  const [certs] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(certificates)
+    .where(eq(certificates.participantId, participantId));
 
-  return rows.map((r) => ({
-    ...r.registration,
-    participant: r.participant,
-  }));
-}
-
-export async function getEventRegistrationsDetailed(eventId: string) {
-  const rows = await getRegistrationsByEvent(eventId);
-  const regIds = rows.map((r) => r.id);
-
-  let membersList: (typeof registrationMembers.$inferSelect)[] = [];
-  if (regIds.length > 0) {
-    membersList = await db
-      .select()
-      .from(registrationMembers)
-      .where(sql`${registrationMembers.registrationId} IN ${regIds}`);
-  }
-
-  const memberMap = new Map<string, (typeof registrationMembers.$inferSelect)[]>();
-  for (const m of membersList) {
-    const list = memberMap.get(m.registrationId) || [];
-    list.push(m);
-    memberMap.set(m.registrationId, list);
-  }
-
-  return rows.map((r) => ({
-    ...r,
-    members: memberMap.get(r.id) || [],
-  }));
-}
-
-export async function getAllRegistrations() {
-  const rows = await db
-    .select({
-      registration: registrations,
-      event: events,
-      participant: profiles,
-    })
-    .from(registrations)
-    .innerJoin(events, eq(registrations.eventId, events.id))
-    .innerJoin(profiles, eq(registrations.participantId, profiles.id))
-    .orderBy(desc(registrations.createdAt));
-
-  return rows.map((r) => ({
-    ...r.registration,
-    event: r.event,
-    participant: r.participant,
-  }));
-}
-
-export async function getRegistrationForVerification(id: string) {
-  const [row] = await db
-    .select({
-      id: registrations.id,
-      registrationType: registrations.registrationType,
-      teamName: registrations.teamName,
-      status: registrations.status,
-      attended: registrations.attended,
-      eventName: events.name,
-      eventCategory: events.category,
-      eventDate: events.eventDate,
-      venue: events.venue,
-      participantName: profiles.name,
-      college: profiles.college,
-    })
-    .from(registrations)
-    .innerJoin(events, eq(registrations.eventId, events.id))
-    .innerJoin(profiles, eq(registrations.participantId, profiles.id))
-    .where(eq(registrations.id, id))
-    .limit(1);
-
-  return row || null;
+  return {
+    confirmedCount: confirmed?.count || 0,
+    attendedCount: attended?.count || 0,
+    certificatesCount: certs?.count || 0,
+  };
 }
