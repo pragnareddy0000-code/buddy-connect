@@ -56,16 +56,13 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-slate-950">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-[#111111] text-[#FFF9EF]">
+      <div className="w-full max-w-md bg-[#1A1512] border border-[#D4A72C]/30 rounded-2xl p-8 shadow-2xl">
         <div className="text-center mb-8">
           <BuddyLogo size="sm" className="justify-center mb-4" />
-          <h1 className="font-serif text-3xl font-bold text-white">
+          <h1 className="font-serif text-3xl font-bold text-[#FFF9EF]">
             Create free account
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Any valid personal or college email works. Signing up creates a participant account.
-          </p>
         </div>
 
         {error && (
@@ -77,7 +74,7 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
               Full Name *
             </label>
             <input
@@ -87,12 +84,12 @@ export default function RegisterPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ananya Sharma"
-              className="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+              className="w-full px-4 py-3 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] placeholder-[#FFF9EF]/40 focus:outline-none focus:border-[#E5BE45]"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
               Email Address *
             </label>
             <input
@@ -101,12 +98,12 @@ export default function RegisterPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@gmail.com or you@college.edu"
-              className="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+              className="w-full px-4 py-3 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] placeholder-[#FFF9EF]/40 focus:outline-none focus:border-[#E5BE45]"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
               Password *
             </label>
             <input
@@ -116,29 +113,29 @@ export default function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 8 characters"
-              className="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+              className="w-full px-4 py-3 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] placeholder-[#FFF9EF]/40 focus:outline-none focus:border-[#E5BE45]"
             />
           </div>
 
-          <div className="p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-400 flex items-start gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+          <div className="p-3 bg-[#111111] border border-[#D4A72C]/25 rounded-xl text-xs text-[#FFF9EF]/70 flex items-start gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-[#E5BE45] shrink-0 mt-0.5" />
             <span>
-              After verifying your email, you will add your institution, department, year, and optional travel origin before choosing activities.
+              After verifying your email, you will add your institution, department, and year before choosing activities.
             </span>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full min-h-[48px] py-3 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full min-h-[48px] py-3 bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-widest rounded-full transition-colors disabled:opacity-50 cursor-pointer"
           >
             {loading ? "Creating account..." : "Continue to email verification"}
           </button>
         </form>
 
-        <div className="mt-6 pt-6 border-t border-slate-800 text-center text-sm text-slate-400">
+        <div className="mt-6 pt-6 border-t border-[#D4A72C]/20 text-center text-sm text-[#FFF9EF]/70">
           Already have an account?{" "}
-          <Link href="/auth/login" className="text-sky-400 font-semibold hover:underline">
+          <Link href="/auth/login" className="text-[#E5BE45] font-semibold hover:underline">
             Sign in
           </Link>
         </div>

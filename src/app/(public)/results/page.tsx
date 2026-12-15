@@ -21,21 +21,18 @@ export default async function PublicResultsPage() {
     .orderBy(asc(events.sortOrder), asc(results.position));
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
-      <div className="border-b border-slate-800 pb-6">
-        <span className="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-16 space-y-8">
+      <div className="border-b border-[#D4A72C]/25 pb-6">
+        <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#E5BE45]">
           Optional Game Outcomes
         </span>
-        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-white mt-1">
+        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#FFF9EF] mt-1">
           Fun Activities Results
         </h1>
-        <p className="text-sm text-slate-400 mt-1">
-          Game outcomes are separate from the distance-based random draw.
-        </p>
       </div>
 
       {approvedResults.length === 0 ? (
-        <div className="p-10 rounded-2xl bg-slate-900 border border-slate-800 text-center text-sm text-slate-400">
+        <div className="p-10 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 text-center text-sm text-[#FFF9EF]/65">
           No approved game results have been published yet.
         </div>
       ) : (
@@ -43,26 +40,26 @@ export default async function PublicResultsPage() {
           {approvedResults.map((r) => (
             <div
               key={r.id}
-              className="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-4"
+              className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 flex items-center justify-between gap-4"
             >
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-[#9E1B23]/25 border border-[#D4A72C]/40 text-[#E5BE45] flex items-center justify-center font-bold">
                   <Trophy className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-xs text-sky-400 font-semibold block">
+                  <span className="text-xs text-[#E5BE45] font-semibold block">
                     {r.eventTitle} • Position #{r.position}
                   </span>
-                  <strong className="text-white text-lg">
+                  <strong className="text-[#FFF9EF] font-serif text-xl">
                     {r.teamOrLabel || "Participant"}
                   </strong>
                   {r.remarks && (
-                    <p className="text-xs text-slate-400">{r.remarks}</p>
+                    <p className="text-xs text-[#FFF9EF]/65">{r.remarks}</p>
                   )}
                 </div>
               </div>
               {r.score && (
-                <span className="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-sky-300">
+                <span className="px-3 py-1 rounded-full bg-[#111111] border border-[#D4A72C]/30 text-xs font-mono text-[#E5BE45]">
                   {r.score}
                 </span>
               )}

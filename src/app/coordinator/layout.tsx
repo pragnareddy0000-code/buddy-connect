@@ -15,15 +15,15 @@ export default async function CoordinatorLayout({
     { label: "My Assigned Events", href: "/coordinator", iconName: "events" },
   ];
 
-  const extraLinks: SidebarLink[] = [
-    { label: "My Buddy Connect", href: "/dashboard", iconName: "user" },
-  ];
+  const extraLinks: SidebarLink[] = [];
   if (user.role === "ADMIN") {
     extraLinks.push({ label: "Admin Panel →", href: "/admin", iconName: "admin" });
+  } else {
+    extraLinks.push({ label: "My Buddy Connect", href: "/dashboard", iconName: "user" });
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-50 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#111111] text-[#FFF9EF] flex flex-col md:flex-row">
       <DashboardSidebar
         portalTitle="COORDINATOR PORTAL"
         portalBadge={user.role === "FACULTY_COORDINATOR" ? "Faculty" : user.role === "ADMIN" ? "Admin" : "Student"}

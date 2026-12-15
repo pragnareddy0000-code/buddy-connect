@@ -10,7 +10,7 @@ import {
 import { getAuthorizedActor } from "@/lib/auth/permissions";
 import { logAudit } from "@/lib/audit";
 import { validateEventForPublication } from "./events";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export type CoordinatorActionResult = {
@@ -184,6 +184,30 @@ export async function assignEventCoordinatorsAction(
           return { error: "Selected student must be an active approved STUDENT_COORDINATOR." };
         }
       }
+
+      const conflicts = await tx
+        .select({
+          name: profiles.name,
+          eventTitle: events.title,
+        })
+        .from(eventCoordinators)
+        .innerJoin(profiles, eq(eventCoordinators.userId, profiles.id))
+        .innerJoin(events, eq(eventCoordinators.eventId, events.id))
+        .where(
+          and(
+            ne(eventCoordinators.eventId, eventId),
+            inArray(eventCoordinators.userId, selectedIds)
+          )
+        );
+
+      if (conflicts.length > 0) {
+        const details = conflicts
+          .map((c) => `${c.name} (${c.eventTitle})`)
+          .join(", ");
+        return {
+          error: `Coordinator already assigned to another activity: ${details}.`,
+        };
+      }
     }
 
     // Replace slot assignments atomically
@@ -254,6 +278,7 @@ export async function assignEventCoordinatorsAction(
 
   if (outcome.success) {
     revalidatePath("/admin/coordinators");
+    revalidatePath("/admin/events", "layout");
     revalidatePath("/admin/events");
     revalidatePath(`/admin/events/${eventId}`);
     revalidatePath("/coordinator");

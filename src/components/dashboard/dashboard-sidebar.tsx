@@ -109,22 +109,22 @@ export function DashboardSidebar({
   const renderNavContent = () => (
     <>
       <div>
-        <div className="pb-5 border-b border-slate-800 mb-5">
+        <div className="pb-5 border-b border-[#D4A72C]/20 mb-5">
           <BuddyLogo size="sm" />
-          <div className="mt-4 p-3 bg-slate-950 rounded-xl border border-slate-800">
-            <span className="text-[10px] font-bold tracking-[0.2em] text-sky-400 uppercase block truncate">
+          <div className="mt-4 p-3 bg-[#111111] rounded-xl border border-[#D4A72C]/30 shadow-inner">
+            <span className="text-[10px] font-bold tracking-[0.2em] text-[#E5BE45] uppercase block truncate">
               {portalTitle}
             </span>
-            <strong className="text-white text-xs block truncate mt-1">
+            <strong className="text-[#FFF9EF] text-xs block truncate mt-1">
               {user.name}
             </strong>
-            <span className="text-[11px] text-slate-400 block truncate mt-0.5">
+            <span className="text-[11px] text-[#FFF9EF]/60 block truncate mt-0.5">
               {user.department || user.institution || user.role.replace(/_/g, " ")}
             </span>
           </div>
         </div>
 
-        <nav className="flex flex-col gap-1">
+        <nav className="flex flex-col gap-1.5">
           {links.map((link) => {
             const isActive =
               pathname === link.href ||
@@ -140,18 +140,18 @@ export function DashboardSidebar({
                 key={link.label}
                 href={link.href}
                 onClick={() => setOpenPath(null)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold tracking-wide transition-all group ${
+                className={`flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold uppercase tracking-wider transition-all group ${
                   isActive
-                    ? "bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold"
-                    : "text-slate-300 hover:text-white hover:bg-slate-900"
+                    ? "bg-[#E5BE45]/15 text-[#E5BE45] border-l-2 border-[#E5BE45] font-bold shadow-sm"
+                    : "text-[#FFF9EF]/80 hover:text-[#E5BE45] hover:bg-[#111111]"
                 }`}
               >
                 {Icon && (
                   <Icon
                     className={`w-4 h-4 transition-colors ${
                       isActive
-                        ? "text-sky-400"
-                        : "text-slate-400 group-hover:text-sky-400"
+                        ? "text-[#E5BE45]"
+                        : "text-[#E5BE45]/60 group-hover:text-[#E5BE45]"
                     }`}
                   />
                 )}
@@ -161,7 +161,7 @@ export function DashboardSidebar({
           })}
 
           {extraLinks && extraLinks.length > 0 && (
-            <div className="pt-3 mt-3 border-t border-slate-800 flex flex-col gap-1.5">
+            <div className="pt-3 mt-3 border-t border-[#D4A72C]/20 flex flex-col gap-1.5">
               {extraLinks.map((link) => {
                 const Icon = link.iconName ? ICON_MAP[link.iconName] : undefined;
                 return (
@@ -169,9 +169,9 @@ export function DashboardSidebar({
                     key={link.label}
                     href={link.href}
                     onClick={() => setOpenPath(null)}
-                    className="flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold tracking-wide text-amber-300 bg-amber-950/30 border border-amber-500/25 hover:bg-amber-950/50 transition-all"
+                    className="flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs font-bold uppercase tracking-wider text-[#E5BE45] bg-[#9E1B23]/25 border border-[#D4A72C]/35 hover:bg-[#9E1B23]/45 transition-all"
                   >
-                    {Icon && <Icon className="w-4 h-4 text-amber-400" />}
+                    {Icon && <Icon className="w-4 h-4 text-[#E5BE45]" />}
                     <span>{link.label}</span>
                   </Link>
                 );
@@ -181,11 +181,11 @@ export function DashboardSidebar({
         </nav>
       </div>
 
-      <div className="pt-5 border-t border-slate-800 mt-6 flex items-center justify-between text-xs">
+      <div className="pt-5 border-t border-[#D4A72C]/20 mt-6 flex items-center justify-between text-xs">
         <Link
           href="/"
           onClick={() => setOpenPath(null)}
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors py-2"
+          className="inline-flex items-center gap-1.5 text-[11px] text-[#FFF9EF]/65 hover:text-[#E5BE45] uppercase tracking-wider transition-colors py-2"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Public Site</span>
@@ -193,7 +193,7 @@ export function DashboardSidebar({
         <form action={logoutAction}>
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 text-xs text-red-400 font-semibold hover:text-red-300 transition-colors cursor-pointer py-2"
+            className="inline-flex items-center gap-1.5 text-[11px] text-red-400 font-bold uppercase tracking-wider hover:text-red-300 transition-colors cursor-pointer py-2"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
@@ -205,11 +205,11 @@ export function DashboardSidebar({
 
   return (
     <>
-      <header className="md:hidden sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+      <header className="md:hidden sticky top-0 z-40 bg-[#171310]/95 backdrop-blur-md border-b border-[#D4A72C]/25 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <BuddyLogo size="sm" />
           {portalBadge && (
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">
+            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#E5BE45]/15 text-[#E5BE45] border border-[#D4A72C]/35">
               {portalBadge}
             </span>
           )}
@@ -218,7 +218,7 @@ export function DashboardSidebar({
         <button
           type="button"
           onClick={() => setOpenPath((prev) => (prev === pathname ? null : pathname))}
-          className="p-2.5 min-w-[44px] min-h-[44px] rounded-xl bg-slate-950 border border-slate-700 text-sky-300 hover:bg-slate-800 transition-all flex items-center justify-center cursor-pointer"
+          className="p-2.5 min-w-[44px] min-h-[44px] rounded-xl bg-[#111111] border border-[#D4A72C]/35 text-[#E5BE45] hover:bg-[#1A1512] transition-all flex items-center justify-center cursor-pointer"
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileOpen}
         >
@@ -232,12 +232,12 @@ export function DashboardSidebar({
             className="fixed inset-0 bg-black/80 backdrop-blur-sm"
             onClick={() => setOpenPath(null)}
           />
-          <aside className="relative w-[84%] max-w-xs bg-slate-900 border-r border-slate-800 p-6 flex flex-col justify-between shadow-2xl z-10 overflow-y-auto">
+          <aside className="relative w-[84%] max-w-xs bg-[#171310] border-r border-[#D4A72C]/25 p-6 flex flex-col justify-between shadow-2xl z-10 overflow-y-auto">
             <div className="absolute top-4 right-4">
               <button
                 type="button"
                 onClick={() => setOpenPath(null)}
-                className="p-2 rounded-full bg-slate-950 border border-slate-700 text-slate-300 hover:text-white cursor-pointer"
+                className="p-2 rounded-full bg-[#111111] border border-[#D4A72C]/35 text-[#FFF9EF]/75 hover:text-[#E5BE45] cursor-pointer"
                 aria-label="Close menu"
               >
                 <X className="w-4 h-4" />
@@ -248,7 +248,7 @@ export function DashboardSidebar({
         </div>
       )}
 
-      <aside className="hidden md:flex w-64 bg-slate-900 border-r border-slate-800 p-6 flex-col justify-between shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto">
+      <aside className="hidden md:flex w-64 bg-[#171310] border-r border-[#D4A72C]/25 p-6 flex-col justify-between shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto">
         {renderNavContent()}
       </aside>
     </>

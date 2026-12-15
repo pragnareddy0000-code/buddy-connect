@@ -35,15 +35,15 @@ export function RevealStage({
   }, [animating, revealedCount, winners.length]);
 
   return (
-    <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-950 to-sky-950/40 border border-sky-500/30 text-center space-y-8 shadow-2xl">
+    <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-[#1A1512] via-[#111111] to-[#631218]/40 border border-[#D4A72C]/35 text-center space-y-8 shadow-2xl">
       <div className="space-y-2">
-        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold uppercase tracking-widest">
+        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#9E1B23]/25 border border-[#D4A72C]/40 text-[#E5BE45] text-xs font-bold uppercase tracking-widest">
           <Sparkles className="w-3.5 h-3.5" /> Distant-Traveller Random Draw
         </span>
-        <h1 className="font-serif text-4xl sm:text-5xl font-bold text-white">
+        <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#FFF9EF]">
           {seriesTitle}
         </h1>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-[#FFF9EF]/65">
           Selected from {eligibleCount} eligible verified participants
         </p>
       </div>
@@ -53,7 +53,7 @@ export function RevealStage({
           <button
             type="button"
             onClick={() => setAnimating(true)}
-            className="min-h-[48px] px-7 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer"
+            className="min-h-[48px] px-7 py-3 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-widest cursor-pointer transition-colors"
           >
             {animating ? "Revealing..." : "Start Stage Reveal"}
           </button>
@@ -64,7 +64,7 @@ export function RevealStage({
             setAnimating(false);
             setRevealedCount(winners.length);
           }}
-          className="min-h-[48px] px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm cursor-pointer"
+          className="min-h-[48px] px-5 py-3 rounded-full bg-[#111111] border border-[#D4A72C]/30 hover:border-[#E5BE45] text-[#FFF9EF] font-semibold text-xs uppercase tracking-wider cursor-pointer transition-colors"
         >
           Show All Saved Results
         </button>
@@ -79,24 +79,24 @@ export function RevealStage({
               key={w.id}
               className={`p-6 rounded-2xl border transition-all duration-500 ${
                 visible
-                  ? "bg-slate-900 border-sky-400/60 scale-100 opacity-100"
-                  : "bg-slate-950/60 border-slate-800 scale-95 opacity-40"
+                  ? "bg-[#1A1512] border-[#E5BE45] scale-100 opacity-100"
+                  : "bg-[#111111]/60 border-[#D4A72C]/20 scale-95 opacity-40"
               }`}
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-sky-400 block mb-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#E5BE45] block mb-2">
                 Selection #{idx + 1}
               </span>
               {visible ? (
                 <>
-                  <div className="font-serif text-2xl font-bold text-white">
+                  <div className="font-serif text-2xl font-bold text-[#FFF9EF]">
                     {w.name}
                   </div>
-                  <div className="font-mono text-sm text-sky-300 mt-2">
+                  <div className="font-mono text-sm text-[#E5BE45] mt-2">
                     {w.registrationCode}
                   </div>
                 </>
               ) : (
-                <div className="font-serif text-xl text-slate-500 py-3">
+                <div className="font-serif text-xl text-[#FFF9EF]/45 py-3">
                   Ready to reveal
                 </div>
               )}

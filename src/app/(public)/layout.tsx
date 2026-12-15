@@ -12,7 +12,7 @@ export default async function PublicLayout({
   const session = await getSession();
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-50">
+    <div className="min-h-screen flex flex-col bg-[#111111] text-[#FFF9EF]">
       <Navbar userRole={session?.user.role ?? null} />
       <main className="flex-1">{children}</main>
       <Footer />

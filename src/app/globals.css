@@ -5,27 +5,60 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-serif: Georgia, "Times New Roman", serif;
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --color-aaroh-red: #9E1B23;
+  --color-deep-red: #6E1018;
+  --color-festival-red: #C62828;
+  --color-gold: #D4A72C;
+  --color-bright-gold: #E5BE45;
+  --color-deep-gold: #9C7415;
+  --color-warm-white: #FFF9EF;
+  --color-festival-black: #111111;
+  --color-soft-black: #1A1512;
 }
 
 :root {
-  --background: #020617;
-  --foreground: #f8fafc;
-  --card: #0f172a;
-  --card-foreground: #f8fafc;
-  --popover: #0f172a;
-  --popover-foreground: #f8fafc;
-  --primary: #0ea5e9;
-  --primary-foreground: #082f49;
-  --secondary: #1e293b;
-  --secondary-foreground: #f8fafc;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #f59e0b;
-  --accent-foreground: #0f172a;
-  --destructive: #ef4444;
-  --border: rgba(148, 163, 184, 0.2);
-  --input: rgba(148, 163, 184, 0.25);
-  --ring: #38bdf8;
+  --background: #111111;
+  --foreground: #FFF9EF;
+  --card: #1A1512;
+  --card-foreground: #FFF9EF;
+  --popover: #1A1512;
+  --popover-foreground: #FFF9EF;
+  --primary: #9E1B23;
+  --primary-foreground: #FFF9EF;
+  --secondary: #1E1815;
+  --secondary-foreground: #E5BE45;
+  --muted: #1E1815;
+  --muted-foreground: #A89F91;
+  --accent: #E5BE45;
+  --accent-foreground: #111111;
+  --destructive: #C62828;
+  --border: rgba(212, 167, 44, 0.2);
+  --input: rgba(255, 249, 239, 0.15);
+  --ring: #E5BE45;
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(212, 167, 44, 0.35);
+  border-radius: 9999px;
 }

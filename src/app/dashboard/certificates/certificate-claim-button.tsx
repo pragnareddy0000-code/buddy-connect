@@ -26,7 +26,7 @@ export function CertificateClaimButton({
             setLoading(false);
           }
         }}
-        className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-50"
+        className="w-full min-h-[42px] px-4 py-2 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
       >
         {loading ? "Generating..." : "Claim Verifiable Certificate"}
       </button>

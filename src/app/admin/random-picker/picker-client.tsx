@@ -130,9 +130,9 @@ export function RandomPickerClient({
       {/* 1. Configure New Draw Series */}
       <form
         action={seriesAction}
-        className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4"
+        className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-4"
       >
-        <h2 className="font-serif text-xl font-bold text-white">
+        <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">
           1. Configure Draw Series
         </h2>
 
@@ -151,7 +151,7 @@ export function RandomPickerClient({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
               Series Title *
             </label>
             <input
@@ -159,19 +159,19 @@ export function RandomPickerClient({
               name="title"
               required
               placeholder="e.g. Distant Travellers Main Draw"
-              className="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+              className="w-full px-3 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
               Scope *
             </label>
             <select
               name="scope"
               value={scope}
               onChange={(e) => setScope(e.target.value as "PROGRAM_WIDE" | "EVENT")}
-              className="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+              className="w-full px-3 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
             >
               <option value="PROGRAM_WIDE">Program-Wide (deduplicated)</option>
               <option value="EVENT">Single Activity</option>
@@ -180,13 +180,13 @@ export function RandomPickerClient({
 
           {scope === "EVENT" && (
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
                 Activity *
               </label>
               <select
                 name="eventId"
                 required
-                className="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+                className="w-full px-3 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
               >
                 <option value="">Select activity</option>
                 {events.map((ev) => (
@@ -199,7 +199,7 @@ export function RandomPickerClient({
           )}
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
               Min Straight-Line Distance (km, inclusive) *
             </label>
             <input
@@ -209,25 +209,25 @@ export function RandomPickerClient({
               name="minDistanceKm"
               required
               defaultValue="100"
-              className="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+              className="w-full px-3 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
               Entry Cutoff (IST) *
             </label>
             <input
               type="datetime-local"
               name="cutoffAt"
               required
-              className="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+              className="w-full px-3 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
             />
           </div>
 
           <div className="flex items-end">
-            <label className="flex items-center gap-2 text-xs text-slate-200 p-2.5 rounded-xl bg-slate-950 border border-slate-800 w-full cursor-pointer">
-              <input type="checkbox" name="checkedInOnly" />
+            <label className="flex items-center gap-2 text-xs text-[#FFF9EF]/80 p-2.5 rounded-xl bg-[#111111] border border-[#D4A72C]/25 w-full cursor-pointer">
+              <input type="checkbox" name="checkedInOnly" className="accent-[#E5BE45]" />
               Checked-in students only (stage draw)
             </label>
           </div>
@@ -236,7 +236,7 @@ export function RandomPickerClient({
         <button
           type="submit"
           disabled={seriesPending || !campusConfirmed}
-          className="min-h-[42px] px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+          className="min-h-[42px] px-5 py-2 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
         >
           {seriesPending ? "Creating..." : "Create Draw Series"}
         </button>
@@ -255,7 +255,7 @@ export function RandomPickerClient({
           {drawState.drawId && (
             <Link
               href={`/admin/random-picker/reveal/${drawState.drawId}`}
-              className="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-bold"
+              className="px-3 py-1.5 rounded-full bg-emerald-400 text-[#111111] font-bold"
             >
               Open Projector Screen →
             </Link>
@@ -267,29 +267,29 @@ export function RandomPickerClient({
         {seriesList.map((s) => (
           <div
             key={s.id}
-            className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-5"
+            className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-5"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D4A72C]/20 pb-4">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-sky-400">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#E5BE45]">
                   {s.scope === "PROGRAM_WIDE" ? "Program-Wide" : `Event: ${s.eventTitle}`} • ≥ {s.minDistanceKm} km
                   {s.checkedInOnly ? " • Checked-In Only" : ""}
                 </span>
-                <h3 className="font-serif text-2xl font-bold text-white mt-0.5">
+                <h3 className="font-serif text-2xl font-bold text-[#FFF9EF] mt-0.5">
                   {s.title}
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#FFF9EF]/60">
                   Cutoff: {formatISTDateTime(s.cutoffAt)}
                 </p>
               </div>
-              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-right">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">
+              <div className="p-3 rounded-xl bg-[#111111] border border-[#D4A72C]/25 text-right">
+                <span className="text-[10px] uppercase font-bold text-[#E5BE45] block">
                   Eligible Pool
                 </span>
                 <strong className="font-serif text-2xl text-emerald-400">
                   {s.preview.eligibleCount}
                 </strong>
-                <span className="text-[11px] text-slate-400 block">
+                <span className="text-[11px] text-[#FFF9EF]/60 block">
                   of {s.preview.totalDistinctRegistrants} distinct registrants
                 </span>
               </div>
@@ -297,33 +297,33 @@ export function RandomPickerClient({
 
             {/* Exclusion Breakdown */}
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-[11px]">
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-                <span className="text-slate-400 block">Unverified</span>
-                <strong className="text-white">{s.preview.excluded.unverifiedOrInactive}</strong>
+              <div className="p-2.5 rounded-lg bg-[#111111] border border-[#D4A72C]/20">
+                <span className="text-[#FFF9EF]/60 block">Unverified</span>
+                <strong className="text-[#FFF9EF]">{s.preview.excluded.unverifiedOrInactive}</strong>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-                <span className="text-slate-400 block">Not Opted In</span>
-                <strong className="text-white">{s.preview.excluded.notOptedIn}</strong>
+              <div className="p-2.5 rounded-lg bg-[#111111] border border-[#D4A72C]/20">
+                <span className="text-[#FFF9EF]/60 block">Not Opted In</span>
+                <strong className="text-[#FFF9EF]">{s.preview.excluded.notOptedIn}</strong>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-                <span className="text-slate-400 block">Unresolved Origin</span>
+              <div className="p-2.5 rounded-lg bg-[#111111] border border-[#D4A72C]/20">
+                <span className="text-[#FFF9EF]/60 block">Unresolved Origin</span>
                 <strong className="text-amber-300">{s.preview.excluded.unresolvedOrAmbiguousOrigin}</strong>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-                <span className="text-slate-400 block">&lt; {s.minDistanceKm} km</span>
-                <strong className="text-white">{s.preview.excluded.belowMinDistance}</strong>
+              <div className="p-2.5 rounded-lg bg-[#111111] border border-[#D4A72C]/20">
+                <span className="text-[#FFF9EF]/60 block">&lt; {s.minDistanceKm} km</span>
+                <strong className="text-[#FFF9EF]">{s.preview.excluded.belowMinDistance}</strong>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-                <span className="text-slate-400 block">After Cutoff</span>
-                <strong className="text-white">{s.preview.excluded.afterCutoff}</strong>
+              <div className="p-2.5 rounded-lg bg-[#111111] border border-[#D4A72C]/20">
+                <span className="text-[#FFF9EF]/60 block">After Cutoff</span>
+                <strong className="text-[#FFF9EF]">{s.preview.excluded.afterCutoff}</strong>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-                <span className="text-slate-400 block">Not Checked In</span>
-                <strong className="text-white">{s.preview.excluded.notCheckedIn}</strong>
+              <div className="p-2.5 rounded-lg bg-[#111111] border border-[#D4A72C]/20">
+                <span className="text-[#FFF9EF]/60 block">Not Checked In</span>
+                <strong className="text-[#FFF9EF]">{s.preview.excluded.notCheckedIn}</strong>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-                <span className="text-slate-400 block">Prior Winners</span>
-                <strong className="text-white">{s.preview.excluded.alreadyWonInSeries}</strong>
+              <div className="p-2.5 rounded-lg bg-[#111111] border border-[#D4A72C]/20">
+                <span className="text-[#FFF9EF]/60 block">Prior Winners</span>
+                <strong className="text-[#FFF9EF]">{s.preview.excluded.alreadyWonInSeries}</strong>
               </div>
             </div>
 
@@ -343,7 +343,7 @@ export function RandomPickerClient({
             {/* Run Locked Draw Form */}
             <form
               action={drawAction}
-              className="flex flex-wrap items-end gap-3 p-4 rounded-xl bg-slate-950 border border-slate-800"
+              className="flex flex-wrap items-end gap-3 p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/25"
             >
               <input type="hidden" name="seriesId" value={s.id} />
               <input
@@ -352,7 +352,7 @@ export function RandomPickerClient({
                 value={requestIds[s.id] || ""}
               />
               <div>
-                <label className="text-[11px] font-semibold uppercase text-slate-300 block mb-1">
+                <label className="text-[11px] font-semibold uppercase text-[#E5BE45] block mb-1">
                   Selection Count (max {s.preview.eligibleCount})
                 </label>
                 <input
@@ -360,13 +360,13 @@ export function RandomPickerClient({
                   name="requestedCount"
                   min={1}
                   defaultValue={Math.min(3, Math.max(1, s.preview.eligibleCount))}
-                  className="w-40 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white"
+                  className="w-40 px-3 py-2 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={drawPending || s.preview.eligibleCount === 0}
-                className="min-h-[42px] px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="min-h-[42px] px-5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#111111] font-bold text-xs uppercase tracking-wider inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Shuffle className="w-4 h-4" />
                 {drawPending ? "Drawing..." : "Freeze & Run Locked Draw"}
@@ -379,7 +379,7 @@ export function RandomPickerClient({
                     [s.id]: crypto.randomUUID(),
                   }))
                 }
-                className="min-h-[42px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs inline-flex items-center gap-1 cursor-pointer"
+                className="min-h-[42px] px-3 py-2 rounded-full bg-[#1A1512] border border-[#D4A72C]/25 hover:border-[#E5BE45] text-[#FFF9EF]/80 text-xs inline-flex items-center gap-1 cursor-pointer"
                 title="Generate a fresh idempotency request ID for a new draw"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> New Request ID
@@ -389,7 +389,7 @@ export function RandomPickerClient({
             {/* Past Draws in Series */}
             {s.draws.length > 0 && (
               <div className="space-y-3 pt-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#E5BE45]">
                   Saved Draw Results
                 </h4>
 
@@ -403,17 +403,17 @@ export function RandomPickerClient({
                 {s.draws.map((d) => (
                   <div
                     key={d.id}
-                    className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3"
+                    className="p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/20 space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <div className="text-slate-300">
+                      <div className="text-[#FFF9EF]/75">
                         Run at {formatISTDateTime(d.runAt)} by{" "}
-                        <strong className="text-white">{d.adminName}</strong> • Pool{" "}
+                        <strong className="text-[#FFF9EF]">{d.adminName}</strong> • Pool{" "}
                         {d.eligibleCount}
                       </div>
                       <Link
                         href={`/admin/random-picker/reveal/${d.id}`}
-                        className="px-3 py-1.5 rounded-lg bg-sky-500/15 border border-sky-400/30 text-sky-300 font-semibold inline-flex items-center gap-1.5"
+                        className="px-3 py-1.5 rounded-full bg-[#9E1B23]/25 border border-[#D4A72C]/35 text-[#E5BE45] font-semibold inline-flex items-center gap-1.5"
                       >
                         <MonitorPlay className="w-3.5 h-3.5" /> Projector Reveal
                       </Link>
@@ -423,13 +423,13 @@ export function RandomPickerClient({
                       {d.results.map((r) => (
                         <div
                           key={r.id}
-                          className="p-3 rounded-lg bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                          className="p-3 rounded-lg bg-[#1A1512] border border-[#D4A72C]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                         >
                           <div>
-                            <span className="font-mono text-sky-300 mr-2">
+                            <span className="font-mono text-[#E5BE45] mr-2">
                               #{r.selectionOrder} • {r.registrationCode}
                             </span>
-                            <strong className="text-white">{r.participantName}</strong>
+                            <strong className="text-[#FFF9EF]">{r.participantName}</strong>
                             {r.status === "REPLACED" && (
                               <span className="ml-2 text-red-300">
                                 (Replaced: {r.replacementReason})
@@ -452,12 +452,12 @@ export function RandomPickerClient({
                                     name="reason"
                                     required
                                     placeholder="Replacement reason"
-                                    className="px-2.5 py-1 bg-slate-950 border border-slate-700 rounded text-xs text-white"
+                                    className="px-2.5 py-1 bg-[#111111] border border-[#D4A72C]/30 rounded text-xs text-[#FFF9EF]"
                                   />
                                   <button
                                     type="submit"
                                     disabled={replacePending}
-                                    className="px-3 py-1 rounded bg-amber-500 text-slate-950 font-bold cursor-pointer"
+                                    className="px-3 py-1 rounded-full bg-amber-500 text-[#111111] font-bold cursor-pointer"
                                   >
                                     Replace
                                   </button>
@@ -466,7 +466,7 @@ export function RandomPickerClient({
                                 <button
                                   type="button"
                                   onClick={() => setReplacingId(r.id)}
-                                  className="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+                                  className="px-3 py-1 rounded-full bg-[#111111] border border-[#D4A72C]/25 hover:border-[#E5BE45] text-[#FFF9EF] cursor-pointer"
                                 >
                                   Record Replacement
                                 </button>
@@ -485,8 +485,8 @@ export function RandomPickerClient({
       </div>
 
       {/* 3. Resolve Unresolved / Ambiguous Origins */}
-      <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
-        <h2 className="font-serif text-xl font-bold text-white">
+      <div className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-4">
+        <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">
           2. Travel Origin Verification ({unresolvedOrigins.length} needing review)
         </h2>
         {resolveState?.error && (
@@ -496,7 +496,7 @@ export function RandomPickerClient({
           <p className="text-xs text-emerald-300">{resolveState.message}</p>
         )}
         {unresolvedOrigins.length === 0 ? (
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#FFF9EF]/60">
             All opted-in travel origins are currently resolved.
           </p>
         ) : (
@@ -505,11 +505,11 @@ export function RandomPickerClient({
               <form
                 key={o.id}
                 action={resolveAction}
-                className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                className="p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
               >
                 <input type="hidden" name="originId" value={o.id} />
                 <div>
-                  <strong className="text-white block">
+                  <strong className="text-[#FFF9EF] block">
                     {o.participantName} ({o.participantEmail})
                   </strong>
                   <span className="text-amber-300">
@@ -521,7 +521,7 @@ export function RandomPickerClient({
                   <select
                     name="localityId"
                     required
-                    className="px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white"
+                    className="px-3 py-2 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF]"
                   >
                     <option value="">Select reviewed locality...</option>
                     {localities.map((l) => (
@@ -533,7 +533,7 @@ export function RandomPickerClient({
                   <button
                     type="submit"
                     disabled={resolvePending}
-                    className="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-bold cursor-pointer"
+                    className="px-4 py-2 rounded-full bg-[#9E1B23] text-[#FFF9EF] font-bold cursor-pointer"
                   >
                     Verify
                   </button>
@@ -547,9 +547,9 @@ export function RandomPickerClient({
       {/* 4. Add Reviewed Locality Centre */}
       <form
         action={locAction}
-        className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4"
+        className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-4"
       >
-        <h2 className="font-serif text-xl font-bold text-white">
+        <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">
           3. Add Reviewed Locality Centre ({localities.length} in table)
         </h2>
         {locState?.error && <p className="text-xs text-red-300">{locState.error}</p>}
@@ -563,20 +563,20 @@ export function RandomPickerClient({
             name="name"
             required
             placeholder="Locality / Town"
-            className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white"
+            className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF]"
           />
           <input
             type="text"
             name="state"
             required
             placeholder="State"
-            className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white"
+            className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF]"
           />
           <input
             type="text"
             name="pinCode"
             placeholder="PIN (6 digits)"
-            className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white font-mono"
+            className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] font-mono"
           />
           <input
             type="number"
@@ -584,7 +584,7 @@ export function RandomPickerClient({
             name="latitude"
             required
             placeholder="Latitude"
-            className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white font-mono"
+            className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] font-mono"
           />
           <input
             type="number"
@@ -592,13 +592,13 @@ export function RandomPickerClient({
             name="longitude"
             required
             placeholder="Longitude"
-            className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white font-mono"
+            className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] font-mono"
           />
         </div>
         <button
           type="submit"
           disabled={locPending}
-          className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs cursor-pointer"
+          className="px-5 py-2 rounded-full bg-[#111111] border border-[#D4A72C]/30 hover:border-[#E5BE45] text-[#FFF9EF] font-semibold text-xs cursor-pointer transition-colors"
         >
           {locPending ? "Adding..." : "Add Locality"}
         </button>

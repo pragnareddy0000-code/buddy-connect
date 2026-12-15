@@ -4,10 +4,8 @@ import { getAllEventsAdmin } from "@/db/queries/events";
 import {
   Users,
   TicketCheck,
-  Armchair,
   ScanLine,
   UserX,
-  MapPin,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -23,28 +21,21 @@ export default async function AdminOverviewPage() {
       label: "Distinct Students",
       value: stats.distinctStudents,
       icon: Users,
-      accent: "text-white",
+      accent: "text-[#FFF9EF]",
       href: "/admin/participants",
     },
     {
       label: "Confirmed Registrations",
       value: stats.confirmedRegistrations,
       icon: TicketCheck,
-      accent: "text-sky-300",
+      accent: "text-[#E5BE45]",
       href: "/admin/participants",
-    },
-    {
-      label: "Remaining Seats (Published)",
-      value: stats.remainingSeats,
-      icon: Armchair,
-      accent: "text-emerald-400",
-      href: "/admin/events",
     },
     {
       label: "Total Check-Ins",
       value: stats.totalCheckIns,
       icon: ScanLine,
-      accent: "text-cyan-300",
+      accent: "text-emerald-400",
       href: "/admin/participants?attendance=CHECKED_IN",
     },
     {
@@ -54,38 +45,25 @@ export default async function AdminOverviewPage() {
       accent: stats.missingCoordinatorsCount > 0 ? "text-amber-400" : "text-emerald-400",
       href: "/admin/events",
     },
-    {
-      label: "Unresolved Travel Origins",
-      value: stats.unresolvedOrigins,
-      icon: MapPin,
-      accent: stats.unresolvedOrigins > 0 ? "text-amber-400" : "text-emerald-400",
-      href: "/admin/random-picker",
-    },
   ];
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-slate-800 pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border-b border-[#D4A72C]/25 pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
+          <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#E5BE45]">
             Buddy Connect 2026
           </span>
-          <h1 className="font-serif text-3xl font-bold text-white mt-1">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#FFF9EF] mt-1">
             Admin Overview
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
             href="/admin/events"
-            className="min-h-[42px] px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs inline-flex items-center"
+            className="min-h-[42px] px-5 py-2 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider inline-flex items-center transition-colors"
           >
             Manage Activities
-          </Link>
-          <Link
-            href="/admin/random-picker"
-            className="min-h-[42px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs inline-flex items-center"
-          >
-            Random Picker →
           </Link>
         </div>
       </div>
@@ -98,13 +76,13 @@ export default async function AdminOverviewPage() {
             <Link
               key={c.label}
               href={c.href}
-              className="p-5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-sky-500/40 transition-colors space-y-2"
+              className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 border-l-2 border-l-[#D4A72C] hover:border-[#E5BE45] transition-colors space-y-2"
             >
-              <div className="flex items-center justify-between text-xs text-slate-400 font-semibold uppercase tracking-wider">
+              <div className="flex items-center justify-between text-xs text-[#E5BE45] font-semibold uppercase tracking-wider">
                 <span>{c.label}</span>
-                <Icon className="w-4 h-4 text-sky-400" />
+                <Icon className="w-4 h-4 text-[#E5BE45]" />
               </div>
-              <div className={`font-serif text-3xl font-bold ${c.accent}`}>
+              <div className={`font-serif text-4xl font-bold ${c.accent}`}>
                 {c.value}
               </div>
             </Link>
@@ -112,13 +90,13 @@ export default async function AdminOverviewPage() {
         })}
       </div>
 
-      {/* Activity Seat & Staffing Snapshot */}
-      <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+      {/* Activity Readiness & Registrations Snapshot */}
+      <div className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-serif text-xl font-bold text-white">
-            Activities Readiness &amp; Seats
+          <h2 className="font-serif text-2xl font-bold text-[#FFF9EF]">
+            Activities Readiness &amp; Registrations
           </h2>
-          <Link href="/admin/events" className="text-xs font-semibold text-sky-400 hover:underline">
+          <Link href="/admin/events" className="text-xs font-semibold text-[#E5BE45] hover:underline">
             View all →
           </Link>
         </div>
@@ -126,23 +104,23 @@ export default async function AdminOverviewPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider">
+              <tr className="border-b border-[#D4A72C]/25 text-[#E5BE45] uppercase tracking-wider">
                 <th className="pb-3 pr-4">Activity</th>
                 <th className="pb-3 pr-4">Status</th>
-                <th className="pb-3 pr-4">Seats (Confirmed / Cap)</th>
+                <th className="pb-3 pr-4">Confirmed</th>
                 <th className="pb-3 pr-4">Staffing</th>
                 <th className="pb-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-[#D4A72C]/15">
               {allEvents.map((ev) => (
                 <tr key={ev.id}>
-                  <td className="py-3 pr-4 font-semibold text-white">
+                  <td className="py-3 pr-4 font-semibold text-[#FFF9EF]">
                     {ev.title}
                   </td>
-                  <td className="py-3 pr-4 text-slate-300">{ev.status}</td>
-                  <td className="py-3 pr-4 text-sky-300">
-                    {ev.confirmedCount} / {ev.capacity} ({ev.remainingSeats} left)
+                  <td className="py-3 pr-4 text-[#FFF9EF]/80">{ev.status}</td>
+                  <td className="py-3 pr-4 text-[#E5BE45]">
+                    {ev.confirmedCount} confirmed
                   </td>
                   <td className="py-3 pr-4">
                     {ev.isCoordinatorStaffingComplete ? (
@@ -154,7 +132,7 @@ export default async function AdminOverviewPage() {
                   <td className="py-3 text-right">
                     <Link
                       href={`/admin/events/${ev.id}`}
-                      className="text-sky-400 font-semibold hover:underline"
+                      className="text-[#E5BE45] font-semibold hover:underline"
                     >
                       Configure →
                     </Link>

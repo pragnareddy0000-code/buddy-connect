@@ -35,19 +35,19 @@ export function ScheduleList({ slots }: { slots: SlotItem[] }) {
   return (
     <div className="space-y-3">
       {slots.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-slate-900 border border-slate-800 text-center text-sm text-slate-400">
+        <div className="p-8 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 text-center text-sm text-[#FFF9EF]/65">
           No schedule slots created yet.
         </div>
       ) : (
         slots.map((slot) => (
           <div
             key={slot.id}
-            className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            className="p-4 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <strong className="text-white text-sm">{slot.eventTitle}</strong>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400">
+                <strong className="text-[#FFF9EF] text-sm">{slot.eventTitle}</strong>
+                <span className="text-[10px] px-2 py-0.5 rounded bg-[#111111] border border-[#D4A72C]/25 text-[#FFF9EF]/65">
                   {slot.eventStatus}
                 </span>
                 {conflictIds.has(slot.id) && (
@@ -56,11 +56,11 @@ export function ScheduleList({ slots }: { slots: SlotItem[] }) {
                   </span>
                 )}
               </div>
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-[#FFF9EF]/65">
                 {slot.sessionLabel ? `${slot.sessionLabel} • ` : ""}
                 {slot.venue}
               </div>
-              <div className="text-xs font-medium text-sky-300">
+              <div className="text-xs font-medium text-[#E5BE45]">
                 {formatISTDateTime(slot.startTime)} – {formatISTTime(slot.endTime)}
               </div>
             </div>
@@ -73,7 +73,7 @@ export function ScheduleList({ slots }: { slots: SlotItem[] }) {
                 await deleteScheduleAction(slot.id);
                 setBusyId(null);
               }}
-              className="p-2.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-500/30 text-red-300 cursor-pointer self-start sm:self-center"
+              className="p-2.5 rounded-full bg-red-950/50 hover:bg-red-900/60 border border-red-500/30 text-red-300 cursor-pointer self-start sm:self-center"
               aria-label="Delete schedule slot"
             >
               <Trash2 className="w-4 h-4" />

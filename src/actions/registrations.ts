@@ -5,25 +5,19 @@ import {
   events,
   schedules,
   registrations,
-  profiles,
   attendance,
-  travelOrigins,
-  localities,
-  programSettings,
 } from "@/db/schema";
 import { getAuthorizedActor } from "@/lib/auth/permissions";
-import { profileSchema, travelOriginSchema } from "@/lib/validations/profile";
 import {
   generateOpaqueToken,
   hashQrToken,
   encryptQrToken,
   generateRegistrationCode,
 } from "@/lib/crypto";
-import { calculateHaversineKm, normalizeLocalityText, normalizePinCode } from "@/lib/geo";
 import { intervalsOverlap, formatISTDateTime } from "@/lib/date";
 import { logAudit } from "@/lib/audit";
 import { sendRegistrationConfirmationEmail } from "@/lib/mail";
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export type ActivityOutcomeStatus =
@@ -60,39 +54,11 @@ export async function submitMultiRegistrationAction(
   if (!actor.emailVerified) {
     return { error: "Please verify your email address before registering." };
   }
-
-  // 1. Validate & save participant profile details
-  const profileParsed = profileSchema.safeParse({
-    name: formData.get("name"),
-    institution: formData.get("institution"),
-    department: formData.get("department"),
-    year: formData.get("year"),
-  });
-
-  if (!profileParsed.success) {
-    return { error: profileParsed.error.issues[0]?.message || "Complete your profile details." };
+  if (actor.user.role === "ADMIN") {
+    return { error: "Administrators cannot register for events." };
   }
 
-  // 2. Validate optional travel origin if opted in
-  const optedIn = formData.get("originOptIn") === "true" || formData.get("originOptIn") === "on";
-  const originParsed = travelOriginSchema.safeParse({
-    optedIn,
-    town: formData.get("originTown") || "",
-    state: formData.get("originState") || "",
-    pinCode: formData.get("originPinCode") || "",
-  });
-
-  if (!originParsed.success) {
-    return { error: originParsed.error.issues[0]?.message || "Check your travel origin input." };
-  }
-
-  if (optedIn && !originParsed.data.town.trim() && !normalizePinCode(originParsed.data.pinCode)) {
-    return {
-      error: "Enter your starting town or a 6-digit PIN code if opting into the distance draw, or uncheck the draw option to skip.",
-    };
-  }
-
-  // 3. Collect selected activity IDs
+  // Collect selected activity IDs
   const rawIds = formData
     .getAll("eventIds")
     .map((v) => String(v).trim())
@@ -103,115 +69,7 @@ export async function submitMultiRegistrationAction(
     return { error: "Select at least one activity to register." };
   }
 
-  // Update profile details
-  await db
-    .update(profiles)
-    .set({
-      name: profileParsed.data.name,
-      institution: profileParsed.data.institution,
-      department: profileParsed.data.department,
-      year: profileParsed.data.year,
-      updatedAt: new Date(),
-    })
-    .where(eq(profiles.id, actor.user.id));
-
-  // Save travel origin if student opted in (skipping leaves existing or none untouched unless explicitly opted out)
-  if (optedIn) {
-    const town = originParsed.data.town.trim();
-    const state = originParsed.data.state.trim();
-    const pin = normalizePinCode(originParsed.data.pinCode);
-    const normalizedTown = town ? normalizeLocalityText(town) : "";
-
-    const conditions = [];
-    if (pin) conditions.push(eq(localities.pinCode, pin));
-    if (normalizedTown && state) {
-      conditions.push(and(eq(localities.normalizedName, normalizedTown), eq(localities.state, state)));
-    } else if (normalizedTown) {
-      conditions.push(eq(localities.normalizedName, normalizedTown));
-    }
-
-    const matchedLocalities =
-      conditions.length > 0
-        ? await db
-            .select()
-            .from(localities)
-            .where(and(eq(localities.isReviewed, true), or(...conditions)))
-        : [];
-
-    const [settings] = await db
-      .select()
-      .from(programSettings)
-      .where(eq(programSettings.id, "default"))
-      .limit(1);
-
-    let localityId: string | null = null;
-    let reviewStatus: "UNRESOLVED" | "VERIFIED" | "AMBIGUOUS" = "UNRESOLVED";
-    let calculatedDistanceKm: number | null = null;
-
-    if (matchedLocalities.length === 1) {
-      const loc = matchedLocalities[0];
-      localityId = loc.id;
-      reviewStatus = "VERIFIED";
-      if (settings?.campusLat != null && settings?.campusLng != null) {
-        calculatedDistanceKm = calculateHaversineKm(
-          settings.campusLat,
-          settings.campusLng,
-          loc.latitude,
-          loc.longitude
-        );
-      }
-    } else if (matchedLocalities.length > 1) {
-      const exact = matchedLocalities.filter(
-        (l) => (!pin || l.pinCode === pin) && (!normalizedTown || l.normalizedName === normalizedTown)
-      );
-      if (exact.length === 1) {
-        localityId = exact[0].id;
-        reviewStatus = "VERIFIED";
-        if (settings?.campusLat != null && settings?.campusLng != null) {
-          calculatedDistanceKm = calculateHaversineKm(
-            settings.campusLat,
-            settings.campusLng,
-            exact[0].latitude,
-            exact[0].longitude
-          );
-        }
-      } else {
-        reviewStatus = "AMBIGUOUS";
-      }
-    }
-
-    await db
-      .insert(travelOrigins)
-      .values({
-        participantId: actor.user.id,
-        optedIn: true,
-        town: town || null,
-        state: state || null,
-        pinCode: pin,
-        localityId,
-        consentAt: new Date(),
-        reviewStatus,
-        calculatedDistanceKm,
-        deleteAfter: settings?.originRetentionDeleteAt ?? null,
-      })
-      .onConflictDoUpdate({
-        target: travelOrigins.participantId,
-        set: {
-          optedIn: true,
-          town: town || null,
-          state: state || null,
-          pinCode: pin,
-          localityId,
-          consentAt: new Date(),
-          reviewStatus,
-          calculatedDistanceKm,
-          deleteAfter: settings?.originRetentionDeleteAt ?? null,
-          updatedAt: new Date(),
-        },
-      });
-  }
-
-  // 4. Fetch schedules for selected events + student's existing confirmed registrations to check timing conflicts
+  // Fetch schedules for selected events + student's existing confirmed registrations to check timing conflicts
   const existingConfirmed = await db
     .select({ eventId: registrations.eventId })
     .from(registrations)
@@ -330,27 +188,6 @@ export async function submitMultiRegistrationAction(
         };
       }
 
-      // Count active confirmed seats under the locked event row
-      const [countRow] = await tx
-        .select({ count: sql<number>`count(*)::int` })
-        .from(registrations)
-        .where(
-          and(
-            eq(registrations.eventId, ev.id),
-            eq(registrations.status, "CONFIRMED")
-          )
-        );
-
-      const confirmedCount = countRow?.count || 0;
-      if (confirmedCount >= ev.capacity) {
-        return {
-          eventId: ev.id,
-          eventTitle: ev.title,
-          status: "full",
-          message: "All seats are currently taken. No new pass was issued.",
-        };
-      }
-
       const opaqueToken = generateOpaqueToken(24);
       const tokenHash = hashQrToken(opaqueToken);
       const tokenCiphertext = encryptQrToken(opaqueToken);
@@ -415,7 +252,7 @@ export async function submitMultiRegistrationAction(
         eventId: ev.id,
         eventTitle: ev.title,
         status: "confirmed",
-        message: "Seat confirmed immediately and QR pass issued.",
+        message: "Registration confirmed immediately and QR pass issued.",
         registrationCode,
         registrationId,
       };
@@ -428,7 +265,7 @@ export async function submitMultiRegistrationAction(
   if (newlyConfirmedForMail.length > 0) {
     const mailRes = await sendRegistrationConfirmationEmail({
       to: actor.user.email,
-      studentName: profileParsed.data.name,
+      studentName: actor.user.name,
       confirmedItems: newlyConfirmedForMail,
     });
     emailSent = mailRes.sent;

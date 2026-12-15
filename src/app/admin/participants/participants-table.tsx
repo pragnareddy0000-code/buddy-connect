@@ -55,12 +55,12 @@ export function ParticipantsTable({
   return (
     <div className="space-y-6">
       {/* Filters */}
-      <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-wrap gap-3 items-center justify-between">
+      <div className="p-4 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 flex flex-wrap gap-3 items-center justify-between">
         <div className="flex flex-wrap gap-3">
           <select
             value={selectedEventId}
             onChange={(e) => updateFilter(e.target.value, selectedAttendance)}
-            className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white"
+            className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
           >
             <option value="ALL">All Activities</option>
             {events.map((ev) => (
@@ -73,7 +73,7 @@ export function ParticipantsTable({
           <select
             value={selectedAttendance}
             onChange={(e) => updateFilter(selectedEventId, e.target.value)}
-            className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white"
+            className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
           >
             <option value="ALL">All Statuses</option>
             <option value="CHECKED_IN">Checked In</option>
@@ -82,13 +82,13 @@ export function ParticipantsTable({
           </select>
         </div>
 
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-[#FFF9EF]/65">
           Showing {rows.length} registration{rows.length === 1 ? "" : "s"}
         </span>
       </div>
 
       {cancelMsg && (
-        <div className="p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-sky-200">
+        <div className="p-3 rounded-xl bg-[#1A1512] border border-[#D4A72C]/30 text-xs text-[#E5BE45]">
           {cancelMsg}
         </div>
       )}
@@ -97,17 +97,17 @@ export function ParticipantsTable({
       {editingRow && (
         <form
           action={editAction}
-          className="p-5 rounded-2xl bg-slate-900 border border-sky-500/40 space-y-4"
+          className="p-5 rounded-2xl bg-[#1A1512] border border-[#E5BE45]/50 space-y-4"
         >
           <input type="hidden" name="profileId" value={editingRow.profileId} />
           <div className="flex items-center justify-between">
-            <h2 className="font-serif text-lg font-bold text-white">
+            <h2 className="font-serif text-lg font-bold text-[#FFF9EF]">
               Correct Participant Details — {editingRow.email}
             </h2>
             <button
               type="button"
               onClick={() => setEditingRow(null)}
-              className="text-xs text-slate-400 hover:text-white cursor-pointer"
+              className="text-xs text-[#FFF9EF]/65 hover:text-[#E5BE45] cursor-pointer"
             >
               Close
             </button>
@@ -127,7 +127,7 @@ export function ParticipantsTable({
               required
               defaultValue={editingRow.name}
               placeholder="Full name"
-              className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white"
+              className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF]"
             />
             <input
               type="text"
@@ -135,7 +135,7 @@ export function ParticipantsTable({
               required
               defaultValue={editingRow.institution || ""}
               placeholder="Institution"
-              className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white"
+              className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF]"
             />
             <input
               type="text"
@@ -143,7 +143,7 @@ export function ParticipantsTable({
               required
               defaultValue={editingRow.department || ""}
               placeholder="Department"
-              className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white"
+              className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF]"
             />
             <input
               type="text"
@@ -151,14 +151,14 @@ export function ParticipantsTable({
               required
               defaultValue={editingRow.year || ""}
               placeholder="Year"
-              className="px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white"
+              className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF]"
             />
           </div>
 
           <button
             type="submit"
             disabled={editPending}
-            className="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs cursor-pointer"
+            className="px-5 py-2 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs cursor-pointer"
           >
             {editPending ? "Saving..." : "Save Correction"}
           </button>
@@ -166,15 +166,15 @@ export function ParticipantsTable({
       )}
 
       {/* Roster Table */}
-      <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 overflow-x-auto">
+      <div className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 overflow-x-auto">
         {rows.length === 0 ? (
-          <p className="text-sm text-slate-400 text-center py-8">
+          <p className="text-sm text-[#FFF9EF]/65 text-center py-8">
             No matching registrations found.
           </p>
         ) : (
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider">
+              <tr className="border-b border-[#D4A72C]/25 text-[#E5BE45] uppercase tracking-wider">
                 <th className="pb-3 pr-4">Pass Code</th>
                 <th className="pb-3 pr-4">Student</th>
                 <th className="pb-3 pr-4">Activity</th>
@@ -182,19 +182,19 @@ export function ParticipantsTable({
                 <th className="pb-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-[#D4A72C]/15">
               {rows.map((r) => (
                 <tr key={r.registrationId}>
-                  <td className="py-3 pr-4 font-mono text-sky-300">
+                  <td className="py-3 pr-4 font-mono text-[#E5BE45]">
                     {r.registrationCode}
                   </td>
                   <td className="py-3 pr-4">
-                    <strong className="text-white block">{r.name}</strong>
-                    <span className="text-slate-400 block">
+                    <strong className="text-[#FFF9EF] block">{r.name}</strong>
+                    <span className="text-[#FFF9EF]/60 block">
                       {r.institution || "-"} • {r.department || "-"} ({r.year || "-"})
                     </span>
                   </td>
-                  <td className="py-3 pr-4 text-slate-200">{r.eventTitle}</td>
+                  <td className="py-3 pr-4 text-[#FFF9EF]/85">{r.eventTitle}</td>
                   <td className="py-3 pr-4">
                     {r.status === "CANCELLED" ? (
                       <span className="text-red-300">CANCELLED</span>
@@ -204,14 +204,14 @@ export function ParticipantsTable({
                         {formatISTTime(r.checkedInAt)}
                       </span>
                     ) : (
-                      <span className="text-slate-300">Confirmed</span>
+                      <span className="text-[#FFF9EF]/80">Confirmed</span>
                     )}
                   </td>
                   <td className="py-3 text-right space-x-2">
                     <button
                       type="button"
                       onClick={() => setEditingRow(r)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#111111] border border-[#D4A72C]/30 hover:border-[#E5BE45] text-[#FFF9EF] cursor-pointer"
                     >
                       <Edit3 className="w-3 h-3" /> Edit
                     </button>
@@ -223,10 +223,10 @@ export function ParticipantsTable({
                             r.registrationId
                           );
                           setCancelMsg(
-                            res.error || `Cancelled ${r.registrationCode} and released seat.`
+                            res.error || `Cancelled ${r.registrationCode}.`
                           );
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300 border border-red-500/30 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-red-950/60 hover:bg-red-900/60 text-red-300 border border-red-500/30 cursor-pointer"
                       >
                         <XCircle className="w-3 h-3" /> Cancel
                       </button>

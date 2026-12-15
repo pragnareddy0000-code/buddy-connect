@@ -40,9 +40,6 @@ export async function validateEventForPublication(
   if (!ev.title.trim() || !ev.description.trim() || !ev.venue.trim()) {
     return { ok: false, reason: "Title, description, and venue are required before publishing." };
   }
-  if (ev.capacity < 1) {
-    return { ok: false, reason: "Capacity must be at least 1 seat." };
-  }
   if (ev.registrationClose <= ev.registrationOpen) {
     return { ok: false, reason: "Registration close time must be after open time." };
   }
@@ -123,7 +120,6 @@ export async function createEventAction(
   const venue = (formData.get("venue") as string)?.trim() || "";
   const directions = (formData.get("directions") as string)?.trim() || null;
   const accessibilityInfo = (formData.get("accessibilityInfo") as string)?.trim() || null;
-  const capacity = parseInt((formData.get("capacity") as string) || "50", 10);
   const posterUrl = (formData.get("posterUrl") as string)?.trim() || null;
   const remoteMeetingUrl = (formData.get("remoteMeetingUrl") as string)?.trim() || null;
   const speakerInfo = (formData.get("speakerInfo") as string)?.trim() || null;
@@ -138,9 +134,6 @@ export async function createEventAction(
 
   if (!title || !description || !venue || !registrationOpen || !registrationClose) {
     return { error: "Title, description, venue, and registration window are required." };
-  }
-  if (isNaN(capacity) || capacity < 1) {
-    return { error: "Capacity must be at least 1 seat." };
   }
   if (registrationClose <= registrationOpen) {
     return { error: "Registration close time must be after open time." };
@@ -160,7 +153,6 @@ export async function createEventAction(
         venue,
         directions,
         accessibilityInfo,
-        capacity,
         posterUrl,
         remoteMeetingUrl,
         speakerInfo,
@@ -239,19 +231,14 @@ export async function updateEventAction(
   };
 
   if (isAdmin) {
-    const capacity = parseInt((formData.get("capacity") as string) || "50", 10);
     const sortOrder = parseInt((formData.get("sortOrder") as string) || "0", 10);
     const registrationOpen = parseISTDateTimeLocal(formData.get("registrationOpen") as string);
     const registrationClose = parseISTDateTimeLocal(formData.get("registrationClose") as string);
 
-    if (isNaN(capacity) || capacity < 1) {
-      return { error: "Capacity must be at least 1 seat." };
-    }
     if (!registrationOpen || !registrationClose || registrationClose <= registrationOpen) {
       return { error: "Provide a valid registration window." };
     }
 
-    updateFields.capacity = capacity;
     updateFields.sortOrder = isNaN(sortOrder) ? 0 : sortOrder;
     updateFields.registrationOpen = registrationOpen;
     updateFields.registrationClose = registrationClose;

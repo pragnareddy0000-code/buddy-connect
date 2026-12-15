@@ -48,16 +48,13 @@ export default async function AdminGalleryPage() {
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-slate-800 pb-6">
-        <span className="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
+      <div className="border-b border-[#D4A72C]/25 pb-6">
+        <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#E5BE45]">
           Publication Gate
         </span>
-        <h1 className="font-serif text-3xl font-bold text-white mt-1">
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#FFF9EF] mt-1">
           Gallery, Achievements &amp; Game Results
         </h1>
-        <p className="text-sm text-slate-400 mt-1">
-          Unpublished uploads remain private until an administrator verifies consent and approves publication.
-        </p>
       </div>
 
       <ModerationClient

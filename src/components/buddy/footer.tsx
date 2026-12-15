@@ -3,31 +3,32 @@ import { BuddyLogo } from "./buddy-logo";
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-800 bg-slate-950 text-slate-400">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <BuddyLogo size="sm" />
-          <p className="text-xs text-slate-400 max-w-md">
-            Buddy Connect 2026 — Free campus peer networking, guided campus tour, and international opportunities. All schedule times are in India Standard Time (IST).
-          </p>
+    <footer className="bg-[#0C0A09] border-t border-[#D4A72C]/20 pt-16 pb-10 px-6 md:px-14 text-[#FFF9EF]">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-12 border-b border-white/10">
+          <div>
+            <BuddyLogo size="lg" />
+            <p className="mt-3 text-sm text-[#FFF9EF]/65 max-w-md">
+              Free campus peer networking, guided campus tour, international tech expert session, study abroad pathways, and team games. All schedule times are in India Standard Time (IST).
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-4">
+            <Link
+              href="/register"
+              className="inline-flex items-center gap-2 bg-[#9E1B23] text-[#FFF9EF] px-6 py-3 rounded text-xs font-bold tracking-[0.14em] uppercase border border-[#E5BE45]/40 hover:bg-[#C62828] transition-all"
+            >
+              Register Free →
+            </Link>
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-5 text-xs font-medium">
-          <Link href="/events" className="hover:text-white">
-            Activities
-          </Link>
-          <Link href="/schedule" className="hover:text-white">
-            Schedule
-          </Link>
-          <Link href="/gallery" className="hover:text-white">
-            Gallery
-          </Link>
-          <Link href="/results" className="hover:text-white">
-            Results
-          </Link>
-          <Link href="/register" className="text-sky-400 hover:underline">
-            Register free
-          </Link>
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#FFF9EF]/45 tracking-wider">
+          <span>© 2026 Buddy Connect 2026. All rights reserved.</span>
+          <span className="text-[#E5BE45]/70 font-medium">
+            CONNECT • EXPLORE • GROW
+          </span>
+          <span>EST. 2026 • PUTTAPARTHI</span>
         </div>
       </div>
     </footer>

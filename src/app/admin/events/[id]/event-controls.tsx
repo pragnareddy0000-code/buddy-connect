@@ -40,6 +40,18 @@ export function EventAdminControls({
   const currentStudent1 = currentCoordinators.find((c) => c.slot === "STUDENT_1");
   const currentStudent2 = currentCoordinators.find((c) => c.slot === "STUDENT_2");
 
+  const [student1UserId, setStudent1UserId] = useState(currentStudent1?.userId ?? "");
+  const [student2UserId, setStudent2UserId] = useState(currentStudent2?.userId ?? "");
+
+  const student1Options = studentOptions.filter(
+    (s) => !student2UserId || s.id !== student2UserId
+  );
+  const student2Options = studentOptions.filter(
+    (s) => !student1UserId || s.id !== student1UserId
+  );
+
+  const formKey = `${eventId}:${currentFaculty?.userId ?? ""}:${currentStudent1?.userId ?? ""}:${currentStudent2?.userId ?? ""}`;
+
   async function handleStatusChange(next: "DRAFT" | "PUBLISHED" | "COMPLETED") {
     setStatusError(null);
     setStatusLoading(true);
@@ -56,15 +68,12 @@ export function EventAdminControls({
   return (
     <div className="space-y-6">
       {/* Publication Status Control */}
-      <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+      <div className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-serif text-xl font-bold text-white">
+            <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">
               Publication Status
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Requires 1 active Faculty Coordinator, 1–2 active Student Coordinators, distinct people, non-empty duties, and at least one IST schedule slot.
-            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             {status !== "PUBLISHED" && (
@@ -72,7 +81,7 @@ export function EventAdminControls({
                 type="button"
                 disabled={statusLoading}
                 onClick={() => handleStatusChange("PUBLISHED")}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-50"
+                className="min-h-[42px] px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#111111] font-bold text-xs cursor-pointer disabled:opacity-50"
               >
                 Publish Activity
               </button>
@@ -82,7 +91,7 @@ export function EventAdminControls({
                 type="button"
                 disabled={statusLoading}
                 onClick={() => handleStatusChange("DRAFT")}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-xs cursor-pointer disabled:opacity-50"
+                className="min-h-[42px] px-4 py-2 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-xs cursor-pointer disabled:opacity-50"
               >
                 Return to Draft
               </button>
@@ -92,7 +101,7 @@ export function EventAdminControls({
                 type="button"
                 disabled={statusLoading}
                 onClick={() => handleStatusChange("COMPLETED")}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 font-bold text-xs cursor-pointer disabled:opacity-50"
+                className="min-h-[42px] px-4 py-2 rounded-full bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-300 font-bold text-xs cursor-pointer disabled:opacity-50"
               >
                 Mark Completed
               </button>
@@ -110,18 +119,16 @@ export function EventAdminControls({
 
       {/* Atomic Coordinator Assignment Form */}
       <form
+        key={formKey}
         action={coordAction}
-        className="p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-5"
+        className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-5"
       >
         <input type="hidden" name="eventId" value={eventId} />
 
         <div>
-          <h2 className="font-serif text-xl font-bold text-white">
+          <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">
             Coordinator Staffing (Atomic Assignment)
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Promote faculty and student accounts under Admin → Coordinators before selecting them here.
-          </p>
         </div>
 
         {coordState?.error && (
@@ -143,15 +150,15 @@ export function EventAdminControls({
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-950 border border-slate-800">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/25">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-sky-400 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
               Faculty Coordinator (Required to publish)
             </label>
             <select
               name="facultyUserId"
-              defaultValue={currentFaculty?.userId || ""}
-              className="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white"
+              defaultValue={currentFaculty?.userId ?? ""}
+              className="w-full px-3 py-2.5 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
             >
               <option value="">-- Unassigned --</option>
               {facultyOptions.map((f) => (
@@ -162,31 +169,32 @@ export function EventAdminControls({
             </select>
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#FFF9EF]/75 block mb-1.5">
               Faculty Duty
             </label>
             <input
               type="text"
               name="facultyDuty"
-              defaultValue={currentFaculty?.duty || ""}
+              defaultValue={currentFaculty?.duty ?? ""}
               placeholder="e.g. Guide group formation & oversee safety"
-              className="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white"
+              className="w-full px-3 py-2.5 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-950 border border-slate-800">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/25">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-sky-400 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
               Student Coordinator 1 (Required to publish)
             </label>
             <select
               name="student1UserId"
-              defaultValue={currentStudent1?.userId || ""}
-              className="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white"
+              value={student1UserId}
+              onChange={(e) => setStudent1UserId(e.target.value)}
+              className="w-full px-3 py-2.5 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
             >
               <option value="">-- Unassigned --</option>
-              {studentOptions.map((s) => (
+              {student1Options.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name} ({s.email})
                 </option>
@@ -194,31 +202,32 @@ export function EventAdminControls({
             </select>
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#FFF9EF]/75 block mb-1.5">
               Student 1 Duty
             </label>
             <input
               type="text"
               name="student1Duty"
-              defaultValue={currentStudent1?.duty || ""}
+              defaultValue={currentStudent1?.duty ?? ""}
               placeholder="e.g. Welcome and check in participants"
-              className="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white"
+              className="w-full px-3 py-2.5 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-950 border border-slate-800">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/25">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#FFF9EF]/65 block mb-1.5">
               Student Coordinator 2 (Optional)
             </label>
             <select
               name="student2UserId"
-              defaultValue={currentStudent2?.userId || ""}
-              className="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white"
+              value={student2UserId}
+              onChange={(e) => setStudent2UserId(e.target.value)}
+              className="w-full px-3 py-2.5 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
             >
               <option value="">-- Unassigned --</option>
-              {studentOptions.map((s) => (
+              {student2Options.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name} ({s.email})
                 </option>
@@ -226,15 +235,15 @@ export function EventAdminControls({
             </select>
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#FFF9EF]/75 block mb-1.5">
               Student 2 Duty
             </label>
             <input
               type="text"
               name="student2Duty"
-              defaultValue={currentStudent2?.duty || ""}
+              defaultValue={currentStudent2?.duty ?? ""}
               placeholder="e.g. Support logistics and headcounts"
-              className="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white"
+              className="w-full px-3 py-2.5 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
             />
           </div>
         </div>
@@ -242,7 +251,7 @@ export function EventAdminControls({
         <button
           type="submit"
           disabled={coordPending}
-          className="min-h-[44px] px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+          className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
         >
           {coordPending ? "Saving Staffing..." : "Save Coordinator Assignment"}
         </button>

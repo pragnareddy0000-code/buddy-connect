@@ -21,7 +21,7 @@ export default async function DrawRevealPage({
     <div className="space-y-6">
       <Link
         href="/admin/random-picker"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:underline"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5BE45] uppercase tracking-wider hover:underline"
       >
         <ArrowLeft className="w-4 h-4" /> Back to Random Picker
       </Link>

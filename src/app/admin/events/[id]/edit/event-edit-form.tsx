@@ -37,7 +37,7 @@ export function EventEditForm({ event }: { event: Event }) {
   return (
     <form
       action={formAction}
-      className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5 max-w-3xl"
+      className="bg-[#1A1512] border border-[#D4A72C]/30 rounded-2xl p-6 space-y-5 max-w-3xl"
     >
       <input type="hidden" name="id" value={event.id} />
       <input type="hidden" name="posterUrl" value={posterUrl} />
@@ -49,36 +49,21 @@ export function EventEditForm({ event }: { event: Event }) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
-            Activity Title *
-          </label>
-          <input
-            type="text"
-            name="title"
-            required
-            defaultValue={event.title}
-            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
-          />
-        </div>
-        <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
-            Seat Capacity *
-          </label>
-          <input
-            type="number"
-            name="capacity"
-            min={1}
-            required
-            defaultValue={event.capacity}
-            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
-          />
-        </div>
+      <div>
+        <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+          Activity Title *
+        </label>
+        <input
+          type="text"
+          name="title"
+          required
+          defaultValue={event.title}
+          className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+        />
       </div>
 
       <div>
-        <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+        <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
           Description *
         </label>
         <textarea
@@ -86,13 +71,13 @@ export function EventEditForm({ event }: { event: Event }) {
           required
           rows={3}
           defaultValue={event.description}
-          className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+          className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
         />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
             Venue *
           </label>
           <input
@@ -100,50 +85,50 @@ export function EventEditForm({ event }: { event: Event }) {
             name="venue"
             required
             defaultValue={event.venue}
-            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
           />
         </div>
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
             Display Order
           </label>
           <input
             type="number"
             name="sortOrder"
             defaultValue={event.sortOrder}
-            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
             Directions
           </label>
           <input
             type="text"
             name="directions"
             defaultValue={event.directions || ""}
-            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
           />
         </div>
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
             Accessibility Information
           </label>
           <input
             type="text"
             name="accessibilityInfo"
             defaultValue={event.accessibilityInfo || ""}
-            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
             Registration Opens (IST) *
           </label>
           <input
@@ -151,11 +136,11 @@ export function EventEditForm({ event }: { event: Event }) {
             name="registrationOpen"
             required
             defaultValue={toISTDateTimeLocalValue(event.registrationOpen)}
-            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
           />
         </div>
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
             Registration Closes (IST) *
           </label>
           <input
@@ -163,36 +148,36 @@ export function EventEditForm({ event }: { event: Event }) {
             name="registrationClose"
             required
             defaultValue={toISTDateTimeLocalValue(event.registrationClose)}
-            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
           />
         </div>
       </div>
 
-      <div className="space-y-3 p-4 rounded-xl bg-slate-950 border border-slate-800">
+      <div className="space-y-3 p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/25">
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
             Speaker Details (only shown publicly when approved)
           </label>
           <input
             type="text"
             name="speakerInfo"
             defaultValue={event.speakerInfo || ""}
-            className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white"
+            className="w-full px-3.5 py-2.5 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
           />
         </div>
-        <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+        <label className="flex items-center gap-2 text-xs text-[#FFF9EF]/80 cursor-pointer">
           <input
             type="checkbox"
             name="speakerApproved"
             defaultChecked={event.speakerApproved}
-            className="rounded border-slate-600"
+            className="rounded border-[#D4A72C]/40 accent-[#E5BE45]"
           />
           Approve speaker details for public display
         </label>
       </div>
 
       <div>
-        <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+        <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
           Remote Meeting Link (kept inside registered student dashboard)
         </label>
         <input
@@ -200,19 +185,19 @@ export function EventEditForm({ event }: { event: Event }) {
           name="remoteMeetingUrl"
           defaultValue={event.remoteMeetingUrl || ""}
           placeholder="https://meet.example.com/..."
-          className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white"
+          className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
         />
       </div>
 
       <div>
-        <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+        <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
           Poster Image
         </label>
         <div
           onClick={() => fileRef.current?.click()}
-          className="cursor-pointer border-2 border-dashed border-slate-700 hover:border-sky-400 rounded-xl p-4 text-center text-xs text-slate-400"
+          className="cursor-pointer border-2 border-dashed border-[#D4A72C]/35 hover:border-[#E5BE45] rounded-xl p-4 text-center text-xs text-[#FFF9EF]/65"
         >
-          <ImagePlus className="w-5 h-5 mx-auto mb-1 text-sky-400" />
+          <ImagePlus className="w-5 h-5 mx-auto mb-1 text-[#E5BE45]" />
           {uploading
             ? "Uploading..."
             : posterUrl
@@ -235,7 +220,7 @@ export function EventEditForm({ event }: { event: Event }) {
       <button
         type="submit"
         disabled={isPending || uploading}
-        className="min-h-[44px] px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm cursor-pointer disabled:opacity-50"
+        className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
       >
         {isPending ? "Saving..." : "Save Activity Updates"}
       </button>

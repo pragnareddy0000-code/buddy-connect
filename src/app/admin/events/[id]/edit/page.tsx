@@ -19,16 +19,16 @@ export default async function AdminEventEditPage({
     <div className="space-y-6">
       <Link
         href={`/admin/events/${ev.id}`}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:underline"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5BE45] uppercase tracking-wider hover:underline"
       >
         <ArrowLeft className="w-4 h-4" /> Back to {ev.title}
       </Link>
 
       <div>
-        <span className="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
+        <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#E5BE45]">
           Edit Activity
         </span>
-        <h1 className="font-serif text-3xl font-bold text-white mt-1">
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#FFF9EF] mt-1">
           {ev.title}
         </h1>
       </div>

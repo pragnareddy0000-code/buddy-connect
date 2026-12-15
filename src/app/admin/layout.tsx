@@ -17,7 +17,6 @@ export default async function AdminLayout({
     { label: "Schedule (IST)", href: "/admin/schedule", iconName: "schedule" },
     { label: "Coordinators", href: "/admin/coordinators", iconName: "coordinators" },
     { label: "Participants", href: "/admin/participants", iconName: "participants" },
-    { label: "Random Picker", href: "/admin/random-picker", iconName: "shuffle" },
     { label: "Gallery & Results", href: "/admin/gallery", iconName: "gallery" },
     { label: "Certificates", href: "/admin/certificates", iconName: "certificates" },
     { label: "Settings", href: "/admin/settings", iconName: "settings" },
@@ -25,11 +24,10 @@ export default async function AdminLayout({
 
   const extraLinks: SidebarLink[] = [
     { label: "Coordinator Portal", href: "/coordinator", iconName: "coordinator" },
-    { label: "My Buddy Connect", href: "/dashboard", iconName: "user" },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-50 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#111111] text-[#FFF9EF] flex flex-col md:flex-row">
       <DashboardSidebar
         portalTitle="ADMIN CONTROL CENTER"
         portalBadge="Admin"

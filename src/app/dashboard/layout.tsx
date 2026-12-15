@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth/permissions";
 import { logoutAction } from "@/actions/auth";
 import { DashboardSidebar, type SidebarLink } from "@/components/dashboard/dashboard-sidebar";
@@ -10,19 +11,20 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const user = await requireAuth();
+  if (user.role === "ADMIN") {
+    redirect("/admin");
+  }
 
   const links: SidebarLink[] = [
     { label: "My Buddy Connect", href: "/dashboard", iconName: "dashboard" },
     { label: "Register Activities", href: "/register", iconName: "events" },
     { label: "My Passes", href: "/dashboard/registrations", iconName: "qr" },
     { label: "Certificates", href: "/dashboard/certificates", iconName: "certificates" },
-    { label: "Profile & Origin", href: "/dashboard/profile", iconName: "profile" },
+    { label: "Profile", href: "/dashboard/profile", iconName: "profile" },
   ];
 
   const extraLinks: SidebarLink[] = [];
-  if (user.role === "ADMIN") {
-    extraLinks.push({ label: "Admin Panel →", href: "/admin", iconName: "admin" });
-  } else if (
+  if (
     user.role === "FACULTY_COORDINATOR" ||
     user.role === "STUDENT_COORDINATOR"
   ) {
@@ -34,7 +36,7 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-50 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#111111] text-[#FFF9EF] flex flex-col md:flex-row">
       <DashboardSidebar
         portalTitle="MY BUDDY CONNECT"
         portalBadge="Student"

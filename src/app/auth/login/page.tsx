@@ -51,14 +51,11 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-slate-950">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-[#111111] text-[#FFF9EF]">
+      <div className="w-full max-w-md bg-[#1A1512] border border-[#D4A72C]/30 rounded-2xl p-8 shadow-2xl">
         <div className="text-center mb-8">
           <BuddyLogo size="sm" className="justify-center mb-4" />
-          <h1 className="font-serif text-3xl font-bold text-white">Sign in</h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Use any personal or college email address.
-          </p>
+          <h1 className="font-serif text-3xl font-bold text-[#FFF9EF]">Sign in</h1>
         </div>
 
         {error && (
@@ -70,7 +67,7 @@ function LoginForm() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-2">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-2">
               Email address
             </label>
             <input
@@ -79,18 +76,18 @@ function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+              className="w-full px-4 py-3 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] placeholder-[#FFF9EF]/40 focus:outline-none focus:border-[#E5BE45]"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45]">
                 Password
               </label>
               <Link
                 href="/auth/forgot-password"
-                className="text-xs font-medium text-sky-400 hover:underline"
+                className="text-xs font-medium text-[#E5BE45] hover:underline"
               >
                 Forgot password?
               </Link>
@@ -101,28 +98,28 @@ function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+              className="w-full px-4 py-3 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] placeholder-[#FFF9EF]/40 focus:outline-none focus:border-[#E5BE45]"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full min-h-[48px] py-3 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full min-h-[48px] py-3 bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-widest rounded-full transition-colors disabled:opacity-50 cursor-pointer"
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>
         </form>
 
-        <div className="mt-6 pt-6 border-t border-slate-800 text-center text-sm text-slate-400">
+        <div className="mt-6 pt-6 border-t border-[#D4A72C]/20 text-center text-sm text-[#FFF9EF]/70">
           New to Buddy Connect?{" "}
-          <Link href="/auth/register" className="text-sky-400 font-semibold hover:underline">
+          <Link href="/auth/register" className="text-[#E5BE45] font-semibold hover:underline">
             Create free account
           </Link>
         </div>
 
         <div className="mt-4 text-center">
-          <Link href="/" className="text-xs text-slate-500 hover:text-slate-300">
+          <Link href="/" className="text-xs text-[#FFF9EF]/55 hover:text-[#E5BE45]">
             ← Back to Buddy Connect home
           </Link>
         </div>
@@ -133,7 +130,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#111111]" />}>
       <LoginForm />
     </Suspense>
   );

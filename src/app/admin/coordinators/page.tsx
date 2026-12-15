@@ -33,29 +33,26 @@ export default async function AdminCoordinatorsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-slate-800 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="border-b border-[#D4A72C]/25 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
+          <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#E5BE45]">
             Staffing &amp; Roles
           </span>
-          <h1 className="font-serif text-3xl font-bold text-white mt-1">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#FFF9EF] mt-1">
             Coordinators &amp; Account Roles
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Approve accounts as Faculty or Student Coordinators, then assign them per activity. Disabling or demoting an assigned coordinator automatically checks published activity rules.
-          </p>
         </div>
 
         <Link
           href="/admin/events"
-          className="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold inline-flex items-center"
+          className="min-h-[40px] px-4 py-2 rounded-full bg-[#111111] border border-[#D4A72C]/30 hover:border-[#E5BE45] text-[#FFF9EF] text-xs font-semibold inline-flex items-center transition-colors"
         >
           Assign to Activities →
         </Link>
       </div>
 
       {allProfiles.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-slate-900 border border-slate-800 text-center text-sm text-slate-400">
+        <div className="p-8 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 text-center text-sm text-[#FFF9EF]/65">
           No user accounts have signed in yet.
         </div>
       ) : (

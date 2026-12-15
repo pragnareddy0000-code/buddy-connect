@@ -69,17 +69,14 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-slate-950">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-[#111111] text-[#FFF9EF]">
+      <div className="w-full max-w-md bg-[#1A1512] border border-[#D4A72C]/30 rounded-2xl p-8 shadow-2xl">
         <div className="text-center mb-8">
           <BuddyLogo size="sm" className="justify-center mb-4" />
-          <div className="w-12 h-12 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center mx-auto mb-3 text-sky-400">
+          <div className="w-12 h-12 rounded-full bg-[#9E1B23]/25 border border-[#D4A72C]/40 flex items-center justify-center mx-auto mb-3 text-[#E5BE45]">
             <KeyRound className="w-6 h-6" />
           </div>
-          <h1 className="font-serif text-3xl font-bold text-white">Account recovery</h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Reset your password with a one-time email verification code.
-          </p>
+          <h1 className="font-serif text-3xl font-bold text-[#FFF9EF]">Account recovery</h1>
         </div>
 
         {error && (
@@ -98,7 +95,7 @@ export default function ForgotPasswordPage() {
         {step === "request" ? (
           <form onSubmit={handleRequestCode} className="space-y-4">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
                 Email Address
               </label>
               <input
@@ -107,14 +104,14 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
+                className="w-full px-4 py-3 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full min-h-[48px] py-3 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
+              className="w-full min-h-[48px] py-3 bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-widest rounded-full transition-colors disabled:opacity-50 cursor-pointer"
             >
               {loading ? "Sending code..." : "Send recovery code"}
             </button>
@@ -122,7 +119,7 @@ export default function ForgotPasswordPage() {
         ) : (
           <form onSubmit={handleResetPassword} className="space-y-4">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
                 Recovery Code
               </label>
               <input
@@ -131,12 +128,12 @@ export default function ForgotPasswordPage() {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
                 placeholder="6-digit code"
-                className="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white font-mono tracking-widest focus:outline-none focus:border-sky-400"
+                className="w-full px-4 py-3 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] font-mono tracking-widest focus:outline-none focus:border-[#E5BE45]"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-300 block mb-1.5">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
                 New Password
               </label>
               <input
@@ -146,22 +143,22 @@ export default function ForgotPasswordPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
-                className="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-sky-400"
+                className="w-full px-4 py-3 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full min-h-[48px] py-3 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
+              className="w-full min-h-[48px] py-3 bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-widest rounded-full transition-colors disabled:opacity-50 cursor-pointer"
             >
               {loading ? "Resetting..." : "Set new password"}
             </button>
           </form>
         )}
 
-        <div className="mt-6 pt-6 border-t border-slate-800 text-center text-xs text-slate-400">
-          <Link href="/auth/login" className="text-sky-400 font-semibold hover:underline">
+        <div className="mt-6 pt-6 border-t border-[#D4A72C]/20 text-center text-xs text-[#FFF9EF]/65">
+          <Link href="/auth/login" className="text-[#E5BE45] font-semibold hover:underline">
             ← Back to Sign in
           </Link>
         </div>
