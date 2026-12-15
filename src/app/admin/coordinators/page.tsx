@@ -33,26 +33,26 @@ export default async function AdminCoordinatorsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-[#D4A72C]/25 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="border-b border-[#3B82F6]/25 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#E5BE45]">
+          <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#FB923C]">
             Staffing &amp; Roles
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#FFF9EF] mt-1">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#F8FAFF] mt-1">
             Coordinators &amp; Account Roles
           </h1>
         </div>
 
         <Link
           href="/admin/events"
-          className="min-h-[40px] px-4 py-2 rounded-full bg-[#111111] border border-[#D4A72C]/30 hover:border-[#E5BE45] text-[#FFF9EF] text-xs font-semibold inline-flex items-center transition-colors"
+          className="min-h-[40px] px-4 py-2 rounded-full bg-[#0B162C] border border-[#3B82F6]/30 hover:border-[#FB923C] text-[#F8FAFF] text-xs font-semibold inline-flex items-center transition-colors"
         >
           Assign to Activities →
         </Link>
       </div>
 
       {allProfiles.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 text-center text-sm text-[#FFF9EF]/65">
+        <div className="p-8 rounded-2xl bg-[#132242] border border-[#3B82F6]/25 text-center text-sm text-[#F8FAFF]/65">
           No user accounts have signed in yet.
         </div>
       ) : (

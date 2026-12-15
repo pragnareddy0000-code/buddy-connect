@@ -32,7 +32,7 @@ export default async function DashboardPage() {
           </div>
           <Link
             href="/auth/verify-email"
-            className="px-4 py-2 rounded-full bg-[#E5BE45] hover:bg-[#D4A72C] text-[#111111] font-bold shrink-0 text-center"
+            className="px-4 py-2 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] font-bold shrink-0 text-center"
           >
             Verify Email
           </Link>
@@ -40,15 +40,15 @@ export default async function DashboardPage() {
       )}
 
       {/* Welcome Header */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-6 sm:p-8 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#E5BE45]">
+          <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#FB923C]">
             My Buddy Connect
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#FFF9EF] mt-1">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#F8FAFF] mt-1">
             Welcome, {session.user.name}
           </h1>
-          <p className="text-xs text-[#FFF9EF]/65 mt-1">
+          <p className="text-xs text-[#F8FAFF]/65 mt-1">
             {session.user.institution || "Add your institution in Profile"} •{" "}
             {session.user.department || "Department"} • {session.user.year || "Year"}
           </p>
@@ -56,7 +56,7 @@ export default async function DashboardPage() {
 
         <Link
           href="/register"
-          className="min-h-[46px] px-6 py-3 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
+          className="w-full sm:w-auto min-h-[46px] px-6 py-3 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
         >
           Register for Activities <ArrowRight className="w-4 h-4" />
         </Link>
@@ -64,27 +64,27 @@ export default async function DashboardPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 border-l-2 border-l-[#D4A72C]">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45]">
+        <div className="p-5 rounded-2xl bg-[#132242] border border-[#3B82F6]/25 border-l-2 border-l-[#3B82F6]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#FB923C]">
             Confirmed Passes
           </span>
-          <div className="font-serif text-4xl font-bold text-[#FFF9EF] mt-2">
+          <div className="font-serif text-4xl font-bold text-[#F8FAFF] mt-2">
             {stats.confirmedCount}
           </div>
         </div>
-        <div className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 border-l-2 border-l-[#D4A72C]">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45]">
+        <div className="p-5 rounded-2xl bg-[#132242] border border-[#3B82F6]/25 border-l-2 border-l-[#3B82F6]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#FB923C]">
             Checked In
           </span>
           <div className="font-serif text-4xl font-bold text-emerald-400 mt-2">
             {stats.attendedCount}
           </div>
         </div>
-        <div className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 border-l-2 border-l-[#D4A72C]">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45]">
+        <div className="p-5 rounded-2xl bg-[#132242] border border-[#3B82F6]/25 border-l-2 border-l-[#3B82F6]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#FB923C]">
             Certificates
           </span>
-          <div className="font-serif text-4xl font-bold text-[#E5BE45] mt-2">
+          <div className="font-serif text-4xl font-bold text-[#FB923C] mt-2">
             {stats.certificatesCount}
           </div>
         </div>
@@ -92,26 +92,26 @@ export default async function DashboardPage() {
 
       {/* Confirmed Passes & Reminders */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="font-serif text-2xl font-bold text-[#FFF9EF]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-serif text-2xl font-bold text-[#F8FAFF]">
             Your Confirmed Activity Passes
           </h2>
           <Link
             href="/dashboard/registrations"
-            className="text-xs font-semibold text-[#E5BE45] hover:underline"
+            className="text-xs font-semibold text-[#FB923C] hover:underline"
           >
             View all history →
           </Link>
         </div>
 
         {confirmedPasses.length === 0 ? (
-          <div className="p-10 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 text-center space-y-3">
-            <p className="text-sm text-[#FFF9EF]/65">
+          <div className="p-10 rounded-2xl bg-[#132242] border border-[#3B82F6]/25 text-center space-y-3">
+            <p className="text-sm text-[#F8FAFF]/65">
               You have no active registrations yet.
             </p>
             <Link
               href="/register"
-              className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider transition-colors"
+              className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider transition-colors"
             >
               Register free now
             </Link>

@@ -15,7 +15,7 @@ export function SettingsForm({ settings }: { settings: ProgramSettings | null })
     <div className="space-y-6">
       <form
         action={formAction}
-        className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-5"
+        className="p-6 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-5"
       >
         {state?.error && (
           <div className="p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-xs text-red-200 flex items-center gap-2">
@@ -31,7 +31,7 @@ export function SettingsForm({ settings }: { settings: ProgramSettings | null })
         )}
 
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
             Campus Name *
           </label>
           <input
@@ -39,37 +39,37 @@ export function SettingsForm({ settings }: { settings: ProgramSettings | null })
             name="campusName"
             required
             defaultValue={settings?.campusName || "Host Campus"}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3.5 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
         </div>
 
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
             Campus Address
           </label>
           <input
             type="text"
             name="campusAddress"
             defaultValue={settings?.campusAddress || ""}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3.5 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
         </div>
 
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
             Arrival Directions
           </label>
           <textarea
             name="campusDirections"
             rows={2}
             defaultValue={settings?.campusDirections || ""}
-            className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3.5 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
               Campus Latitude *
             </label>
             <input
@@ -78,11 +78,11 @@ export function SettingsForm({ settings }: { settings: ProgramSettings | null })
               name="campusLat"
               required
               defaultValue={settings?.campusLat ?? 14.1652}
-              className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] font-mono focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3.5 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] font-mono focus:outline-none focus:border-[#FB923C]"
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
               Campus Longitude *
             </label>
             <input
@@ -91,31 +91,31 @@ export function SettingsForm({ settings }: { settings: ProgramSettings | null })
               name="campusLng"
               required
               defaultValue={settings?.campusLng ?? 77.8117}
-              className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] font-mono focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3.5 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] font-mono focus:outline-none focus:border-[#FB923C]"
             />
           </div>
         </div>
 
-        <label className="flex items-center gap-3 p-3.5 rounded-xl bg-[#111111] border border-[#D4A72C]/25 cursor-pointer">
+        <label className="flex items-center gap-3 p-3.5 rounded-xl bg-[#0B162C] border border-[#3B82F6]/25 cursor-pointer">
           <input
             type="checkbox"
             name="campusConfirmed"
             defaultChecked={settings?.campusConfirmed ?? false}
-            className="w-4 h-4 rounded border-[#D4A72C]/40 accent-[#E5BE45]"
+            className="w-4 h-4 rounded border-[#3B82F6]/40 accent-[#FB923C]"
           />
-          <span className="text-xs text-[#FFF9EF]/85">
+          <span className="text-xs text-[#F8FAFF]/85">
             Confirm campus reference coordinates
           </span>
         </label>
 
-        <label className="flex items-center gap-3 p-3.5 rounded-xl bg-[#111111] border border-[#D4A72C]/25 cursor-pointer">
+        <label className="flex items-center gap-3 p-3.5 rounded-xl bg-[#0B162C] border border-[#3B82F6]/25 cursor-pointer">
           <input
             type="checkbox"
             name="certificatesEnabled"
             defaultChecked={settings?.certificatesEnabled ?? false}
-            className="w-4 h-4 rounded border-[#D4A72C]/40 accent-[#E5BE45]"
+            className="w-4 h-4 rounded border-[#3B82F6]/40 accent-[#FB923C]"
           />
-          <span className="text-xs text-[#FFF9EF]/85">
+          <span className="text-xs text-[#F8FAFF]/85">
             Enable optional attendance certificates (issued only for checked-in activities)
           </span>
         </label>
@@ -123,7 +123,7 @@ export function SettingsForm({ settings }: { settings: ProgramSettings | null })
         <button
           type="submit"
           disabled={isPending}
-          className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
+          className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
         >
           {isPending ? "Saving..." : "Save Settings"}
         </button>

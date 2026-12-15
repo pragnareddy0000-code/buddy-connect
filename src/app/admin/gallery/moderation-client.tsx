@@ -94,16 +94,16 @@ export function ModerationClient({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <form
           action={mediaAction}
-          className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-3"
+          className="p-5 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-3"
         >
-          <h2 className="font-serif text-lg font-bold text-[#FFF9EF]">Add Media</h2>
+          <h2 className="font-serif text-lg font-bold text-[#F8FAFF]">Add Media</h2>
           <input type="hidden" name="objectKey" value={uploadedKey} />
           <select
             name="eventId"
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
             required
-            className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           >
             {events.map((ev) => (
               <option key={ev.id} value={ev.id}>
@@ -116,11 +116,11 @@ export function ModerationClient({
             name="title"
             required
             placeholder="Media title"
-            className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
           <select
             name="mediaType"
-            className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           >
             <option value="PHOTO">Photo</option>
             <option value="VIDEO">Video</option>
@@ -133,16 +133,16 @@ export function ModerationClient({
               const f = e.target.files?.[0];
               if (f) handleFileUpload(f);
             }}
-            className="w-full text-xs text-[#FFF9EF]/75"
+            className="w-full text-xs text-[#F8FAFF]/75"
           />
           <input
             type="url"
             name="externalUrl"
             placeholder="Or approved URL (optional)"
-            className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
-          <label className="flex items-center gap-2 text-xs text-[#FFF9EF]/80">
-            <input type="checkbox" name="consentConfirmed" required className="accent-[#E5BE45]" />
+          <label className="flex items-center gap-2 text-xs text-[#F8FAFF]/80">
+            <input type="checkbox" name="consentConfirmed" required className="accent-[#FB923C]" />
             Consent confirmed
           </label>
           {uploadError && <p className="text-xs text-red-300">{uploadError}</p>}
@@ -151,7 +151,7 @@ export function ModerationClient({
           <button
             type="submit"
             disabled={mediaPending || uploading}
-            className="w-full py-2.5 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider cursor-pointer"
+            className="w-full py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider cursor-pointer"
           >
             {uploading ? "Uploading..." : mediaPending ? "Saving..." : "Publish Media"}
           </button>
@@ -159,12 +159,12 @@ export function ModerationClient({
 
         <form
           action={achAction}
-          className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-3"
+          className="p-5 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-3"
         >
-          <h2 className="font-serif text-lg font-bold text-[#FFF9EF]">Add Achievement</h2>
+          <h2 className="font-serif text-lg font-bold text-[#F8FAFF]">Add Achievement</h2>
           <select
             name="eventId"
-            className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           >
             <option value="">General Program</option>
             {events.map((ev) => (
@@ -178,24 +178,24 @@ export function ModerationClient({
             name="studentName"
             required
             placeholder="Student name"
-            className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
           <input
             type="text"
             name="title"
             required
             placeholder="Achievement title"
-            className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
           <textarea
             name="description"
             required
             rows={2}
             placeholder="Brief description"
-            className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
-          <label className="flex items-center gap-2 text-xs text-[#FFF9EF]/80">
-            <input type="checkbox" name="consentConfirmed" required className="accent-[#E5BE45]" />
+          <label className="flex items-center gap-2 text-xs text-[#F8FAFF]/80">
+            <input type="checkbox" name="consentConfirmed" required className="accent-[#FB923C]" />
             Consent confirmed
           </label>
           {achState?.error && <p className="text-xs text-red-300">{achState.error}</p>}
@@ -203,7 +203,7 @@ export function ModerationClient({
           <button
             type="submit"
             disabled={achPending}
-            className="w-full py-2.5 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider cursor-pointer"
+            className="w-full py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider cursor-pointer"
           >
             {achPending ? "Saving..." : "Publish Achievement"}
           </button>
@@ -211,13 +211,13 @@ export function ModerationClient({
 
         <form
           action={resAction}
-          className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-3"
+          className="p-5 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-3"
         >
-          <h2 className="font-serif text-lg font-bold text-[#FFF9EF]">Add Game Result</h2>
+          <h2 className="font-serif text-lg font-bold text-[#F8FAFF]">Add Game Result</h2>
           <select
             name="eventId"
             required
-            className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           >
             {events.map((ev) => (
               <option key={ev.id} value={ev.id}>
@@ -230,7 +230,7 @@ export function ModerationClient({
             name="teamOrLabel"
             required
             placeholder="Buddy pair / Team label"
-            className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
           <input
             type="number"
@@ -239,20 +239,20 @@ export function ModerationClient({
             defaultValue={1}
             required
             placeholder="Position"
-            className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
           <input
             type="text"
             name="score"
             placeholder="Score (optional)"
-            className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
           {resState?.error && <p className="text-xs text-red-300">{resState.error}</p>}
           {resState?.success && <p className="text-xs text-emerald-300">{resState.message}</p>}
           <button
             type="submit"
             disabled={resPending}
-            className="w-full py-2.5 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider cursor-pointer"
+            className="w-full py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider cursor-pointer"
           >
             {resPending ? "Saving..." : "Publish Game Result"}
           </button>
@@ -260,8 +260,8 @@ export function ModerationClient({
       </div>
 
       {/* Moderation Queue */}
-      <div className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-5">
-        <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">
+      <div className="p-6 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-5">
+        <h2 className="font-serif text-xl font-bold text-[#F8FAFF]">
           Moderation &amp; Approval Queue
         </h2>
 
@@ -269,14 +269,14 @@ export function ModerationClient({
           {mediaItems.map((m) => (
             <div
               key={m.id}
-              className="p-3.5 rounded-xl bg-[#111111] border border-[#D4A72C]/20 flex flex-wrap items-center justify-between gap-3 text-xs"
+              className="p-3.5 rounded-xl bg-[#0B162C] border border-[#3B82F6]/20 flex flex-wrap items-center justify-between gap-3 text-xs"
             >
               <div>
-                <span className="text-[#E5BE45] font-semibold mr-2">
+                <span className="text-[#FB923C] font-semibold mr-2">
                   MEDIA ({m.mediaType})
                 </span>
-                <strong className="text-[#FFF9EF]">{m.title}</strong> • {m.eventTitle} •{" "}
-                <span className="text-[#FFF9EF]/60">{m.status}</span>
+                <strong className="text-[#F8FAFF]">{m.title}</strong> • {m.eventTitle} •{" "}
+                <span className="text-[#F8FAFF]/60">{m.status}</span>
                 {!m.consentConfirmed && (
                   <span className="ml-2 text-red-300">No consent</span>
                 )}
@@ -286,7 +286,7 @@ export function ModerationClient({
                   href={`/api/media/${m.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1 rounded bg-[#1E1815] border border-[#D4A72C]/25 text-[#FFF9EF]"
+                  className="px-2.5 py-1 rounded bg-[#192D56] border border-[#3B82F6]/25 text-[#F8FAFF]"
                 >
                   Preview
                 </a>
@@ -311,12 +311,12 @@ export function ModerationClient({
           {achievements.map((a) => (
             <div
               key={a.id}
-              className="p-3.5 rounded-xl bg-[#111111] border border-[#D4A72C]/20 flex flex-wrap items-center justify-between gap-3 text-xs"
+              className="p-3.5 rounded-xl bg-[#0B162C] border border-[#3B82F6]/20 flex flex-wrap items-center justify-between gap-3 text-xs"
             >
               <div>
-                <span className="text-[#E5BE45] font-semibold mr-2">ACHIEVEMENT</span>
-                <strong className="text-[#FFF9EF]">{a.title}</strong> ({a.studentName}) •{" "}
-                <span className="text-[#FFF9EF]/60">{a.status}</span>
+                <span className="text-[#FB923C] font-semibold mr-2">ACHIEVEMENT</span>
+                <strong className="text-[#F8FAFF]">{a.title}</strong> ({a.studentName}) •{" "}
+                <span className="text-[#F8FAFF]/60">{a.status}</span>
               </div>
               <div className="flex gap-2">
                 <button
@@ -340,14 +340,14 @@ export function ModerationClient({
           {results.map((r) => (
             <div
               key={r.id}
-              className="p-3.5 rounded-xl bg-[#111111] border border-[#D4A72C]/20 flex flex-wrap items-center justify-between gap-3 text-xs"
+              className="p-3.5 rounded-xl bg-[#0B162C] border border-[#3B82F6]/20 flex flex-wrap items-center justify-between gap-3 text-xs"
             >
               <div>
-                <span className="text-[#E5BE45] font-semibold mr-2">GAME RESULT</span>
-                <strong className="text-[#FFF9EF]">
+                <span className="text-[#FB923C] font-semibold mr-2">GAME RESULT</span>
+                <strong className="text-[#F8FAFF]">
                   #{r.position} {r.teamOrLabel}
                 </strong>{" "}
-                • {r.eventTitle} • <span className="text-[#FFF9EF]/60">{r.status}</span>
+                • {r.eventTitle} • <span className="text-[#F8FAFF]/60">{r.status}</span>
               </div>
               <div className="flex gap-2">
                 <button
@@ -371,7 +371,7 @@ export function ModerationClient({
           {mediaItems.length === 0 &&
             achievements.length === 0 &&
             results.length === 0 && (
-              <p className="text-xs text-[#FFF9EF]/60">No items submitted yet.</p>
+              <p className="text-xs text-[#F8FAFF]/60">No items submitted yet.</p>
             )}
         </div>
       </div>

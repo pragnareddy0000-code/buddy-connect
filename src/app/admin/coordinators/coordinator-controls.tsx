@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { updateAccountRoleAndStatusAction } from "@/actions/coordinators";
+import { formatCoordinatorSlotLabel } from "@/lib/coordinator-labels";
 import type { Profile } from "@/db/schema";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
@@ -26,21 +27,21 @@ export function AccountRoleRow({ profile, assignedEvents }: AccountRoleRowProps)
   return (
     <form
       action={formAction}
-      className="p-4 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 space-y-3"
+      className="p-4 rounded-2xl bg-[#132242] border border-[#3B82F6]/25 space-y-3"
     >
       <input type="hidden" name="profileId" value={profile.id} />
 
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <strong className="text-[#FFF9EF] text-sm">{profile.name}</strong>
+            <strong className="text-[#F8FAFF] text-sm">{profile.name}</strong>
             {!profile.isActive && (
               <span className="px-2 py-0.5 rounded bg-red-950 text-red-300 border border-red-500/40 text-[10px] font-bold uppercase">
                 Disabled
               </span>
             )}
           </div>
-          <div className="text-xs text-[#FFF9EF]/65">
+          <div className="text-xs text-[#F8FAFF]/65">
             {profile.email}
             {profile.institution ? ` • ${profile.institution}` : ""}
             {profile.department ? ` • ${profile.department}` : ""}
@@ -51,9 +52,9 @@ export function AccountRoleRow({ profile, assignedEvents }: AccountRoleRowProps)
                 <Link
                   key={`${a.eventId}-${a.slot}`}
                   href={`/admin/events/${a.eventId}`}
-                  className="text-[11px] px-2 py-0.5 rounded bg-[#111111] border border-[#D4A72C]/25 text-[#E5BE45] hover:border-[#E5BE45]"
+                  className="text-[11px] px-2 py-0.5 rounded bg-[#0B162C] border border-[#3B82F6]/25 text-[#FB923C] hover:border-[#FB923C]"
                 >
-                  {a.eventTitle} ({a.slot})
+                  {a.eventTitle} ({formatCoordinatorSlotLabel(a.slot)})
                 </Link>
               ))}
             </div>
@@ -64,7 +65,7 @@ export function AccountRoleRow({ profile, assignedEvents }: AccountRoleRowProps)
           <select
             name="role"
             defaultValue={profile.role}
-            className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           >
             <option value="PARTICIPANT">Participant</option>
             <option value="STUDENT_COORDINATOR">Student Coordinator</option>
@@ -75,7 +76,7 @@ export function AccountRoleRow({ profile, assignedEvents }: AccountRoleRowProps)
           <select
             name="isActive"
             defaultValue={profile.isActive ? "true" : "false"}
-            className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           >
             <option value="true">Active</option>
             <option value="false">Disabled</option>
@@ -84,7 +85,7 @@ export function AccountRoleRow({ profile, assignedEvents }: AccountRoleRowProps)
           <button
             type="submit"
             disabled={isPending}
-            className="min-h-[38px] px-4 py-2 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs cursor-pointer disabled:opacity-50"
+            className="min-h-[38px] px-4 py-2 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs cursor-pointer disabled:opacity-50"
           >
             {isPending ? "Saving..." : "Update"}
           </button>

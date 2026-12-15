@@ -53,7 +53,7 @@ export default async function AdminEventDetailPage({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           href="/admin/events"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5BE45] uppercase tracking-wider hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FB923C] uppercase tracking-wider hover:underline"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Events
         </Link>
@@ -61,14 +61,14 @@ export default async function AdminEventDetailPage({
         <div className="flex gap-2">
           <Link
             href={`/admin/events/${ev.id}/edit`}
-            className="min-h-[40px] px-4 py-2 rounded-full bg-[#1A1512] border border-[#D4A72C]/30 hover:border-[#E5BE45] text-[#FFF9EF] text-xs font-semibold inline-flex items-center transition-colors"
+            className="min-h-[40px] px-4 py-2 rounded-full bg-[#132242] border border-[#3B82F6]/30 hover:border-[#FB923C] text-[#F8FAFF] text-xs font-semibold inline-flex items-center transition-colors"
           >
             Edit Event Details
           </Link>
           {ev.status !== "DRAFT" && (
             <Link
               href={`/events/${ev.slug}`}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-[#111111] border border-[#D4A72C]/35 text-[#E5BE45] text-xs font-semibold inline-flex items-center hover:border-[#E5BE45]"
+              className="min-h-[40px] px-4 py-2 rounded-full bg-[#0B162C] border border-[#3B82F6]/35 text-[#FB923C] text-xs font-semibold inline-flex items-center hover:border-[#FB923C]"
             >
               View Public Page →
             </Link>
@@ -77,32 +77,32 @@ export default async function AdminEventDetailPage({
       </div>
 
       {/* Header Summary */}
-      <div className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-4">
+      <div className="p-6 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#E5BE45]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#FB923C]">
               Status: {ev.status}
             </span>
-            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#FFF9EF] mt-1">
+            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#F8FAFF] mt-1">
               {ev.title}
             </h1>
           </div>
-          <div className="text-right text-xs text-[#FFF9EF]/80">
+          <div className="text-right text-xs text-[#F8FAFF]/80">
             <div>
-              Confirmed: <strong className="text-[#E5BE45]">{ev.confirmedCount}</strong>
+              Confirmed: <strong className="text-[#FB923C]">{ev.confirmedCount}</strong>
             </div>
           </div>
         </div>
 
-        <p className="text-sm text-[#FFF9EF]/80">{ev.description}</p>
+        <p className="text-sm text-[#F8FAFF]/80">{ev.description}</p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#FFF9EF]/80 pt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#F8FAFF]/80 pt-2">
           <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#E5BE45]" />
+            <MapPin className="w-4 h-4 text-[#FB923C]" />
             <span>{ev.venue}</span>
           </div>
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#E5BE45]" />
+            <Clock className="w-4 h-4 text-[#FB923C]" />
             <span>
               Reg window: {formatISTDateTime(ev.registrationOpen)} –{" "}
               {formatISTDateTime(ev.registrationClose)}
@@ -111,14 +111,14 @@ export default async function AdminEventDetailPage({
         </div>
 
         {/* Schedule slots */}
-        <div className="pt-3 border-t border-[#D4A72C]/20 space-y-2">
+        <div className="pt-3 border-t border-[#3B82F6]/20 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#E5BE45]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#FB923C]">
               Schedule Slots (IST)
             </span>
             <Link
               href="/admin/schedule"
-              className="text-xs text-[#E5BE45] hover:underline"
+              className="text-xs text-[#FB923C] hover:underline"
             >
               Manage schedule →
             </Link>
@@ -132,12 +132,12 @@ export default async function AdminEventDetailPage({
               {ev.schedules.map((s) => (
                 <div
                   key={s.id}
-                  className="text-xs text-[#FFF9EF]/80 flex justify-between bg-[#111111] p-2.5 rounded-lg border border-[#D4A72C]/20"
+                  className="text-xs text-[#F8FAFF]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 bg-[#0B162C] p-3 rounded-lg border border-[#3B82F6]/20"
                 >
                   <span>
                     {s.sessionLabel || "Main Session"} ({s.venue})
                   </span>
-                  <span className="text-[#E5BE45]">
+                  <span className="text-[#FB923C]">
                     {formatISTDateTime(s.startTime)} – {formatISTTime(s.endTime)}
                   </span>
                 </div>

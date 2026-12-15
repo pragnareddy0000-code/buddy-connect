@@ -136,14 +136,14 @@ export function ScannerPanel({
 
       {/* Camera & Manual Token/Code Entry */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-4">
+        <div className="p-5 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">Camera Scanner</h2>
+            <h2 className="font-serif text-xl font-bold text-[#F8FAFF]">Camera Scanner</h2>
             {!cameraOn ? (
               <button
                 type="button"
                 onClick={() => setCameraOn(true)}
-                className="min-h-[40px] px-4 py-2 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Camera className="w-4 h-4" /> Start Camera
               </button>
@@ -159,14 +159,14 @@ export function ScannerPanel({
           </div>
           <div
             id="buddy-qr-reader"
-            className="w-full min-h-[220px] rounded-xl bg-[#111111] border border-[#D4A72C]/25 overflow-hidden flex items-center justify-center text-xs text-[#FFF9EF]/50"
+            className="w-full min-h-[220px] rounded-xl bg-[#0B162C] border border-[#3B82F6]/25 overflow-hidden flex items-center justify-center text-xs text-[#F8FAFF]/50"
           >
             {!cameraOn && "Click Start Camera to scan student QR passes."}
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-4">
-          <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">
+        <div className="p-5 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-4">
+          <h2 className="font-serif text-xl font-bold text-[#F8FAFF]">
             Manual Pass Code / Token Entry
           </h2>
           <form
@@ -174,19 +174,19 @@ export function ScannerPanel({
               e.preventDefault();
               processScan(tokenInput);
             }}
-            className="flex gap-2"
+            className="flex flex-col sm:flex-row gap-2.5"
           >
             <input
               type="text"
               value={tokenInput}
               onChange={(e) => setTokenInput(e.target.value)}
               placeholder="BC26-XXXXXX or opaque QR token"
-              className="flex-1 px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] font-mono focus:outline-none focus:border-[#E5BE45]"
+              className="flex-1 min-w-0 px-3.5 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] font-mono focus:outline-none focus:border-[#FB923C]"
             />
             <button
               type="submit"
               disabled={busy}
-              className="min-h-[44px] px-5 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs cursor-pointer disabled:opacity-50"
+              className="min-h-[44px] px-5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs cursor-pointer disabled:opacity-50 shrink-0"
             >
               Verify &amp; Check In
             </button>
@@ -195,19 +195,19 @@ export function ScannerPanel({
       </div>
 
       {/* Manual Roster Lookup */}
-      <div className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-4">
+      <div className="p-5 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">
+          <h2 className="font-serif text-xl font-bold text-[#F8FAFF]">
             Manual Roster Check-In ({roster.length})
           </h2>
           <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-[#E5BE45] absolute left-3 top-3" />
+            <Search className="w-4 h-4 text-[#FB923C] absolute left-3 top-3" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name or pass code..."
-              className="w-full pl-9 pr-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full pl-9 pr-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             />
           </div>
         </div>
@@ -216,16 +216,16 @@ export function ScannerPanel({
           {filteredRoster.map((entry) => (
             <div
               key={entry.registrationId}
-              className="p-3.5 rounded-xl bg-[#111111] border border-[#D4A72C]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="p-3.5 rounded-xl bg-[#0B162C] border border-[#3B82F6]/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-[#E5BE45]">
+                  <span className="font-mono text-xs text-[#FB923C]">
                     {entry.registrationCode}
                   </span>
-                  <strong className="text-sm text-[#FFF9EF]">{entry.name}</strong>
+                  <strong className="text-sm text-[#F8FAFF]">{entry.name}</strong>
                 </div>
-                <div className="text-xs text-[#FFF9EF]/60">
+                <div className="text-xs text-[#F8FAFF]/60">
                   {entry.institution || "Institution not set"}
                 </div>
               </div>
@@ -251,7 +251,7 @@ export function ScannerPanel({
                       setBusy(false);
                     }
                   }}
-                  className="min-h-[40px] px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#111111] font-bold text-xs cursor-pointer disabled:opacity-50"
+                  className="min-h-[40px] px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#0B162C] font-bold text-xs cursor-pointer disabled:opacity-50"
                 >
                   Check In
                 </button>

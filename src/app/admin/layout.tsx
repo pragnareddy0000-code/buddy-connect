@@ -27,7 +27,7 @@ export default async function AdminLayout({
   ];
 
   return (
-    <div className="min-h-screen bg-[#111111] text-[#FFF9EF] flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#0B162C] text-[#F8FAFF] flex flex-col md:flex-row">
       <DashboardSidebar
         portalTitle="ADMIN CONTROL CENTER"
         portalBadge="Admin"
@@ -42,8 +42,8 @@ export default async function AdminLayout({
         logoutAction={logoutAction}
       />
 
-      <main className="flex-1 p-5 sm:p-8 lg:p-10 overflow-y-auto max-w-6xl">
-        {children}
+      <main className="flex-1 min-w-0 w-full p-4 sm:p-6 md:p-8 lg:p-10 overflow-y-auto">
+        <div className="max-w-6xl mx-auto w-full">{children}</div>
       </main>
     </div>
   );

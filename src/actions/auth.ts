@@ -3,10 +3,10 @@
 import { auth } from "@/lib/auth/server";
 import { getSession } from "@/lib/auth/session";
 import { db } from "@/db";
-import { profiles, travelOrigins, localities, programSettings } from "@/db/schema";
+import { profiles, travelOrigins, localities, programSettings, registrations } from "@/db/schema";
 import { profileSchema, travelOriginSchema } from "@/lib/validations/profile";
 import { calculateHaversineKm, normalizeLocalityText, normalizePinCode } from "@/lib/geo";
-import { eq, and, or } from "drizzle-orm";
+import { eq, and, or, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
@@ -23,6 +23,106 @@ export async function logoutAction(): Promise<void> {
     console.error("Sign out error:", err);
   }
   redirect("/auth/login");
+}
+
+export type PrepareSignupResult = {
+  ok: boolean;
+  error?: string;
+  alreadyExists?: boolean;
+};
+
+type CleanupOutcome =
+  | { status: "clear" }
+  | { status: "protected"; message: string };
+
+/** Deletes an abandoned unverified self-signup if it has no verified profile or registrations. */
+async function cleanupUnverifiedParticipantRow(
+  normalizedEmail: string
+): Promise<CleanupOutcome> {
+  const existingAuthRes = await db.execute(
+    sql`SELECT id, "emailVerified" FROM neon_auth."user" WHERE lower(email) = ${normalizedEmail} LIMIT 1`
+  );
+
+  if (existingAuthRes.rows.length === 0) {
+    return { status: "clear" };
+  }
+
+  const authRow = existingAuthRes.rows[0] as {
+    id: string;
+    emailVerified: boolean;
+  };
+
+  if (authRow.emailVerified) {
+    return {
+      status: "protected",
+      message: "An account with this email already exists. Please sign in instead.",
+    };
+  }
+
+  const [profile] = await db
+    .select({ id: profiles.id, userId: profiles.userId, role: profiles.role })
+    .from(profiles)
+    .where(eq(profiles.email, normalizedEmail))
+    .limit(1);
+
+  if (profile) {
+    if (profile.userId.startsWith("pending:") || profile.role !== "PARTICIPANT") {
+      return {
+        status: "protected",
+        message: "An account with this email already exists. Please sign in to verify your email.",
+      };
+    }
+
+    const [reg] = await db
+      .select({ id: registrations.id })
+      .from(registrations)
+      .where(eq(registrations.participantId, profile.id))
+      .limit(1);
+
+    if (reg) {
+      return {
+        status: "protected",
+        message: "An account with this email already exists. Please sign in to verify your email.",
+      };
+    }
+
+    await db.delete(profiles).where(eq(profiles.id, profile.id));
+  }
+
+  await db.execute(
+    sql`DELETE FROM neon_auth."user" WHERE id = ${authRow.id} AND "emailVerified" = false`
+  );
+
+  return { status: "clear" };
+}
+
+/**
+ * Checks whether an email already belongs to a verified account before step-1 OTP signup,
+ * and clears an abandoned unverified self-signup so the user can re-verify cleanly.
+ */
+export async function prepareEmailRegistrationAction(
+  rawEmail: string
+): Promise<PrepareSignupResult> {
+  const normalizedEmail = rawEmail.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    return { ok: false, error: "Please enter a valid email address." };
+  }
+
+  const outcome = await cleanupUnverifiedParticipantRow(normalizedEmail);
+  if (outcome.status === "protected") {
+    return { ok: false, alreadyExists: true, error: outcome.message };
+  }
+
+  return { ok: true };
+}
+
+/**
+ * Removes an unverified self-signup record if the user goes back to change their email.
+ */
+export async function cleanupUnverifiedSignupAction(rawEmail: string): Promise<void> {
+  const normalizedEmail = rawEmail.trim().toLowerCase();
+  if (!normalizedEmail) return;
+  await cleanupUnverifiedParticipantRow(normalizedEmail);
 }
 
 export async function updateProfileAction(

@@ -56,12 +56,12 @@ export default async function AdminParticipantsPage({
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-[#D4A72C]/25 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="border-b border-[#3B82F6]/25 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#E5BE45]">
+          <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#FB923C]">
             Audited Roster
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#FFF9EF] mt-1">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#F8FAFF] mt-1">
             Participants &amp; Attendance
           </h1>
         </div>
@@ -70,7 +70,7 @@ export default async function AdminParticipantsPage({
           href={`/api/admin/participants/export?eventId=${encodeURIComponent(
             eventId
           )}&attendance=${encodeURIComponent(attendanceFilter)}`}
-          className="min-h-[42px] px-5 py-2 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center shrink-0 transition-colors"
+          className="min-h-[42px] px-5 py-2 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center shrink-0 transition-colors"
         >
           Export Filtered Roster (.xlsx)
         </a>

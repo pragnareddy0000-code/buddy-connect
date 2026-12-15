@@ -28,17 +28,17 @@ export function FAQ() {
   return (
     <div id="faq" className="mt-20">
       <div className="mb-10">
-        <p className="text-[11px] font-bold tracking-[0.35em] uppercase text-[#E5BE45] mb-3">
+        <p className="text-[11px] font-bold tracking-[0.35em] uppercase text-[#60A5FA] mb-3">
           GOT QUESTIONS?
         </p>
-        <h3 className="font-serif text-3xl sm:text-5xl font-bold text-[#FFF9EF]">
+        <h3 className="font-serif text-3xl sm:text-5xl font-bold text-[#F8FAFF]">
           FREQUENTLY ASKED
           <br />
-          <span className="text-[#E5BE45]">QUESTIONS</span>
+          <span className="text-[#FB923C]">QUESTIONS</span>
         </h3>
       </div>
 
-      <div className="divide-y divide-[#D4A72C]/25 border-t border-b border-[#D4A72C]/25">
+      <div className="divide-y divide-[#3B82F6]/25 border-t border-b border-[#3B82F6]/25">
         {faqs.map((faq, idx) => {
           const isOpen = openIndex === idx;
           return (
@@ -48,10 +48,10 @@ export function FAQ() {
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
                 className="w-full flex items-center justify-between text-left gap-4 group cursor-pointer"
               >
-                <span className="text-sm sm:text-base font-bold tracking-[0.12em] uppercase text-[#FFF9EF] group-hover:text-[#E5BE45] transition-colors">
+                <span className="text-sm sm:text-base font-bold tracking-[0.12em] uppercase text-[#F8FAFF] group-hover:text-[#FB923C] transition-colors">
                   {faq.q}
                 </span>
-                <span className="w-8 h-8 rounded-full border border-[#D4A72C]/40 flex items-center justify-center shrink-0 text-[#E5BE45] group-hover:bg-[#E5BE45] group-hover:text-[#111111] transition-colors">
+                <span className="w-8 h-8 rounded-full border border-[#3B82F6]/40 flex items-center justify-center shrink-0 text-[#FB923C] group-hover:bg-[#EA580C] group-hover:border-[#EA580C] group-hover:text-[#F8FAFF] transition-colors">
                   {isOpen ? (
                     <Minus className="w-4 h-4" />
                   ) : (
@@ -61,7 +61,7 @@ export function FAQ() {
               </button>
 
               {isOpen && (
-                <div className="mt-4 pr-10 text-sm text-[#FFF9EF]/75 leading-relaxed font-light">
+                <div className="mt-4 pr-10 text-sm text-[#F8FAFF]/75 leading-relaxed font-light">
                   {faq.a}
                 </div>
               )}

@@ -34,22 +34,22 @@ export default async function PublicGalleryPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-16 space-y-12">
-      <div className="border-b border-[#D4A72C]/25 pb-6">
-        <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#E5BE45]">
+      <div className="border-b border-[#3B82F6]/25 pb-6">
+        <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#FB923C]">
           Consented &amp; Approved
         </span>
-        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#FFF9EF] mt-1">
+        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#F8FAFF] mt-1">
           Gallery &amp; Student Achievements
         </h1>
       </div>
 
       {/* Media Grid */}
       <section className="space-y-4">
-        <h2 className="font-serif text-2xl font-bold text-[#FFF9EF] flex items-center gap-2">
-          <ImageIcon className="w-5 h-5 text-[#E5BE45]" /> Event Photos, Videos &amp; Posters
+        <h2 className="font-serif text-2xl font-bold text-[#F8FAFF] flex items-center gap-2">
+          <ImageIcon className="w-5 h-5 text-[#FB923C]" /> Event Photos, Videos &amp; Posters
         </h2>
         {approvedMedia.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 text-sm text-[#FFF9EF]/65 text-center">
+          <div className="p-8 rounded-2xl bg-[#132242] border border-[#3B82F6]/25 text-sm text-[#F8FAFF]/65 text-center">
             Approved gallery highlights will appear here after the program.
           </div>
         ) : (
@@ -57,7 +57,7 @@ export default async function PublicGalleryPage() {
             {approvedMedia.map((m) => (
               <div
                 key={m.id}
-                className="rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 overflow-hidden hover:border-[#E5BE45] transition-colors"
+                className="rounded-2xl bg-[#132242] border border-[#3B82F6]/25 overflow-hidden hover:border-[#FB923C] transition-colors"
               >
                 {m.mediaType === "VIDEO" ? (
                   <video
@@ -70,14 +70,14 @@ export default async function PublicGalleryPage() {
                   <img
                     src={`/api/media/${m.id}`}
                     alt={m.title}
-                    className="w-full h-56 object-cover bg-[#111111]"
+                    className="w-full h-56 object-cover bg-[#0B162C]"
                   />
                 )}
                 <div className="p-4">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#E5BE45]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#FB923C]">
                     {m.eventTitle}
                   </span>
-                  <h3 className="text-sm font-bold text-[#FFF9EF] mt-0.5">{m.title}</h3>
+                  <h3 className="text-sm font-bold text-[#F8FAFF] mt-0.5">{m.title}</h3>
                 </div>
               </div>
             ))}
@@ -87,11 +87,11 @@ export default async function PublicGalleryPage() {
 
       {/* Achievements */}
       <section className="space-y-4">
-        <h2 className="font-serif text-2xl font-bold text-[#FFF9EF] flex items-center gap-2">
-          <Award className="w-5 h-5 text-[#E5BE45]" /> Student Achievements
+        <h2 className="font-serif text-2xl font-bold text-[#F8FAFF] flex items-center gap-2">
+          <Award className="w-5 h-5 text-[#FB923C]" /> Student Achievements
         </h2>
         {approvedAchievements.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 text-sm text-[#FFF9EF]/65 text-center">
+          <div className="p-8 rounded-2xl bg-[#132242] border border-[#3B82F6]/25 text-sm text-[#F8FAFF]/65 text-center">
             No student achievements published yet.
           </div>
         ) : (
@@ -99,14 +99,14 @@ export default async function PublicGalleryPage() {
             {approvedAchievements.map((a) => (
               <div
                 key={a.id}
-                className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 space-y-1.5"
+                className="p-5 rounded-2xl bg-[#132242] border border-[#3B82F6]/25 space-y-1.5"
               >
-                <div className="text-xs font-bold uppercase tracking-wider text-[#E5BE45]">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#FB923C]">
                   {a.studentName}
                   {a.eventTitle ? ` • ${a.eventTitle}` : ""}
                 </div>
-                <h3 className="font-serif text-xl font-bold text-[#FFF9EF]">{a.title}</h3>
-                <p className="text-sm text-[#FFF9EF]/80">{a.description}</p>
+                <h3 className="font-serif text-xl font-bold text-[#F8FAFF]">{a.title}</h3>
+                <p className="text-sm text-[#F8FAFF]/80">{a.description}</p>
               </div>
             ))}
           </div>

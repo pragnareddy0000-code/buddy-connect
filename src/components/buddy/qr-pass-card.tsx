@@ -88,13 +88,13 @@ export function QrPassCard({ registration }: QrPassCardProps) {
     <div
       className={`rounded-2xl border p-5 sm:p-6 space-y-5 ${
         isConfirmed
-          ? "bg-[#1A1512] border-[#D4A72C]/30"
-          : "bg-[#1A1512]/50 border-[#D4A72C]/15 opacity-75"
+          ? "bg-[#132242] border-[#3B82F6]/30"
+          : "bg-[#132242]/50 border-[#3B82F6]/15 opacity-75"
       }`}
     >
       <div className="flex flex-col md:flex-row justify-between gap-6">
         {/* Left Details */}
-        <div className="space-y-3 flex-1">
+        <div className="space-y-3 flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase ${
@@ -105,7 +105,7 @@ export function QrPassCard({ registration }: QrPassCardProps) {
             >
               {registration.status}
             </span>
-            <span className="font-mono text-xs text-[#E5BE45] bg-[#111111] px-2.5 py-0.5 rounded border border-[#D4A72C]/30">
+            <span className="font-mono text-xs text-[#FB923C] bg-[#0B162C] px-2.5 py-0.5 rounded border border-[#3B82F6]/30">
               {registration.registrationCode}
             </span>
             {registration.checkedInAt && (
@@ -116,23 +116,23 @@ export function QrPassCard({ registration }: QrPassCardProps) {
             )}
           </div>
 
-          <h3 className="font-serif text-2xl font-bold text-[#FFF9EF]">
+          <h3 className="font-serif text-2xl font-bold text-[#F8FAFF]">
             {registration.event.title}
           </h3>
 
-          <div className="space-y-1.5 text-xs text-[#FFF9EF]/80">
+          <div className="space-y-1.5 text-xs text-[#F8FAFF]/80">
             <div className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#E5BE45] shrink-0" />
+              <MapPin className="w-4 h-4 text-[#FB923C] shrink-0" />
               <span>{registration.event.venue}</span>
             </div>
             {registration.event.directions && (
-              <div className="flex items-start gap-2 text-[#FFF9EF]/65">
-                <Compass className="w-4 h-4 text-[#E5BE45] shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2 text-[#F8FAFF]/65">
+                <Compass className="w-4 h-4 text-[#FB923C] shrink-0 mt-0.5" />
                 <span>{registration.event.directions}</span>
               </div>
             )}
             {registration.schedules.map((s) => (
-              <div key={s.id} className="flex items-center gap-2 text-[#E5BE45]">
+              <div key={s.id} className="flex items-center gap-2 text-[#FB923C]">
                 <Clock className="w-4 h-4 shrink-0" />
                 <span>
                   {formatISTDateTime(s.startTime)} – {formatISTTime(s.endTime)}
@@ -148,7 +148,7 @@ export function QrPassCard({ registration }: QrPassCardProps) {
                 href={registration.event.remoteMeetingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#9E1B23]/30 border border-[#D4A72C]/40 text-[#E5BE45] text-xs font-semibold hover:bg-[#9E1B23]/50"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#2563EB]/25 border border-[#3B82F6]/45 text-[#93C5FD] text-xs font-semibold hover:bg-[#2563EB]/40"
               >
                 <ExternalLink className="w-3.5 h-3.5" /> Join Remote Session Link
               </a>
@@ -157,18 +157,18 @@ export function QrPassCard({ registration }: QrPassCardProps) {
 
           {/* Coordinators */}
           {registration.coordinators.length > 0 && (
-            <div className="pt-2 border-t border-[#D4A72C]/20 space-y-1.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#E5BE45] flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-[#E5BE45]" /> Coordinators &amp; Duties
+            <div className="pt-2 border-t border-[#3B82F6]/20 space-y-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[#FB923C] flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-[#FB923C]" /> Coordinators &amp; Duties
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {registration.coordinators.map((c, idx) => (
                   <div
                     key={`${c.slot}-${idx}`}
-                    className="p-2.5 rounded-xl bg-[#111111] border border-[#D4A72C]/25 text-xs"
+                    className="p-2.5 rounded-xl bg-[#0B162C] border border-[#3B82F6]/25 text-xs"
                   >
-                    <div className="font-semibold text-[#FFF9EF]">{c.name}</div>
-                    <div className="text-[11px] text-[#FFF9EF]/60">{c.duty}</div>
+                    <div className="font-semibold text-[#F8FAFF]">{c.name}</div>
+                    <div className="text-[11px] text-[#F8FAFF]/60">{c.duty}</div>
                   </div>
                 ))}
               </div>
@@ -178,7 +178,7 @@ export function QrPassCard({ registration }: QrPassCardProps) {
 
         {/* Right QR Pass */}
         {isConfirmed && (
-          <div className="flex flex-col items-center justify-center p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/30 shrink-0 min-w-[200px] space-y-2">
+          <div className="flex flex-col items-center justify-center p-4 rounded-xl bg-[#0B162C] border border-[#3B82F6]/30 shrink-0 w-full md:w-auto md:min-w-[208px] space-y-2">
             {qrDataUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -187,14 +187,14 @@ export function QrPassCard({ registration }: QrPassCardProps) {
                 className="w-40 h-40 rounded-lg bg-white p-1"
               />
             ) : (
-              <div className="w-40 h-40 bg-[#1A1512] rounded-lg flex items-center justify-center text-xs text-[#FFF9EF]/50">
+              <div className="w-40 h-40 bg-[#132242] rounded-lg flex items-center justify-center text-xs text-[#F8FAFF]/50">
                 Generating QR...
               </div>
             )}
-            <span className="text-[11px] font-mono text-[#E5BE45]">
+            <span className="text-[11px] font-mono text-[#FB923C]">
               {registration.registrationCode}
             </span>
-            <span className="text-[10px] text-[#FFF9EF]/55 text-center">
+            <span className="text-[10px] text-[#F8FAFF]/55 text-center">
               Show this pass at the activity desk
             </span>
           </div>
@@ -203,8 +203,8 @@ export function QrPassCard({ registration }: QrPassCardProps) {
 
       {/* Cancellation Footer */}
       {isConfirmed && !registration.checkedInAt && (
-        <div className="pt-3 border-t border-[#D4A72C]/20 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-[#FFF9EF]/65">
+        <div className="pt-3 border-t border-[#3B82F6]/20 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs text-[#F8FAFF]/65">
             Plans changed? Cancelling invalidates this pass.
           </span>
           <button

@@ -22,17 +22,17 @@ export default async function PublicResultsPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-16 space-y-8">
-      <div className="border-b border-[#D4A72C]/25 pb-6">
-        <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#E5BE45]">
+      <div className="border-b border-[#3B82F6]/25 pb-6">
+        <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#FB923C]">
           Optional Game Outcomes
         </span>
-        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#FFF9EF] mt-1">
+        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#F8FAFF] mt-1">
           Fun Activities Results
         </h1>
       </div>
 
       {approvedResults.length === 0 ? (
-        <div className="p-10 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 text-center text-sm text-[#FFF9EF]/65">
+        <div className="p-10 rounded-2xl bg-[#132242] border border-[#3B82F6]/25 text-center text-sm text-[#F8FAFF]/65">
           No approved game results have been published yet.
         </div>
       ) : (
@@ -40,26 +40,26 @@ export default async function PublicResultsPage() {
           {approvedResults.map((r) => (
             <div
               key={r.id}
-              className="p-5 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 flex items-center justify-between gap-4"
+              className="p-5 rounded-2xl bg-[#132242] border border-[#3B82F6]/25 flex items-center justify-between gap-4"
             >
               <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-[#9E1B23]/25 border border-[#D4A72C]/40 text-[#E5BE45] flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-[#EA580C]/25 border border-[#3B82F6]/40 text-[#FB923C] flex items-center justify-center font-bold">
                   <Trophy className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-xs text-[#E5BE45] font-semibold block">
+                  <span className="text-xs text-[#FB923C] font-semibold block">
                     {r.eventTitle} • Position #{r.position}
                   </span>
-                  <strong className="text-[#FFF9EF] font-serif text-xl">
+                  <strong className="text-[#F8FAFF] font-serif text-xl">
                     {r.teamOrLabel || "Participant"}
                   </strong>
                   {r.remarks && (
-                    <p className="text-xs text-[#FFF9EF]/65">{r.remarks}</p>
+                    <p className="text-xs text-[#F8FAFF]/65">{r.remarks}</p>
                   )}
                 </div>
               </div>
               {r.score && (
-                <span className="px-3 py-1 rounded-full bg-[#111111] border border-[#D4A72C]/30 text-xs font-mono text-[#E5BE45]">
+                <span className="px-3 py-1 rounded-full bg-[#0B162C] border border-[#3B82F6]/30 text-xs font-mono text-[#FB923C]">
                   {r.score}
                 </span>
               )}

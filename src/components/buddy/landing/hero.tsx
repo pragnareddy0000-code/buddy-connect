@@ -5,51 +5,75 @@ type HeroProps = {
   isAdmin?: boolean;
 };
 
+const HIGHLIGHTS = [
+  "NETWORKING",
+  "CAMPUS TOUR",
+  "TECH TALK",
+  "STUDY ABROAD",
+];
+
 export function Hero({ isAdmin = false }: HeroProps) {
   return (
-    <section className="relative min-h-screen flex flex-col justify-center items-center text-center px-6 pt-32 pb-20 overflow-hidden bg-[#111111]">
-      {/* Hero Background Image & Overlays */}
-      <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
+    <section className="relative lg:min-h-screen flex flex-col justify-center items-center text-center px-4 sm:px-6 pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 lg:pb-20 overflow-hidden bg-[#0B162C]">
+      {/* Desktop/Laptop Full-Poster Background & Readability Scrim */}
+      <div className="hidden lg:flex absolute inset-0 pointer-events-none select-none overflow-hidden items-center justify-center">
         <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105 opacity-75"
+          className="absolute inset-0 bg-contain bg-center bg-no-repeat opacity-80"
           style={{
-            backgroundImage: "url('/images/hero/heroimage.jpeg')",
+            backgroundImage: "url('/images/hero/buddy-connect-hero-v3.jpg')",
           }}
         />
-        <div className="absolute inset-0 bg-black/55" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(158,27,35,0.45)_0%,transparent_75%)]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-transparent to-[#111111]" />
+        <div className="absolute inset-0 bg-black/45" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/20 to-[#0B162C]" />
       </div>
+
+      {/* Subtle Ambient Backdrop for Phone & Tablet */}
+      <div className="lg:hidden absolute inset-0 pointer-events-none select-none bg-[radial-gradient(ellipse_at_50%_20%,rgba(37,99,235,0.28)_0%,transparent_65%)]" />
 
       {/* Decorative Rotating Rings */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden flex items-center justify-center">
-        <div className="w-[820px] h-[820px] rounded-full border border-dashed border-[#D4A72C]/20 animate-[spin_60s_linear_infinite]" />
-        <div className="absolute w-[620px] h-[620px] rounded-full border border-dashed border-[#D4A72C]/15 animate-[spin_45s_linear_infinite_reverse]" />
+        <div className="w-[320px] h-[320px] sm:w-[560px] sm:h-[560px] lg:w-[820px] lg:h-[820px] rounded-full border border-dashed border-[#3B82F6]/25 animate-[spin_60s_linear_infinite]" />
+        <div className="absolute w-[230px] h-[230px] sm:w-[420px] sm:h-[420px] lg:w-[620px] lg:h-[620px] rounded-full border border-dashed border-[#FB923C]/20 animate-[spin_45s_linear_infinite_reverse]" />
       </div>
 
       {/* Main Centered Content */}
-      <div className="relative z-10 max-w-5xl mx-auto">
-        <p className="text-[11px] font-bold tracking-[0.42em] uppercase text-[#E5BE45] mb-6 drop-shadow-md">
+      <div className="relative z-10 max-w-5xl mx-auto w-full">
+        <p className="text-[10px] sm:text-[11px] font-bold tracking-[0.26em] sm:tracking-[0.42em] uppercase text-[#60A5FA] mb-3 sm:mb-5 drop-shadow-md">
           A STUDENT WELCOME CELEBRATION
         </p>
 
-        <h1 className="font-serif text-[46px] sm:text-7xl md:text-8xl font-bold tracking-[0.04em] text-[#FFF9EF] leading-[0.95] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
+        <h1 className="font-serif text-[40px] sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-[0.04em] text-[#F8FAFF] leading-[0.95] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
           BUDDY CONNECT
-          <span className="block text-[#E5BE45] mt-2">2026</span>
+          <span className="block text-[#FB923C] mt-1.5 sm:mt-2">2026</span>
         </h1>
 
-        <p className="font-serif italic text-xl sm:text-3xl text-[#FFF9EF]/90 mt-8 tracking-wide drop-shadow-md">
+        <p className="font-serif italic text-lg sm:text-2xl md:text-3xl text-[#F8FAFF]/90 mt-4 sm:mt-7 tracking-wide drop-shadow-md">
           WHERE FRIENDSHIP MEETS DISCOVERY
         </p>
 
-        <p className="text-xs sm:text-sm font-medium tracking-[0.3em] uppercase text-[#E5BE45]/85 mt-6 drop-shadow">
-          NETWORKING • CAMPUS TOUR • TECH TALK • STUDY ABROAD
+        <p className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] sm:text-xs md:text-sm font-medium tracking-[0.16em] sm:tracking-[0.26em] uppercase text-[#60A5FA]/95 mt-4 sm:mt-6 drop-shadow">
+          {HIGHLIGHTS.map((item, idx) => (
+            <span key={item} className="inline-flex items-center gap-2.5 whitespace-nowrap">
+              {idx > 0 && <span aria-hidden="true">•</span>}
+              <span>{item}</span>
+            </span>
+          ))}
         </p>
 
-        <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
+        {/* Clean Uncropped Poster Frame on Phone & Tablet so text never collides */}
+        <div className="lg:hidden mt-6 sm:mt-8 max-w-xl mx-auto rounded-2xl overflow-hidden border border-[#3B82F6]/45 shadow-2xl bg-[#132242]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/hero/buddy-connect-hero-v3.jpg"
+            alt="2026 Buddy Connect — Sanskrithi Group of Institutions"
+            className="w-full h-auto block"
+          />
+        </div>
+
+        <div className="mt-6 sm:mt-9 lg:mt-12 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 max-w-sm sm:max-w-none mx-auto">
           <a
             href="#activities"
-            className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#9E1B23] text-[#FFF9EF] font-semibold text-sm tracking-widest uppercase hover:bg-[#6E1018] transition-all flex items-center justify-center gap-2 border border-[#E5BE45]/40 shadow-[0_0_25px_rgba(158,27,35,0.6)]"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-[#EA580C] text-[#F8FAFF] font-semibold text-xs sm:text-sm tracking-widest uppercase hover:bg-[#C2410C] transition-all flex items-center justify-center gap-2 border border-[#FB923C]/40 shadow-[0_0_25px_rgba(234,88,12,0.6)]"
           >
             Explore Activities
             <ArrowRight className="w-4 h-4" />
@@ -58,14 +82,14 @@ export function Hero({ isAdmin = false }: HeroProps) {
           {isAdmin ? (
             <a
               href="#schedule"
-              className="w-full sm:w-auto px-8 py-4 rounded-full border border-[#FFF9EF]/30 text-[#FFF9EF] bg-black/40 backdrop-blur-sm font-semibold text-sm tracking-widest uppercase hover:border-[#E5BE45] hover:text-[#E5BE45] transition-all"
+              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-full border border-[#F8FAFF]/30 text-[#F8FAFF] bg-black/40 backdrop-blur-sm font-semibold text-xs sm:text-sm tracking-widest uppercase hover:border-[#FB923C] hover:text-[#FB923C] transition-all text-center"
             >
               View Schedule
             </a>
           ) : (
             <Link
               href="/register"
-              className="w-full sm:w-auto px-8 py-4 rounded-full border border-[#FFF9EF]/30 text-[#FFF9EF] bg-black/40 backdrop-blur-sm font-semibold text-sm tracking-widest uppercase hover:border-[#E5BE45] hover:text-[#E5BE45] transition-all"
+              className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-full border border-[#F8FAFF]/30 text-[#F8FAFF] bg-black/40 backdrop-blur-sm font-semibold text-xs sm:text-sm tracking-widest uppercase hover:border-[#FB923C] hover:text-[#FB923C] transition-all text-center"
             >
               Register Free
             </Link>
@@ -74,9 +98,9 @@ export function Hero({ isAdmin = false }: HeroProps) {
       </div>
 
       {/* Bottom Corner Anchors */}
-      <div className="w-full max-w-7xl mx-auto px-6 pt-24 pb-4 flex flex-col sm:flex-row items-center justify-between text-[11px] font-medium tracking-[0.28em] text-[#FFF9EF]/70 uppercase gap-4 z-10 relative">
+      <div className="w-full max-w-7xl mx-auto px-2 sm:px-6 pt-8 sm:pt-12 lg:pt-20 pb-2 flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-between text-[10px] sm:text-[11px] font-medium tracking-[0.2em] sm:tracking-[0.28em] text-[#F8FAFF]/70 uppercase gap-x-4 gap-y-2 z-10 relative">
         <span>EST. 2026</span>
-        <span className="text-[#E5BE45]">CONNECT • EXPLORE • GROW</span>
+        <span className="text-[#FB923C]">CONNECT • EXPLORE • GROW</span>
         <span>PUTTAPARTHI</span>
       </div>
     </section>

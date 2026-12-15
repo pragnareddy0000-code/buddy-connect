@@ -14,9 +14,9 @@ export function ScheduleForm({ events }: ScheduleFormProps) {
   return (
     <form
       action={formAction}
-      className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-4"
+      className="p-6 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-4"
     >
-      <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">Add Schedule Slot (IST)</h2>
+      <h2 className="font-serif text-xl font-bold text-[#F8FAFF]">Add Schedule Slot (IST)</h2>
 
       {state?.error && (
         <div className="p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-xs text-red-200 flex items-center gap-2">
@@ -39,13 +39,13 @@ export function ScheduleForm({ events }: ScheduleFormProps) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
             Activity *
           </label>
           <select
             name="eventId"
             required
-            className="w-full px-3 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           >
             <option value="">Select activity</option>
             {events.map((ev) => (
@@ -57,7 +57,7 @@ export function ScheduleForm({ events }: ScheduleFormProps) {
         </div>
 
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
             Venue *
           </label>
           <input
@@ -65,43 +65,43 @@ export function ScheduleForm({ events }: ScheduleFormProps) {
             name="venue"
             required
             placeholder="Main Auditorium"
-            className="w-full px-3 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
         </div>
 
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
             Session Label
           </label>
           <input
             type="text"
             name="sessionLabel"
             placeholder="e.g. Introductions"
-            className="w-full px-3 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
         </div>
 
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
             Start Time (IST) *
           </label>
           <input
             type="datetime-local"
             name="startTime"
             required
-            className="w-full px-3 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
         </div>
 
         <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+          <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
             End Time (IST) *
           </label>
           <input
             type="datetime-local"
             name="endTime"
             required
-            className="w-full px-3 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+            className="w-full px-3 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
           />
         </div>
 
@@ -109,7 +109,7 @@ export function ScheduleForm({ events }: ScheduleFormProps) {
           <button
             type="submit"
             disabled={isPending}
-            className="w-full min-h-[42px] px-4 py-2.5 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
+            className="w-full min-h-[42px] px-4 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
           >
             {isPending ? "Saving..." : "Add Slot"}
           </button>

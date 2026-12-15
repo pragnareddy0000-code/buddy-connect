@@ -44,21 +44,21 @@ export default async function AdminRandomPickerPage() {
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-[#D4A72C]/25 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="border-b border-[#3B82F6]/25 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#E5BE45]">
+          <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#FB923C]">
             Distant-Traveller Selection
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#FFF9EF] mt-1">
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#F8FAFF] mt-1">
             Distance-Based Random Picker
           </h1>
-          <p className="text-sm text-[#FFF9EF]/65 mt-1">
+          <p className="text-sm text-[#F8FAFF]/65 mt-1">
             Approximate straight-line distance (Haversine, R = 6,371 km) from confirmed campus coordinates to reviewed locality centres.
           </p>
         </div>
         <Link
           href="/admin/settings"
-          className="px-4 py-2 rounded-full bg-[#1A1512] border border-[#D4A72C]/30 hover:border-[#E5BE45] text-[#FFF9EF] text-xs font-semibold shrink-0 transition-colors"
+          className="px-4 py-2 rounded-full bg-[#132242] border border-[#3B82F6]/30 hover:border-[#FB923C] text-[#F8FAFF] text-xs font-semibold shrink-0 transition-colors"
         >
           Campus Coords: {settings?.campusConfirmed ? "Confirmed ✓" : "Unconfirmed"}
         </Link>

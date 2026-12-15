@@ -35,15 +35,15 @@ export function RevealStage({
   }, [animating, revealedCount, winners.length]);
 
   return (
-    <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-[#1A1512] via-[#111111] to-[#631218]/40 border border-[#D4A72C]/35 text-center space-y-8 shadow-2xl">
+    <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-[#132242] via-[#0B162C] to-[#1D4ED8]/40 border border-[#3B82F6]/35 text-center space-y-8 shadow-2xl">
       <div className="space-y-2">
-        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#9E1B23]/25 border border-[#D4A72C]/40 text-[#E5BE45] text-xs font-bold uppercase tracking-widest">
+        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EA580C]/25 border border-[#3B82F6]/40 text-[#FB923C] text-xs font-bold uppercase tracking-widest">
           <Sparkles className="w-3.5 h-3.5" /> Distant-Traveller Random Draw
         </span>
-        <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#FFF9EF]">
+        <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#F8FAFF]">
           {seriesTitle}
         </h1>
-        <p className="text-sm text-[#FFF9EF]/65">
+        <p className="text-sm text-[#F8FAFF]/65">
           Selected from {eligibleCount} eligible verified participants
         </p>
       </div>
@@ -53,7 +53,7 @@ export function RevealStage({
           <button
             type="button"
             onClick={() => setAnimating(true)}
-            className="min-h-[48px] px-7 py-3 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-widest cursor-pointer transition-colors"
+            className="min-h-[48px] px-7 py-3 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest cursor-pointer transition-colors"
           >
             {animating ? "Revealing..." : "Start Stage Reveal"}
           </button>
@@ -64,7 +64,7 @@ export function RevealStage({
             setAnimating(false);
             setRevealedCount(winners.length);
           }}
-          className="min-h-[48px] px-5 py-3 rounded-full bg-[#111111] border border-[#D4A72C]/30 hover:border-[#E5BE45] text-[#FFF9EF] font-semibold text-xs uppercase tracking-wider cursor-pointer transition-colors"
+          className="min-h-[48px] px-5 py-3 rounded-full bg-[#0B162C] border border-[#3B82F6]/30 hover:border-[#FB923C] text-[#F8FAFF] font-semibold text-xs uppercase tracking-wider cursor-pointer transition-colors"
         >
           Show All Saved Results
         </button>
@@ -79,24 +79,24 @@ export function RevealStage({
               key={w.id}
               className={`p-6 rounded-2xl border transition-all duration-500 ${
                 visible
-                  ? "bg-[#1A1512] border-[#E5BE45] scale-100 opacity-100"
-                  : "bg-[#111111]/60 border-[#D4A72C]/20 scale-95 opacity-40"
+                  ? "bg-[#132242] border-[#FB923C] scale-100 opacity-100"
+                  : "bg-[#0B162C]/60 border-[#3B82F6]/20 scale-95 opacity-40"
               }`}
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-[#E5BE45] block mb-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#FB923C] block mb-2">
                 Selection #{idx + 1}
               </span>
               {visible ? (
                 <>
-                  <div className="font-serif text-2xl font-bold text-[#FFF9EF]">
+                  <div className="font-serif text-2xl font-bold text-[#F8FAFF]">
                     {w.name}
                   </div>
-                  <div className="font-mono text-sm text-[#E5BE45] mt-2">
+                  <div className="font-mono text-sm text-[#FB923C] mt-2">
                     {w.registrationCode}
                   </div>
                 </>
               ) : (
-                <div className="font-serif text-xl text-[#FFF9EF]/45 py-3">
+                <div className="font-serif text-xl text-[#F8FAFF]/45 py-3">
                   Ready to reveal
                 </div>
               )}

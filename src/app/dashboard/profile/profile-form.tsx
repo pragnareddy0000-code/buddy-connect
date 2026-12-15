@@ -19,9 +19,9 @@ export function ProfileForms({ user }: ProfileFormsProps) {
     <div className="space-y-8">
       <form
         action={profileAction}
-        className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-4"
+        className="p-6 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-4"
       >
-        <h2 className="font-serif text-2xl font-bold text-[#FFF9EF]">
+        <h2 className="font-serif text-2xl font-bold text-[#F8FAFF]">
           Student Details
         </h2>
 
@@ -40,7 +40,7 @@ export function ProfileForms({ user }: ProfileFormsProps) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
               Full Name *
             </label>
             <input
@@ -48,22 +48,22 @@ export function ProfileForms({ user }: ProfileFormsProps) {
               name="name"
               required
               defaultValue={user.name}
-              className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3.5 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#FFF9EF]/60 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#F8FAFF]/60 block mb-1.5">
               Email (Verified Login)
             </label>
             <input
               type="email"
               disabled
               value={user.email}
-              className="w-full px-3.5 py-2.5 bg-[#111111]/60 border border-[#D4A72C]/15 rounded-xl text-sm text-[#FFF9EF]/55"
+              className="w-full px-3.5 py-2.5 bg-[#0B162C]/60 border border-[#3B82F6]/15 rounded-xl text-sm text-[#F8FAFF]/55"
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
               Institution *
             </label>
             <input
@@ -71,11 +71,11 @@ export function ProfileForms({ user }: ProfileFormsProps) {
               name="institution"
               required
               defaultValue={user.institution || ""}
-              className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3.5 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
               Department *
             </label>
             <input
@@ -83,11 +83,11 @@ export function ProfileForms({ user }: ProfileFormsProps) {
               name="department"
               required
               defaultValue={user.department || ""}
-              className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3.5 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
               Year of Study *
             </label>
             <input
@@ -95,7 +95,7 @@ export function ProfileForms({ user }: ProfileFormsProps) {
               name="year"
               required
               defaultValue={user.year || ""}
-              className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3.5 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             />
           </div>
         </div>
@@ -103,7 +103,7 @@ export function ProfileForms({ user }: ProfileFormsProps) {
         <button
           type="submit"
           disabled={profilePending}
-          className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
+          className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
         >
           {profilePending ? "Saving..." : "Save Profile"}
         </button>

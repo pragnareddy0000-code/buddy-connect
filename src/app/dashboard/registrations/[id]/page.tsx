@@ -23,7 +23,7 @@ export default async function DashboardRegistrationDetailPage({
     <div className="space-y-6">
       <Link
         href="/dashboard/registrations"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E5BE45] uppercase tracking-wider hover:underline"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FB923C] uppercase tracking-wider hover:underline"
       >
         <ArrowLeft className="w-4 h-4" /> Back to My Passes
       </Link>

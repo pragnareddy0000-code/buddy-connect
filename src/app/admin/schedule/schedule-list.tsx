@@ -35,19 +35,19 @@ export function ScheduleList({ slots }: { slots: SlotItem[] }) {
   return (
     <div className="space-y-3">
       {slots.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 text-center text-sm text-[#FFF9EF]/65">
+        <div className="p-8 rounded-2xl bg-[#132242] border border-[#3B82F6]/25 text-center text-sm text-[#F8FAFF]/65">
           No schedule slots created yet.
         </div>
       ) : (
         slots.map((slot) => (
           <div
             key={slot.id}
-            className="p-4 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            className="p-4 rounded-2xl bg-[#132242] border border-[#3B82F6]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <strong className="text-[#FFF9EF] text-sm">{slot.eventTitle}</strong>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-[#111111] border border-[#D4A72C]/25 text-[#FFF9EF]/65">
+                <strong className="text-[#F8FAFF] text-sm">{slot.eventTitle}</strong>
+                <span className="text-[10px] px-2 py-0.5 rounded bg-[#0B162C] border border-[#3B82F6]/25 text-[#F8FAFF]/65">
                   {slot.eventStatus}
                 </span>
                 {conflictIds.has(slot.id) && (
@@ -56,11 +56,11 @@ export function ScheduleList({ slots }: { slots: SlotItem[] }) {
                   </span>
                 )}
               </div>
-              <div className="text-xs text-[#FFF9EF]/65">
+              <div className="text-xs text-[#F8FAFF]/65">
                 {slot.sessionLabel ? `${slot.sessionLabel} • ` : ""}
                 {slot.venue}
               </div>
-              <div className="text-xs font-medium text-[#E5BE45]">
+              <div className="text-xs font-medium text-[#FB923C]">
                 {formatISTDateTime(slot.startTime)} – {formatISTTime(slot.endTime)}
               </div>
             </div>

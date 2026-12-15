@@ -68,10 +68,10 @@ export function EventAdminControls({
   return (
     <div className="space-y-6">
       {/* Publication Status Control */}
-      <div className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-4">
+      <div className="p-6 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">
+            <h2 className="font-serif text-xl font-bold text-[#F8FAFF]">
               Publication Status
             </h2>
           </div>
@@ -81,7 +81,7 @@ export function EventAdminControls({
                 type="button"
                 disabled={statusLoading}
                 onClick={() => handleStatusChange("PUBLISHED")}
-                className="min-h-[42px] px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#111111] font-bold text-xs cursor-pointer disabled:opacity-50"
+                className="min-h-[42px] px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#0B162C] font-bold text-xs cursor-pointer disabled:opacity-50"
               >
                 Publish Activity
               </button>
@@ -121,12 +121,12 @@ export function EventAdminControls({
       <form
         key={formKey}
         action={coordAction}
-        className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-5"
+        className="p-6 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-5"
       >
         <input type="hidden" name="eventId" value={eventId} />
 
         <div>
-          <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">
+          <h2 className="font-serif text-xl font-bold text-[#F8FAFF]">
             Coordinator Staffing (Atomic Assignment)
           </h2>
         </div>
@@ -150,15 +150,15 @@ export function EventAdminControls({
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/25">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-[#0B162C] border border-[#3B82F6]/25">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
               Faculty Coordinator (Required to publish)
             </label>
             <select
               name="facultyUserId"
               defaultValue={currentFaculty?.userId ?? ""}
-              className="w-full px-3 py-2.5 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3 py-2.5 bg-[#132242] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             >
               <option value="">-- Unassigned --</option>
               {facultyOptions.map((f) => (
@@ -169,7 +169,7 @@ export function EventAdminControls({
             </select>
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#FFF9EF]/75 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#F8FAFF]/75 block mb-1.5">
               Faculty Duty
             </label>
             <input
@@ -177,21 +177,21 @@ export function EventAdminControls({
               name="facultyDuty"
               defaultValue={currentFaculty?.duty ?? ""}
               placeholder="e.g. Guide group formation & oversee safety"
-              className="w-full px-3 py-2.5 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3 py-2.5 bg-[#132242] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/25">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-[#0B162C] border border-[#3B82F6]/25">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-1.5">
-              Student Coordinator 1 (Required to publish)
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
+              Student Co-Ordinator 1 (Required to publish)
             </label>
             <select
               name="student1UserId"
               value={student1UserId}
               onChange={(e) => setStudent1UserId(e.target.value)}
-              className="w-full px-3 py-2.5 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3 py-2.5 bg-[#132242] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             >
               <option value="">-- Unassigned --</option>
               {student1Options.map((s) => (
@@ -202,7 +202,7 @@ export function EventAdminControls({
             </select>
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#FFF9EF]/75 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#F8FAFF]/75 block mb-1.5">
               Student 1 Duty
             </label>
             <input
@@ -210,21 +210,21 @@ export function EventAdminControls({
               name="student1Duty"
               defaultValue={currentStudent1?.duty ?? ""}
               placeholder="e.g. Welcome and check in participants"
-              className="w-full px-3 py-2.5 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3 py-2.5 bg-[#132242] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/25">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-[#0B162C] border border-[#3B82F6]/25">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#FFF9EF]/65 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#F8FAFF]/65 block mb-1.5">
               Student Coordinator 2 (Optional)
             </label>
             <select
               name="student2UserId"
               value={student2UserId}
               onChange={(e) => setStudent2UserId(e.target.value)}
-              className="w-full px-3 py-2.5 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3 py-2.5 bg-[#132242] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             >
               <option value="">-- Unassigned --</option>
               {student2Options.map((s) => (
@@ -235,7 +235,7 @@ export function EventAdminControls({
             </select>
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#FFF9EF]/75 block mb-1.5">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#F8FAFF]/75 block mb-1.5">
               Student 2 Duty
             </label>
             <input
@@ -243,7 +243,7 @@ export function EventAdminControls({
               name="student2Duty"
               defaultValue={currentStudent2?.duty ?? ""}
               placeholder="e.g. Support logistics and headcounts"
-              className="w-full px-3 py-2.5 bg-[#1A1512] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3 py-2.5 bg-[#132242] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             />
           </div>
         </div>
@@ -251,7 +251,7 @@ export function EventAdminControls({
         <button
           type="submit"
           disabled={coordPending}
-          className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
+          className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition-colors"
         >
           {coordPending ? "Saving Staffing..." : "Save Coordinator Assignment"}
         </button>

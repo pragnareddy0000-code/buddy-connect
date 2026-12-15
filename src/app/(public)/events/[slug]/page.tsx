@@ -3,6 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { getPublishedEventBySlug } from "@/db/queries/events";
 import { formatISTDateTime, formatISTTime } from "@/lib/date";
+import { getEventPoster } from "@/lib/event-posters";
+import { formatCoordinatorSlotLabel } from "@/lib/coordinator-labels";
 import {
   MapPin,
   Clock,
@@ -24,65 +26,67 @@ export default async function EventDetailPage({
   const ev = await getPublishedEventBySlug(slug);
   if (!ev) notFound();
 
+  const poster = getEventPoster(ev.slug, ev.posterUrl);
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-16 space-y-8">
       <Link
         href="/events"
-        className="inline-flex items-center gap-2 text-xs font-semibold text-[#E5BE45] uppercase tracking-wider hover:underline"
+        className="inline-flex items-center gap-2 text-xs font-semibold text-[#FB923C] uppercase tracking-wider hover:underline"
       >
         <ArrowLeft className="w-4 h-4" /> Back to all activities
       </Link>
 
-      <div className="rounded-2xl border border-[#D4A72C]/30 bg-[#1A1512] overflow-hidden shadow-xl">
-        <div className="relative h-64 sm:h-80 bg-[#111111]">
-          {ev.posterUrl ? (
+      <div className="rounded-2xl border border-[#3B82F6]/30 bg-[#132242] overflow-hidden shadow-xl">
+        <div className="relative h-64 sm:h-80 bg-[#0B162C]">
+          {poster ? (
             <Image
-              src={ev.posterUrl}
+              src={poster}
               alt={ev.title}
               fill
               unoptimized
               sizes="(max-width: 768px) 100vw, 900px"
-              className="object-cover"
+              className="object-cover object-[center_20%]"
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-[#9E1B23]/40 via-[#1A1512] to-[#111111]" />
+            <div className="absolute inset-0 bg-gradient-to-br from-[#1D4ED8]/45 via-[#132242] to-[#0B162C]" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/65 to-black/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B162C] via-[#0B162C]/65 to-black/20" />
           <div className="absolute bottom-6 left-6 right-6 space-y-2">
-            <span className="inline-block px-3 py-1 rounded-full bg-[#111111]/90 border border-[#D4A72C]/40 text-xs font-bold uppercase tracking-wider text-[#E5BE45]">
+            <span className="inline-block px-3 py-1 rounded-full bg-[#0B162C]/90 border border-[#3B82F6]/40 text-xs font-bold uppercase tracking-wider text-[#FB923C]">
               Free Entry
             </span>
-            <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#FFF9EF]">
+            <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#F8FAFF]">
               {ev.title}
             </h1>
           </div>
         </div>
 
         <div className="p-6 sm:p-8 space-y-8">
-          <p className="text-base text-[#FFF9EF]/85 leading-relaxed">{ev.description}</p>
+          <p className="text-base text-[#F8FAFF]/85 leading-relaxed">{ev.description}</p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/25 space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#E5BE45]">
+            <div className="p-4 rounded-xl bg-[#0B162C] border border-[#3B82F6]/25 space-y-1">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FB923C]">
                 <MapPin className="w-4 h-4" /> Venue
               </div>
-              <p className="text-sm text-[#FFF9EF] font-medium">{ev.venue}</p>
+              <p className="text-sm text-[#F8FAFF] font-medium">{ev.venue}</p>
               {ev.directions && (
-                <p className="text-xs text-[#FFF9EF]/65 flex items-start gap-1.5 pt-1">
-                  <Compass className="w-3.5 h-3.5 text-[#E5BE45] shrink-0 mt-0.5" />
+                <p className="text-xs text-[#F8FAFF]/65 flex items-start gap-1.5 pt-1">
+                  <Compass className="w-3.5 h-3.5 text-[#FB923C] shrink-0 mt-0.5" />
                   <span>{ev.directions}</span>
                 </p>
               )}
             </div>
 
-            <div className="p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/25 space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#E5BE45]">
+            <div className="p-4 rounded-xl bg-[#0B162C] border border-[#3B82F6]/25 space-y-1">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FB923C]">
                 <Clock className="w-4 h-4" /> Registration Window (IST)
               </div>
-              <p className="text-xs text-[#FFF9EF]/80">
+              <p className="text-xs text-[#F8FAFF]/80">
                 Opens: {formatISTDateTime(ev.registrationOpen)}
               </p>
-              <p className="text-xs text-[#FFF9EF]/80">
+              <p className="text-xs text-[#F8FAFF]/80">
                 Closes: {formatISTDateTime(ev.registrationClose)}
               </p>
             </div>
@@ -95,41 +99,41 @@ export default async function EventDetailPage({
                 <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1">
                   Accessibility Information
                 </h2>
-                <p className="text-sm text-[#FFF9EF]/85">{ev.accessibilityInfo}</p>
+                <p className="text-sm text-[#F8FAFF]/85">{ev.accessibilityInfo}</p>
               </div>
             </div>
           )}
 
           {ev.speakerInfo && (
-            <div className="p-4 rounded-xl bg-[#9E1B23]/20 border border-[#D4A72C]/35 flex items-start gap-3">
-              <Mic className="w-5 h-5 text-[#E5BE45] shrink-0 mt-0.5" />
+            <div className="p-4 rounded-xl bg-[#EA580C]/20 border border-[#3B82F6]/35 flex items-start gap-3">
+              <Mic className="w-5 h-5 text-[#FB923C] shrink-0 mt-0.5" />
               <div>
-                <h2 className="text-xs font-bold uppercase tracking-wider text-[#E5BE45] mb-1">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#FB923C] mb-1">
                   Confirmed Speaker Details
                 </h2>
-                <p className="text-sm text-[#FFF9EF]/85">{ev.speakerInfo}</p>
+                <p className="text-sm text-[#F8FAFF]/85">{ev.speakerInfo}</p>
               </div>
             </div>
           )}
 
           {/* Schedule Slots */}
           <div className="space-y-3">
-            <h2 className="font-serif text-2xl font-bold text-[#FFF9EF]">
+            <h2 className="font-serif text-2xl font-bold text-[#F8FAFF]">
               Schedule Slots (IST)
             </h2>
             <div className="space-y-2">
               {ev.schedules.map((slot) => (
                 <div
                   key={slot.id}
-                  className="p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  className="p-4 rounded-xl bg-[#0B162C] border border-[#3B82F6]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                 >
                   <div>
-                    <div className="text-sm font-semibold text-[#FFF9EF]">
+                    <div className="text-sm font-semibold text-[#F8FAFF]">
                       {slot.sessionLabel || ev.title}
                     </div>
-                    <div className="text-xs text-[#FFF9EF]/65">{slot.venue}</div>
+                    <div className="text-xs text-[#F8FAFF]/65">{slot.venue}</div>
                   </div>
-                  <div className="text-xs font-semibold text-[#E5BE45]">
+                  <div className="text-xs font-semibold text-[#FB923C]">
                     {formatISTDateTime(slot.startTime)} – {formatISTTime(slot.endTime)}
                   </div>
                 </div>
@@ -139,43 +143,39 @@ export default async function EventDetailPage({
 
           {/* Public Coordinator List (Names, Roles, Duties only — no private contacts) */}
           <div className="space-y-3">
-            <h2 className="font-serif text-2xl font-bold text-[#FFF9EF] flex items-center gap-2">
-              <Users className="w-5 h-5 text-[#E5BE45]" />
+            <h2 className="font-serif text-2xl font-bold text-[#F8FAFF] flex items-center gap-2">
+              <Users className="w-5 h-5 text-[#FB923C]" />
               Activity Coordinators
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {ev.coordinators.map((coord, idx) => (
                 <div
                   key={`${coord.slot}-${idx}`}
-                  className="p-4 rounded-xl bg-[#111111] border border-[#D4A72C]/25 space-y-1"
+                  className="p-4 rounded-xl bg-[#0B162C] border border-[#3B82F6]/25 space-y-1"
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#E5BE45]">
-                    {coord.slot === "FACULTY"
-                      ? "Faculty Coordinator"
-                      : coord.slot === "STUDENT_1"
-                      ? "Student Coordinator 1"
-                      : "Student Coordinator 2"}
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#FB923C]">
+                    {formatCoordinatorSlotLabel(coord.slot)}
                   </span>
-                  <div className="text-sm font-bold text-[#FFF9EF]">{coord.name}</div>
+                  <div className="text-sm font-bold text-[#F8FAFF]">{coord.name}</div>
                   {coord.department && (
-                    <div className="text-xs text-[#FFF9EF]/60">{coord.department}</div>
+                    <div className="text-xs text-[#F8FAFF]/60">{coord.department}</div>
                   )}
-                  <p className="text-xs text-[#FFF9EF]/80 pt-1">{coord.duty}</p>
+                  <p className="text-xs text-[#F8FAFF]/80 pt-1">{coord.duty}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#D4A72C]/20 flex flex-col sm:flex-row gap-3">
+          <div className="pt-4 border-t border-[#3B82F6]/20 flex flex-col sm:flex-row gap-3">
             <Link
               href={`/register?activity=${encodeURIComponent(ev.slug)}`}
-              className="flex-1 min-h-[48px] inline-flex items-center justify-center rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-widest px-6 transition-colors"
+              className="flex-1 min-h-[48px] inline-flex items-center justify-center rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest px-6 transition-colors"
             >
               Register free for this activity
             </Link>
             <Link
               href="/dashboard"
-              className="min-h-[48px] inline-flex items-center justify-center rounded-full bg-[#111111] border border-[#D4A72C]/30 hover:border-[#E5BE45] text-[#FFF9EF] font-semibold text-xs uppercase tracking-wider px-6 transition-colors"
+              className="min-h-[48px] inline-flex items-center justify-center rounded-full bg-[#0B162C] border border-[#3B82F6]/30 hover:border-[#FB923C] text-[#F8FAFF] font-semibold text-xs uppercase tracking-wider px-6 transition-colors"
             >
               Go to My Buddy Connect
             </Link>

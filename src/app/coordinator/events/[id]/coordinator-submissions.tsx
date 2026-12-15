@@ -56,12 +56,12 @@ export function CoordinatorSubmissions({
       {/* Media Submission (Student & Faculty Coordinators) */}
       <form
         action={mediaAction}
-        className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-4"
+        className="p-6 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-4"
       >
         <input type="hidden" name="eventId" value={event.id} />
         <input type="hidden" name="objectKey" value={objectKey} />
         <div>
-          <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">
+          <h2 className="font-serif text-xl font-bold text-[#F8FAFF]">
             Submit Event Media
           </h2>
         </div>
@@ -71,12 +71,12 @@ export function CoordinatorSubmissions({
           name="title"
           required
           placeholder="Caption / media title"
-          className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+          className="w-full px-3.5 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
         />
 
         <select
           name="mediaType"
-          className="w-full px-3.5 py-2.5 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+          className="w-full px-3.5 py-2.5 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
         >
           <option value="PHOTO">Photo</option>
           <option value="VIDEO">Video</option>
@@ -90,11 +90,11 @@ export function CoordinatorSubmissions({
             const f = e.target.files?.[0];
             if (f) handleFile(f);
           }}
-          className="w-full text-xs text-[#FFF9EF]/80"
+          className="w-full text-xs text-[#F8FAFF]/80"
         />
 
-        <label className="flex items-center gap-2 text-xs text-[#FFF9EF]/80 cursor-pointer">
-          <input type="checkbox" name="consentConfirmed" required className="accent-[#E5BE45]" />
+        <label className="flex items-center gap-2 text-xs text-[#F8FAFF]/80 cursor-pointer">
+          <input type="checkbox" name="consentConfirmed" required className="accent-[#FB923C]" />
           I confirm featured students gave consent for publication
         </label>
 
@@ -107,7 +107,7 @@ export function CoordinatorSubmissions({
         <button
           type="submit"
           disabled={mediaPending || uploading || !objectKey}
-          className="min-h-[42px] px-5 py-2 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+          className="min-h-[42px] px-5 py-2 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
         >
           {uploading ? "Uploading..." : mediaPending ? "Submitting..." : "Submit for Approval"}
         </button>
@@ -118,40 +118,40 @@ export function CoordinatorSubmissions({
         <div className="space-y-6">
           <form
             action={evAction}
-            className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-3"
+            className="p-6 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-3"
           >
             <input type="hidden" name="id" value={event.id} />
             <input type="hidden" name="title" value={event.title} />
             <input type="hidden" name="venue" value={event.venue} />
-            <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">
+            <h2 className="font-serif text-xl font-bold text-[#F8FAFF]">
               Approve Event Content (Faculty)
             </h2>
             <textarea
               name="description"
               rows={2}
               defaultValue={event.description}
-              className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             />
             <input
               type="text"
               name="accessibilityInfo"
               defaultValue={event.accessibilityInfo || ""}
               placeholder="Accessibility notes"
-              className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             />
             <input
               type="text"
               name="speakerInfo"
               defaultValue={event.speakerInfo || ""}
               placeholder="Speaker details"
-              className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             />
-            <label className="flex items-center gap-2 text-xs text-[#FFF9EF]/80 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#F8FAFF]/80 cursor-pointer">
               <input
                 type="checkbox"
                 name="speakerApproved"
                 defaultChecked={event.speakerApproved}
-                className="accent-[#E5BE45]"
+                className="accent-[#FB923C]"
               />
               Approve speaker details for public page
             </label>
@@ -162,7 +162,7 @@ export function CoordinatorSubmissions({
             <button
               type="submit"
               disabled={evPending}
-              className="min-h-[40px] px-5 py-2 rounded-full bg-[#111111] border border-[#D4A72C]/35 hover:border-[#E5BE45] text-[#FFF9EF] font-semibold text-xs cursor-pointer"
+              className="min-h-[40px] px-5 py-2 rounded-full bg-[#0B162C] border border-[#3B82F6]/35 hover:border-[#FB923C] text-[#F8FAFF] font-semibold text-xs cursor-pointer"
             >
               {evPending ? "Saving..." : "Save Content"}
             </button>
@@ -170,10 +170,10 @@ export function CoordinatorSubmissions({
 
           <form
             action={resAction}
-            className="p-6 rounded-2xl bg-[#1A1512] border border-[#D4A72C]/30 space-y-3"
+            className="p-6 rounded-2xl bg-[#132242] border border-[#3B82F6]/30 space-y-3"
           >
             <input type="hidden" name="eventId" value={event.id} />
-            <h2 className="font-serif text-xl font-bold text-[#FFF9EF]">
+            <h2 className="font-serif text-xl font-bold text-[#F8FAFF]">
               Submit Optional Game Result
             </h2>
             <input
@@ -181,7 +181,7 @@ export function CoordinatorSubmissions({
               name="teamOrLabel"
               required
               placeholder="Team / Buddy pair label"
-              className="w-full px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
             />
             <div className="grid grid-cols-2 gap-3">
               <input
@@ -190,13 +190,13 @@ export function CoordinatorSubmissions({
                 min={1}
                 defaultValue={1}
                 required
-                className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+                className="px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
               />
               <input
                 type="text"
                 name="score"
                 placeholder="Score (optional)"
-                className="px-3 py-2 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-xs text-[#FFF9EF] focus:outline-none focus:border-[#E5BE45]"
+                className="px-3 py-2 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-xs text-[#F8FAFF] focus:outline-none focus:border-[#FB923C]"
               />
             </div>
             {resState?.error && <p className="text-xs text-red-300">{resState.error}</p>}
@@ -206,7 +206,7 @@ export function CoordinatorSubmissions({
             <button
               type="submit"
               disabled={resPending}
-              className="min-h-[40px] px-5 py-2 rounded-full bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs cursor-pointer"
+              className="min-h-[40px] px-5 py-2 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs cursor-pointer"
             >
               {resPending ? "Submitting..." : "Submit Result"}
             </button>

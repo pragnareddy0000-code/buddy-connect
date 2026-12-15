@@ -13,7 +13,7 @@ function LoginForm() {
   const isDisabledNotice = searchParams.get("disabled") === "1";
   const nextUrl = searchParams.get("next") || "";
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(searchParams.get("email") || "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(
     isDisabledNotice
@@ -51,11 +51,11 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-[#111111] text-[#FFF9EF]">
-      <div className="w-full max-w-md bg-[#1A1512] border border-[#D4A72C]/30 rounded-2xl p-8 shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-[#0B162C] text-[#F8FAFF]">
+      <div className="w-full max-w-md bg-[#132242] border border-[#3B82F6]/30 rounded-2xl p-6 sm:p-8 shadow-2xl">
         <div className="text-center mb-8">
           <BuddyLogo size="sm" className="justify-center mb-4" />
-          <h1 className="font-serif text-3xl font-bold text-[#FFF9EF]">Sign in</h1>
+          <h1 className="font-serif text-3xl font-bold text-[#F8FAFF]">Sign in</h1>
         </div>
 
         {error && (
@@ -67,7 +67,7 @@ function LoginForm() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45] block mb-2">
+            <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-2">
               Email address
             </label>
             <input
@@ -76,18 +76,18 @@ function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full px-4 py-3 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] placeholder-[#FFF9EF]/40 focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-4 py-3 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] placeholder-[#F8FAFF]/40 focus:outline-none focus:border-[#FB923C]"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#E5BE45]">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C]">
                 Password
               </label>
               <Link
                 href="/auth/forgot-password"
-                className="text-xs font-medium text-[#E5BE45] hover:underline"
+                className="text-xs font-medium text-[#FB923C] hover:underline"
               >
                 Forgot password?
               </Link>
@@ -98,28 +98,28 @@ function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-4 py-3 bg-[#111111] border border-[#D4A72C]/30 rounded-xl text-sm text-[#FFF9EF] placeholder-[#FFF9EF]/40 focus:outline-none focus:border-[#E5BE45]"
+              className="w-full px-4 py-3 bg-[#0B162C] border border-[#3B82F6]/30 rounded-xl text-sm text-[#F8FAFF] placeholder-[#F8FAFF]/40 focus:outline-none focus:border-[#FB923C]"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full min-h-[48px] py-3 bg-[#9E1B23] hover:bg-[#6E1018] text-[#FFF9EF] border border-[#E5BE45]/40 font-bold text-xs uppercase tracking-widest rounded-full transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full min-h-[48px] py-3 bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest rounded-full transition-colors disabled:opacity-50 cursor-pointer"
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>
         </form>
 
-        <div className="mt-6 pt-6 border-t border-[#D4A72C]/20 text-center text-sm text-[#FFF9EF]/70">
+        <div className="mt-6 pt-6 border-t border-[#3B82F6]/20 text-center text-sm text-[#F8FAFF]/70">
           New to Buddy Connect?{" "}
-          <Link href="/auth/register" className="text-[#E5BE45] font-semibold hover:underline">
+          <Link href="/auth/register" className="text-[#FB923C] font-semibold hover:underline">
             Create free account
           </Link>
         </div>
 
         <div className="mt-4 text-center">
-          <Link href="/" className="text-xs text-[#FFF9EF]/55 hover:text-[#E5BE45]">
+          <Link href="/" className="text-xs text-[#F8FAFF]/55 hover:text-[#FB923C]">
             ← Back to Buddy Connect home
           </Link>
         </div>
@@ -130,7 +130,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#111111]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#0B162C]" />}>
       <LoginForm />
     </Suspense>
   );

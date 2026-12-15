@@ -3,29 +3,36 @@
 import Link from "next/link";
 
 interface BuddyLogoProps {
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
   className?: string;
 }
 
 export function BuddyLogo({ size = "md", className = "" }: BuddyLogoProps) {
   const titleSize =
-    size === "sm"
-      ? "text-lg"
+    size === "xs"
+      ? "text-[13px] sm:text-[15px] tracking-[0.07em] sm:tracking-[0.09em]"
+      : size === "sm"
+      ? "text-sm sm:text-base tracking-[0.09em] sm:tracking-[0.12em]"
       : size === "lg"
-      ? "text-3xl md:text-4xl"
-      : "text-xl md:text-2xl";
+      ? "text-2xl sm:text-3xl md:text-4xl tracking-[0.12em] sm:tracking-[0.14em]"
+      : "text-lg sm:text-xl md:text-2xl tracking-[0.12em] sm:tracking-[0.14em]";
+
+  const yearSize =
+    size === "xs"
+      ? "text-[10px] tracking-[0.14em]"
+      : "text-[10px] sm:text-xs md:text-sm tracking-[0.2em] sm:tracking-[0.24em]";
 
   return (
     <Link
       href="/"
-      className={`inline-flex items-baseline gap-2 group ${className}`}
+      className={`inline-flex items-baseline gap-1.5 sm:gap-2 group whitespace-nowrap shrink-0 ${className}`}
     >
       <span
-        className={`font-serif font-bold tracking-[0.14em] text-[#FFF9EF] group-hover:text-[#E5BE45] transition-colors ${titleSize}`}
+        className={`font-serif font-bold text-[#F8FAFF] group-hover:text-[#FB923C] transition-colors ${titleSize}`}
       >
         BUDDY CONNECT
       </span>
-      <span className="font-sans font-bold tracking-[0.24em] text-[#E5BE45] text-xs md:text-sm">
+      <span className={`font-sans font-bold text-[#FB923C] ${yearSize}`}>
         2026
       </span>
     </Link>

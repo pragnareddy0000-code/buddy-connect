@@ -67,37 +67,37 @@ export function FestivalCountdown({
   ];
 
   return (
-    <section className="w-full bg-[#1A1512] border-y border-[#D4A72C]/30 py-8 px-6">
-      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-6">
-        <div className="flex items-center gap-4 text-center lg:text-left">
-          <div className="w-11 h-11 rounded-full bg-[#9E1B23] border border-[#E5BE45]/40 flex items-center justify-center shrink-0">
-            <Clock className="w-5 h-5 text-[#E5BE45]" />
+    <section className="w-full bg-[#132242] border-y border-[#3B82F6]/30 py-6 sm:py-8 px-4 sm:px-6">
+      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-5 sm:gap-6">
+        <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 text-center lg:text-left">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#EA580C] border border-[#FB923C]/50 flex items-center justify-center shrink-0">
+            <Clock className="w-5 h-5 text-[#F8FAFF]" />
           </div>
           <div>
-            <p className="text-[11px] font-bold tracking-[0.35em] uppercase text-[#E5BE45]">
+            <p className="text-[10px] sm:text-[11px] font-bold tracking-[0.25em] sm:tracking-[0.35em] uppercase text-[#60A5FA]">
               COUNTDOWN TO BUDDY CONNECT
             </p>
-            <p className="font-serif text-xl sm:text-2xl text-[#FFF9EF] font-medium">
+            <p className="font-serif text-lg sm:text-2xl text-[#F8FAFF] font-medium">
               {eventDateLabel}
             </p>
           </div>
         </div>
 
         {mounted && timeLeft.started ? (
-          <div className="px-6 py-3 rounded-full bg-[#9E1B23] border border-[#E5BE45]/40 text-[#FFF9EF] font-bold tracking-[0.25em] text-sm uppercase">
+          <div className="px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-[#EA580C] border border-[#FB923C]/40 text-[#F8FAFF] font-bold tracking-[0.2em] sm:tracking-[0.25em] text-xs sm:text-sm uppercase text-center">
             Buddy Connect 2026 Is Live!
           </div>
         ) : (
-          <div className="flex items-center gap-3 sm:gap-5">
+          <div className="grid grid-cols-4 gap-2 sm:gap-4 w-full max-w-sm sm:max-w-none sm:w-auto">
             {blocks.map((block) => (
               <div
                 key={block.label}
-                className="flex flex-col items-center bg-[#111111] border border-[#D4A72C]/35 rounded-xl px-4 py-3 min-w-[74px] sm:min-w-[88px] shadow-[0_0_20px_rgba(212,167,44,0.08)]"
+                className="flex flex-col items-center bg-[#0B162C] border border-[#3B82F6]/35 rounded-xl px-2 sm:px-4 py-2.5 sm:py-3 min-w-0 sm:min-w-[84px] shadow-[0_0_20px_rgba(59,130,246,0.08)]"
               >
-                <span className="font-serif text-3xl sm:text-4xl font-bold text-[#E5BE45] leading-none tabular-nums">
+                <span className="font-serif text-2xl sm:text-4xl font-bold text-[#FB923C] leading-none tabular-nums">
                   {mounted ? String(block.value).padStart(2, "0") : "--"}
                 </span>
-                <span className="text-[9px] font-bold tracking-[0.25em] text-[#FFF9EF]/70 uppercase mt-1.5">
+                <span className="text-[8px] sm:text-[9px] font-bold tracking-[0.14em] sm:tracking-[0.25em] text-[#F8FAFF]/70 uppercase mt-1.5">
                   {block.label}
                 </span>
               </div>
