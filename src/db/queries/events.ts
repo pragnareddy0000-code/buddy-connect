@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { db } from "../index";
 import {
   events,
@@ -7,6 +8,7 @@ import {
   registrations,
   programSettings,
 } from "../schema";
+import { PUBLIC_PROGRAM_TAG } from "@/lib/cache";
 import { asc, desc, eq, inArray, and, sql } from "drizzle-orm";
 
 export interface PublicCoordinatorInfo {
@@ -25,13 +27,29 @@ export interface EventScheduleItem {
   sessionLabel: string | null;
 }
 
+const getCachedProgramSettings = unstable_cache(
+  async () => {
+    const [settings] = await db
+      .select()
+      .from(programSettings)
+      .where(eq(programSettings.id, "default"))
+      .limit(1);
+    return settings || null;
+  },
+  ["public-program-settings"],
+  { revalidate: 60, tags: [PUBLIC_PROGRAM_TAG] }
+);
+
 export async function getProgramSettings() {
-  const [settings] = await db
-    .select()
-    .from(programSettings)
-    .where(eq(programSettings.id, "default"))
-    .limit(1);
-  return settings || null;
+  const settings = await getCachedProgramSettings();
+  if (!settings) return null;
+  return {
+    ...settings,
+    originRetentionDeleteAt: settings.originRetentionDeleteAt
+      ? new Date(settings.originRetentionDeleteAt)
+      : null,
+    updatedAt: new Date(settings.updatedAt),
+  };
 }
 
 async function getConfirmedCountsMap(eventIds: string[]): Promise<Map<string, number>> {
@@ -118,114 +136,156 @@ async function getSchedulesMap(
 }
 
 /**
- * Public-safe query for published/completed activities.
+ * Public-safe cached query for published/completed activities.
  * Never returns DRAFT events, private contact info, or remoteMeetingUrl.
  */
+const getCachedPublishedEventsWithDetails = unstable_cache(
+  async () => {
+    const rows = await db
+      .select({
+        id: events.id,
+        slug: events.slug,
+        title: events.title,
+        description: events.description,
+        venue: events.venue,
+        directions: events.directions,
+        accessibilityInfo: events.accessibilityInfo,
+        capacity: events.capacity,
+        posterUrl: events.posterUrl,
+        speakerInfo: events.speakerInfo,
+        speakerApproved: events.speakerApproved,
+        registrationOpen: events.registrationOpen,
+        registrationClose: events.registrationClose,
+        status: events.status,
+        sortOrder: events.sortOrder,
+      })
+      .from(events)
+      .where(inArray(events.status, ["PUBLISHED", "COMPLETED"]))
+      .orderBy(asc(events.sortOrder), asc(events.createdAt));
+
+    const ids = rows.map((r) => r.id);
+    const [coordsMap, schedMap] = await Promise.all([
+      getPublicCoordinatorsMap(ids),
+      getSchedulesMap(ids),
+    ]);
+
+    return rows.map((ev) => ({
+      ...ev,
+      speakerInfo: ev.speakerApproved ? ev.speakerInfo : null,
+      confirmedCount: 0,
+      remainingSeats: ev.capacity,
+      coordinators: coordsMap.get(ev.id) || [],
+      schedules: schedMap.get(ev.id) || [],
+    }));
+  },
+  ["public-published-events"],
+  { revalidate: 60, tags: [PUBLIC_PROGRAM_TAG] }
+);
+
 export async function getPublishedEventsWithDetails() {
-  const rows = await db
-    .select({
-      id: events.id,
-      slug: events.slug,
-      title: events.title,
-      description: events.description,
-      venue: events.venue,
-      directions: events.directions,
-      accessibilityInfo: events.accessibilityInfo,
-      capacity: events.capacity,
-      posterUrl: events.posterUrl,
-      speakerInfo: events.speakerInfo,
-      speakerApproved: events.speakerApproved,
-      registrationOpen: events.registrationOpen,
-      registrationClose: events.registrationClose,
-      status: events.status,
-      sortOrder: events.sortOrder,
-    })
-    .from(events)
-    .where(inArray(events.status, ["PUBLISHED", "COMPLETED"]))
-    .orderBy(asc(events.sortOrder), asc(events.createdAt));
+  const rows = await getCachedPublishedEventsWithDetails();
+  return rows.map((ev) => ({
+    ...ev,
+    registrationOpen: new Date(ev.registrationOpen),
+    registrationClose: new Date(ev.registrationClose),
+    schedules: ev.schedules.map((s) => ({
+      ...s,
+      startTime: new Date(s.startTime),
+      endTime: new Date(s.endTime),
+    })),
+  }));
+}
 
-  const ids = rows.map((r) => r.id);
-  const [countsMap, coordsMap, schedMap] = await Promise.all([
-    getConfirmedCountsMap(ids),
-    getPublicCoordinatorsMap(ids),
-    getSchedulesMap(ids),
-  ]);
+const getCachedPublishedEventBySlug = unstable_cache(
+  async (slug: string) => {
+    const [ev] = await db
+      .select({
+        id: events.id,
+        slug: events.slug,
+        title: events.title,
+        description: events.description,
+        venue: events.venue,
+        directions: events.directions,
+        accessibilityInfo: events.accessibilityInfo,
+        capacity: events.capacity,
+        posterUrl: events.posterUrl,
+        speakerInfo: events.speakerInfo,
+        speakerApproved: events.speakerApproved,
+        registrationOpen: events.registrationOpen,
+        registrationClose: events.registrationClose,
+        status: events.status,
+        sortOrder: events.sortOrder,
+      })
+      .from(events)
+      .where(and(eq(events.slug, slug), inArray(events.status, ["PUBLISHED", "COMPLETED"])))
+      .limit(1);
 
-  return rows.map((ev) => {
-    const confirmedCount = countsMap.get(ev.id) || 0;
+    if (!ev) return null;
+
+    const [coordsMap, schedMap] = await Promise.all([
+      getPublicCoordinatorsMap([ev.id]),
+      getSchedulesMap([ev.id]),
+    ]);
+
     return {
       ...ev,
       speakerInfo: ev.speakerApproved ? ev.speakerInfo : null,
-      confirmedCount,
-      remainingSeats: Math.max(0, ev.capacity - confirmedCount),
+      confirmedCount: 0,
+      remainingSeats: ev.capacity,
       coordinators: coordsMap.get(ev.id) || [],
       schedules: schedMap.get(ev.id) || [],
     };
-  });
-}
+  },
+  ["public-published-event-by-slug"],
+  { revalidate: 60, tags: [PUBLIC_PROGRAM_TAG] }
+);
 
 export async function getPublishedEventBySlug(slug: string) {
-  const [ev] = await db
-    .select({
-      id: events.id,
-      slug: events.slug,
-      title: events.title,
-      description: events.description,
-      venue: events.venue,
-      directions: events.directions,
-      accessibilityInfo: events.accessibilityInfo,
-      capacity: events.capacity,
-      posterUrl: events.posterUrl,
-      speakerInfo: events.speakerInfo,
-      speakerApproved: events.speakerApproved,
-      registrationOpen: events.registrationOpen,
-      registrationClose: events.registrationClose,
-      status: events.status,
-      sortOrder: events.sortOrder,
-    })
-    .from(events)
-    .where(and(eq(events.slug, slug), inArray(events.status, ["PUBLISHED", "COMPLETED"])))
-    .limit(1);
-
+  const ev = await getCachedPublishedEventBySlug(slug);
   if (!ev) return null;
-
-  const [countsMap, coordsMap, schedMap] = await Promise.all([
-    getConfirmedCountsMap([ev.id]),
-    getPublicCoordinatorsMap([ev.id]),
-    getSchedulesMap([ev.id]),
-  ]);
-  const confirmedCount = countsMap.get(ev.id) || 0;
-
   return {
     ...ev,
-    speakerInfo: ev.speakerApproved ? ev.speakerInfo : null,
-    confirmedCount,
-    remainingSeats: Math.max(0, ev.capacity - confirmedCount),
-    coordinators: coordsMap.get(ev.id) || [],
-    schedules: schedMap.get(ev.id) || [],
+    registrationOpen: new Date(ev.registrationOpen),
+    registrationClose: new Date(ev.registrationClose),
+    schedules: ev.schedules.map((s) => ({
+      ...s,
+      startTime: new Date(s.startTime),
+      endTime: new Date(s.endTime),
+    })),
   };
 }
 
-export async function getPublicSchedule() {
-  const rows = await db
-    .select({
-      id: schedules.id,
-      eventId: schedules.eventId,
-      venue: schedules.venue,
-      startTime: schedules.startTime,
-      endTime: schedules.endTime,
-      sessionLabel: schedules.sessionLabel,
-      eventTitle: events.title,
-      eventSlug: events.slug,
-      eventStatus: events.status,
-      accessibilityInfo: events.accessibilityInfo,
-    })
-    .from(schedules)
-    .innerJoin(events, eq(schedules.eventId, events.id))
-    .where(inArray(events.status, ["PUBLISHED", "COMPLETED"]))
-    .orderBy(asc(schedules.startTime));
+const getCachedPublicSchedule = unstable_cache(
+  async () => {
+    return await db
+      .select({
+        id: schedules.id,
+        eventId: schedules.eventId,
+        venue: schedules.venue,
+        startTime: schedules.startTime,
+        endTime: schedules.endTime,
+        sessionLabel: schedules.sessionLabel,
+        eventTitle: events.title,
+        eventSlug: events.slug,
+        eventStatus: events.status,
+        accessibilityInfo: events.accessibilityInfo,
+      })
+      .from(schedules)
+      .innerJoin(events, eq(schedules.eventId, events.id))
+      .where(inArray(events.status, ["PUBLISHED", "COMPLETED"]))
+      .orderBy(asc(schedules.startTime));
+  },
+  ["public-schedule"],
+  { revalidate: 60, tags: [PUBLIC_PROGRAM_TAG] }
+);
 
-  return rows;
+export async function getPublicSchedule() {
+  const rows = await getCachedPublicSchedule();
+  return rows.map((row) => ({
+    ...row,
+    startTime: new Date(row.startTime),
+    endTime: new Date(row.endTime),
+  }));
 }
 
 export async function getAllEventsAdmin() {

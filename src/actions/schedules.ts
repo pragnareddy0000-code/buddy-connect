@@ -7,6 +7,7 @@ import { parseISTDateTimeLocal, intervalsOverlap, formatISTTime } from "@/lib/da
 import { logAudit } from "@/lib/audit";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { invalidatePublicProgramCache } from "@/lib/cache";
 
 export type ScheduleActionResult = {
   success?: boolean;
@@ -83,6 +84,7 @@ export async function createScheduleAction(
   revalidatePath(`/admin/events/${eventId}`);
   revalidatePath("/schedule");
   revalidatePath("/");
+  invalidatePublicProgramCache();
 
   if (venueConflicts.length > 0) {
     const first = venueConflicts[0];
@@ -130,5 +132,6 @@ export async function deleteScheduleAction(
   revalidatePath("/admin/events");
   revalidatePath(`/admin/events/${existing.eventId}`);
   revalidatePath("/schedule");
+  invalidatePublicProgramCache();
   return { success: true };
 }

@@ -7,6 +7,7 @@ import { parseISTDateTimeLocal } from "@/lib/date";
 import { logAudit } from "@/lib/audit";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { invalidatePublicProgramCache } from "@/lib/cache";
 import { redirect } from "next/navigation";
 
 export type EventActionResult = {
@@ -265,6 +266,7 @@ export async function updateEventAction(
   revalidatePath(`/coordinator/events/${id}`);
   revalidatePath("/events");
   revalidatePath("/");
+  invalidatePublicProgramCache();
 
   if (isAdmin) {
     redirect(`/admin/events/${id}`);
@@ -314,6 +316,7 @@ export async function setEventStatusAction(
     revalidatePath("/events");
     revalidatePath("/schedule");
     revalidatePath("/");
+    invalidatePublicProgramCache();
   }
   return result;
 }
@@ -341,5 +344,6 @@ export async function deleteEventAction(
   revalidatePath("/events");
   revalidatePath("/schedule");
   revalidatePath("/");
+  invalidatePublicProgramCache();
   return { success: true };
 }

@@ -12,6 +12,7 @@ import { logAudit } from "@/lib/audit";
 import { validateEventForPublication } from "./events";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { invalidatePublicProgramCache } from "@/lib/cache";
 
 export type CoordinatorActionResult = {
   success?: boolean;
@@ -113,6 +114,7 @@ export async function updateAccountRoleAndStatusAction(
   revalidatePath("/admin/events");
   revalidatePath("/events");
   revalidatePath("/");
+  invalidatePublicProgramCache();
   return { success: true, revertedToDraft: revertedAny };
 }
 
@@ -284,6 +286,7 @@ export async function assignEventCoordinatorsAction(
     revalidatePath("/coordinator");
     revalidatePath("/events");
     revalidatePath("/");
+    invalidatePublicProgramCache();
   }
   return outcome;
 }

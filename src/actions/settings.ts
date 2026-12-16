@@ -6,6 +6,7 @@ import { getAuthorizedActor } from "@/lib/auth/permissions";
 import { parseISTDateTimeLocal } from "@/lib/date";
 import { logAudit } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
+import { invalidatePublicProgramCache } from "@/lib/cache";
 
 export async function updateProgramSettingsAction(
   _prevState: { success?: boolean; error?: string; message?: string } | null,
@@ -84,5 +85,6 @@ export async function updateProgramSettingsAction(
   revalidatePath("/admin/random-picker");
   revalidatePath("/admin/certificates");
   revalidatePath("/");
+  invalidatePublicProgramCache();
   return { success: true, message: "Program settings saved." };
 }

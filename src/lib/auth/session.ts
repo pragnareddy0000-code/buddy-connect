@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { headers } from "next/headers";
 import { serverAuth } from "@/lib/auth/server";
 import { db } from "@/db";
 import { profiles, type Profile } from "@/db/schema";
@@ -11,6 +12,13 @@ export interface AppSession {
 }
 
 export const getSession = cache(async (): Promise<AppSession | null> => {
+  // Short-circuit immediately when no Neon Auth session cookie is present so
+  // anonymous visitors do not incur a remote get-session HTTP round trip.
+  const cookieHeader = (await headers()).get("cookie") || "";
+  if (!cookieHeader.includes("neon-auth.session_token")) {
+    return null;
+  }
+
   let authData: Awaited<ReturnType<typeof serverAuth.getSession>>["data"] | null = null;
   try {
     const res = await serverAuth.getSession();
