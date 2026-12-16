@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireCoordinator } from "@/lib/auth/permissions";
 import { getCoordinatorAssignedEvents } from "@/db/queries/dashboard";
 import { formatCoordinatorSlotLabel } from "@/lib/coordinator-labels";
-import { QrCode, Users, MapPin } from "lucide-react";
+import { QrCode, Users, MapPin, Download } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -15,13 +15,23 @@ export default async function CoordinatorHomePage() {
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-[#3B82F6]/25 pb-6">
-        <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#FB923C]">
-          {user.role.replace(/_/g, " ")}
-        </span>
-        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#F8FAFF] mt-1">
-          My Assigned Events
-        </h1>
+      <div className="border-b border-[#3B82F6]/25 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#FB923C]">
+            {user.role.replace(/_/g, " ")}
+          </span>
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#F8FAFF] mt-1">
+            My Assigned Events
+          </h1>
+        </div>
+
+        <a
+          href="/api/coordinator/participants/export"
+          className="min-h-[40px] px-4 py-2 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors self-start sm:self-auto"
+        >
+          <Download className="w-3.5 h-3.5" />
+          Participants (.xlsx)
+        </a>
       </div>
 
       {assigned.length === 0 ? (

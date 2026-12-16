@@ -1,4 +1,5 @@
-import { auth } from "@/lib/auth/server";
+import { cache } from "react";
+import { serverAuth } from "@/lib/auth/server";
 import { db } from "@/db";
 import { profiles, type Profile } from "@/db/schema";
 import { eq } from "drizzle-orm";
@@ -9,10 +10,10 @@ export interface AppSession {
   authUserId: string;
 }
 
-export async function getSession(): Promise<AppSession | null> {
-  let authData: Awaited<ReturnType<typeof auth.getSession>>["data"] | null = null;
+export const getSession = cache(async (): Promise<AppSession | null> => {
+  let authData: Awaited<ReturnType<typeof serverAuth.getSession>>["data"] | null = null;
   try {
-    const res = await auth.getSession();
+    const res = await serverAuth.getSession();
     authData = res.data;
   } catch (err) {
     console.error("Neon Auth getSession error:", err);
@@ -90,4 +91,4 @@ export async function getSession(): Promise<AppSession | null> {
     emailVerified: Boolean(authUser.emailVerified),
     authUserId: authUser.id,
   };
-}
+});

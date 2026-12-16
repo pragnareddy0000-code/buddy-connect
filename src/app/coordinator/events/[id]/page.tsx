@@ -6,7 +6,7 @@ import { getEventRoster } from "@/db/queries/dashboard";
 import { formatISTTime } from "@/lib/date";
 import { formatCoordinatorSlotLabel } from "@/lib/coordinator-labels";
 import { CoordinatorSubmissions } from "./coordinator-submissions";
-import { ArrowLeft, QrCode, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, QrCode, CheckCircle2, Download } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -51,12 +51,20 @@ export default async function CoordinatorEventDetailPage({
           </p>
         </div>
 
-        <Link
-          href={`/coordinator/events/${ev.id}/check-in`}
-          className="min-h-[46px] px-5 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
-        >
-          <QrCode className="w-4 h-4" /> Open QR &amp; Roster Check-In
-        </Link>
+        <div className="flex flex-wrap gap-2.5 shrink-0">
+          <a
+            href={`/api/coordinator/participants/export?eventId=${encodeURIComponent(ev.id)}`}
+            className="min-h-[46px] px-5 py-2.5 rounded-full bg-[#0B162C] border border-[#3B82F6]/35 hover:border-[#FB923C] text-[#F8FAFF] font-semibold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors"
+          >
+            <Download className="w-4 h-4 text-[#FB923C]" /> Export Excel (.xlsx)
+          </a>
+          <Link
+            href={`/coordinator/events/${ev.id}/check-in`}
+            className="min-h-[46px] px-5 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors"
+          >
+            <QrCode className="w-4 h-4" /> Open QR &amp; Roster Check-In
+          </Link>
+        </div>
       </div>
 
       {/* Media & Faculty Content Tools */}

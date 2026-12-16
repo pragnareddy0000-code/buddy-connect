@@ -6,8 +6,9 @@ import {
   eventCoordinators,
   attendance,
   travelOrigins,
+  institutionFriends,
 } from "../schema";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 
 export async function getAdminOverviewStats() {
   const [distinctStudents] = await db
@@ -156,4 +157,126 @@ export async function getEventRoster(eventId: string) {
     .orderBy(desc(registrations.confirmedAt));
 
   return rows;
+}
+
+export interface RegisteredUserFriend {
+  id: string;
+  friendName: string;
+  department: string;
+  year: string;
+  rollOrEmail: string | null;
+  phone: string | null;
+  createdAt: string;
+}
+
+export interface RegisteredUserActivity {
+  registrationId: string;
+  eventTitle: string;
+  registrationCode: string;
+  status: "CONFIRMED" | "CANCELLED";
+}
+
+export interface RegisteredUserRecord {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  institution: string | null;
+  department: string | null;
+  year: string | null;
+  role: string;
+  isActive: boolean;
+  createdAt: string;
+  profileCompleted: boolean;
+  friend: RegisteredUserFriend | null;
+  activities: RegisteredUserActivity[];
+}
+
+export async function getAdminRegisteredUsers(): Promise<RegisteredUserRecord[]> {
+  const userRows = await db
+    .select()
+    .from(profiles)
+    .where(ne(profiles.role, "ADMIN"))
+    .orderBy(desc(profiles.createdAt));
+
+  if (userRows.length === 0) return [];
+
+  const userIds = userRows.map((u) => u.id);
+
+  const [friendRows, regRows] = await Promise.all([
+    db
+      .select()
+      .from(institutionFriends)
+      .where(inArray(institutionFriends.participantId, userIds)),
+    db
+      .select({
+        participantId: registrations.participantId,
+        registrationId: registrations.id,
+        registrationCode: registrations.registrationCode,
+        status: registrations.status,
+        eventTitle: events.title,
+      })
+      .from(registrations)
+      .innerJoin(events, eq(registrations.eventId, events.id))
+      .where(inArray(registrations.participantId, userIds))
+      .orderBy(desc(registrations.confirmedAt)),
+  ]);
+
+  const friendMap = new Map<string, RegisteredUserFriend>();
+  for (const f of friendRows) {
+    if (!friendMap.has(f.participantId)) {
+      friendMap.set(f.participantId, {
+        id: f.id,
+        friendName: f.friendName,
+        department: f.department,
+        year: f.year,
+        rollOrEmail: f.rollOrEmail,
+        phone: f.phone,
+        createdAt: f.createdAt.toISOString(),
+      });
+    }
+  }
+
+  const activityMap = new Map<string, RegisteredUserActivity[]>();
+  for (const r of regRows) {
+    const list = activityMap.get(r.participantId) || [];
+    list.push({
+      registrationId: r.registrationId,
+      eventTitle: r.eventTitle,
+      registrationCode: r.registrationCode,
+      status: r.status,
+    });
+    activityMap.set(r.participantId, list);
+  }
+
+  return userRows
+    .filter(
+      (u) =>
+        u.role === "PARTICIPANT" ||
+        friendMap.has(u.id) ||
+        activityMap.has(u.id)
+    )
+    .map((u) => {
+      const profileCompleted = Boolean(
+        u.institution?.trim() &&
+          u.department?.trim() &&
+          u.year?.trim() &&
+          u.phone?.trim()
+      );
+      return {
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        phone: u.phone,
+        institution: u.institution,
+        department: u.department,
+        year: u.year,
+        role: u.role,
+        isActive: u.isActive,
+        createdAt: u.createdAt.toISOString(),
+        profileCompleted,
+        friend: friendMap.get(u.id) || null,
+        activities: activityMap.get(u.id) || [],
+      };
+    });
 }

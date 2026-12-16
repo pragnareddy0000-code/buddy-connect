@@ -16,6 +16,7 @@ export default async function AdminLayout({
     { label: "Events", href: "/admin/events", iconName: "events" },
     { label: "Schedule (IST)", href: "/admin/schedule", iconName: "schedule" },
     { label: "Coordinators", href: "/admin/coordinators", iconName: "coordinators" },
+    { label: "Registered Users", href: "/admin/registered-users", iconName: "user" },
     { label: "Participants", href: "/admin/participants", iconName: "participants" },
     { label: "Gallery & Results", href: "/admin/gallery", iconName: "gallery" },
     { label: "Certificates", href: "/admin/certificates", iconName: "certificates" },

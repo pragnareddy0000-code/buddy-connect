@@ -135,7 +135,7 @@ function LoginForm() {
         <div className="mt-6 pt-6 border-t border-[#3B82F6]/20 text-center text-sm text-[#F8FAFF]/70">
           New to Buddy Connect?{" "}
           <Link href="/auth/register" className="text-[#FB923C] font-semibold hover:underline">
-            Create free account
+            Create Account
           </Link>
         </div>
 
