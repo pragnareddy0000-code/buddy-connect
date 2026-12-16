@@ -20,6 +20,8 @@ export const profiles = pgTable("profiles", {
   institution: text("institution"),
   department: text("department"),
   year: text("year"),
+  phone: text("phone"),
+  phoneCanonical: text("phone_canonical").unique(),
   role: text("role", { enum: PROFILE_ROLES })
     .default("PARTICIPANT")
     .notNull(),

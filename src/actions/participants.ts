@@ -19,10 +19,10 @@ export async function adminCorrectParticipantAction(
   if (!profileId) return { error: "Participant ID is required." };
 
   const parsed = profileSchema.safeParse({
-    name: formData.get("name"),
-    institution: formData.get("institution"),
-    department: formData.get("department"),
-    year: formData.get("year"),
+    name: String(formData.get("name") ?? ""),
+    institution: String(formData.get("institution") ?? ""),
+    department: String(formData.get("department") ?? ""),
+    year: String(formData.get("year") ?? ""),
   });
 
   if (!parsed.success) {

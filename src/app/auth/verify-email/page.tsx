@@ -92,11 +92,17 @@ function VerifyEmailForm() {
 
         <form onSubmit={handleVerify} className="space-y-4">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
+            <label
+              htmlFor="verify-email"
+              className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5"
+            >
               Email Address
             </label>
             <input
+              id="verify-email"
+              name="email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmailInput(e.target.value)}
@@ -106,11 +112,17 @@ function VerifyEmailForm() {
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
+            <label
+              htmlFor="verify-otp"
+              className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5"
+            >
               Verification Code
             </label>
             <input
+              id="verify-otp"
+              name="otp"
               type="text"
+              autoComplete="one-time-code"
               required
               value={otp}
               onChange={(e) => setOtp(e.target.value)}

@@ -1,10 +1,19 @@
 import { requireAuth } from "@/lib/auth/permissions";
+import { db } from "@/db";
+import { institutionFriends } from "@/db/schema";
+import { asc, eq } from "drizzle-orm";
 import { ProfileForms } from "./profile-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardProfilePage() {
   const user = await requireAuth();
+  const [friend] = await db
+    .select()
+    .from(institutionFriends)
+    .where(eq(institutionFriends.participantId, user.id))
+    .orderBy(asc(institutionFriends.createdAt))
+    .limit(1);
 
   return (
     <div className="space-y-8">
@@ -17,7 +26,7 @@ export default async function DashboardProfilePage() {
         </h1>
       </div>
 
-      <ProfileForms user={user} />
+      <ProfileForms user={user} friend={friend || null} />
     </div>
   );
 }

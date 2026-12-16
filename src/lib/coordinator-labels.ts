@@ -1,7 +1,7 @@
 const COORDINATOR_SLOT_LABELS: Record<string, string> = {
   FACULTY: "Faculty Coordinator",
   STUDENT_1: "Student Co-Ordinator 1",
-  STUDENT_2: "Student Coordinator 2",
+  STUDENT_2: "Student Co-Ordinator 2",
   ADMIN: "Admin",
 };
 

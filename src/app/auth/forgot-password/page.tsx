@@ -95,11 +95,17 @@ export default function ForgotPasswordPage() {
         {step === "request" ? (
           <form onSubmit={handleRequestCode} className="space-y-4">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
+              <label
+                htmlFor="forgot-email"
+                className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5"
+              >
                 Email Address
               </label>
               <input
+                id="forgot-email"
+                name="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -119,11 +125,17 @@ export default function ForgotPasswordPage() {
         ) : (
           <form onSubmit={handleResetPassword} className="space-y-4">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
+              <label
+                htmlFor="forgot-otp"
+                className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5"
+              >
                 Recovery Code
               </label>
               <input
+                id="forgot-otp"
+                name="otp"
                 type="text"
+                autoComplete="one-time-code"
                 required
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
@@ -133,11 +145,17 @@ export default function ForgotPasswordPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
+              <label
+                htmlFor="forgot-new-password"
+                className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5"
+              >
                 New Password
               </label>
               <input
+                id="forgot-new-password"
+                name="password"
                 type="password"
+                autoComplete="new-password"
                 required
                 minLength={8}
                 value={password}

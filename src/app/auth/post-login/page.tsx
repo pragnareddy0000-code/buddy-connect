@@ -33,5 +33,16 @@ export default async function PostLoginPage({
   ) {
     redirect("/coordinator");
   }
+
+  const isProfileIncomplete =
+    !session.user.institution?.trim() ||
+    !session.user.department?.trim() ||
+    !session.user.year?.trim() ||
+    !session.user.phone?.trim();
+
+  if (isProfileIncomplete) {
+    redirect("/dashboard/profile?onboarding=1");
+  }
+
   redirect("/dashboard");
 }

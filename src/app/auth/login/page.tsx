@@ -28,13 +28,13 @@ function LoginForm() {
     setLoading(true);
 
     try {
-      const { error: signInError } = await authClient.signIn.email({
+      const result = await authClient.signIn.email({
         email: email.trim().toLowerCase(),
         password,
       });
 
-      if (signInError) {
-        setError(signInError.message || "Invalid email or password.");
+      if (result?.error) {
+        setError(result.error.message || "Invalid email or password.");
         setLoading(false);
         return;
       }
@@ -44,8 +44,17 @@ function LoginForm() {
         : "/auth/post-login";
       router.push(target);
       router.refresh();
-    } catch {
-      setError("Unable to sign in right now. Please try again.");
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : typeof err === "object" &&
+            err !== null &&
+            "message" in err &&
+            typeof (err as { message?: unknown }).message === "string"
+          ? (err as { message: string }).message
+          : "Invalid email or password.";
+      setError(message);
       setLoading(false);
     }
   }
@@ -67,11 +76,17 @@ function LoginForm() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-2">
+            <label
+              htmlFor="login-email"
+              className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-2"
+            >
               Email address
             </label>
             <input
+              id="login-email"
+              name="email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -82,7 +97,10 @@ function LoginForm() {
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C]">
+              <label
+                htmlFor="login-password"
+                className="text-xs font-semibold uppercase tracking-wider text-[#FB923C]"
+              >
                 Password
               </label>
               <Link
@@ -93,7 +111,10 @@ function LoginForm() {
               </Link>
             </div>
             <input
+              id="login-password"
+              name="password"
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}

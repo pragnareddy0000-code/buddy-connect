@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { db, pool } from "../db";
 import {
   events,
+  institutionFriends,
   profiles,
   registrations,
   attendance,
@@ -160,6 +161,43 @@ async function main() {
       db.insert(attendance).values({
         registrationId: winnerReg.id,
         checkedInByUserId: p1.id,
+      })
+    );
+
+    // 6. Cross-account phone uniqueness check (profiles + institution_friends)
+    const testPhone1 = `99887${Date.now().toString().slice(-5)}`;
+    const testPhone2 = `99886${Date.now().toString().slice(-5)}`;
+    await db
+      .update(profiles)
+      .set({ phone: testPhone1, phoneCanonical: testPhone1 })
+      .where(eq(profiles.id, p1.id));
+
+    await assert.rejects(() =>
+      db
+        .update(profiles)
+        .set({ phone: testPhone1, phoneCanonical: testPhone1 })
+        .where(eq(profiles.id, p2.id))
+    );
+
+    await db.insert(institutionFriends).values({
+      participantId: p1.id,
+      friendName: "Friend One",
+      department: "CSE",
+      year: "2nd Year",
+      rollOrEmail: "24XX1A0599",
+      phone: testPhone2,
+      phoneCanonical: testPhone2,
+    });
+
+    await assert.rejects(() =>
+      db.insert(institutionFriends).values({
+        participantId: p2.id,
+        friendName: "Friend Two",
+        department: "ECE",
+        year: "2nd Year",
+        rollOrEmail: "24XX1A0499",
+        phone: testPhone2,
+        phoneCanonical: testPhone2,
       })
     );
 

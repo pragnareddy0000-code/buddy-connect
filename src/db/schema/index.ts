@@ -1,4 +1,5 @@
 export * from "./profiles";
+export * from "./friends";
 export * from "./settings";
 export * from "./events";
 export * from "./schedules";

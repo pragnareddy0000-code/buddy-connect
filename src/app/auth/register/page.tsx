@@ -53,8 +53,8 @@ export default function RegisterPage() {
     setStatus(null);
     setAlreadyExists(false);
 
-    if (name.trim().length < 2) {
-      setError("Please enter your full name (at least 2 characters).");
+    if (name.trim().length < 2 || !/[A-Za-z]/.test(name)) {
+      setError("Please enter your full name (at least 2 letters).");
       return;
     }
 
@@ -111,8 +111,8 @@ export default function RegisterPage() {
     setError(null);
     setStatus(null);
 
-    if (!otp.trim()) {
-      setError("Please enter the verification code sent to your email.");
+    if (otp.trim().length < 6) {
+      setError("Please enter the 6-digit verification code sent to your email.");
       return;
     }
 
@@ -230,12 +230,14 @@ export default function RegisterPage() {
 
       if (signInErr) {
         setError(signInErr.message || "Password saved, please sign in.");
-        router.push(`/auth/login?email=${encodeURIComponent(normalizedEmail)}`);
+        router.push(
+          `/auth/login?email=${encodeURIComponent(normalizedEmail)}&next=${encodeURIComponent("/dashboard/profile?onboarding=1")}`
+        );
         return;
       }
 
       setTempPassword(null);
-      router.push("/auth/post-login");
+      router.push("/auth/post-login?next=%2Fdashboard%2Fprofile%3Fonboarding%3D1");
       router.refresh();
     } catch {
       setError("Could not complete registration. Please try again.");
@@ -283,11 +285,17 @@ export default function RegisterPage() {
         {step === "details" && (
           <form onSubmit={handleSendVerification} className="space-y-4">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
+              <label
+                htmlFor="register-name"
+                className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5"
+              >
                 Full Name *
               </label>
               <input
+                id="register-name"
+                name="name"
                 type="text"
+                autoComplete="name"
                 required
                 minLength={2}
                 value={name}
@@ -298,11 +306,17 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
+              <label
+                htmlFor="register-email"
+                className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5"
+              >
                 Email Address *
               </label>
               <input
+                id="register-email"
+                name="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -342,11 +356,17 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
+              <label
+                htmlFor="register-otp"
+                className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5"
+              >
                 Verification Code *
               </label>
               <input
+                id="register-otp"
+                name="otp"
                 type="text"
+                autoComplete="one-time-code"
                 required
                 inputMode="numeric"
                 value={otp}
@@ -397,12 +417,18 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
+              <label
+                htmlFor="register-password"
+                className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5"
+              >
                 Create Password *
               </label>
               <div className="relative">
                 <input
+                  id="register-password"
+                  name="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   required
                   minLength={8}
                   value={password}
@@ -422,12 +448,18 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5">
+              <label
+                htmlFor="register-confirm-password"
+                className="text-xs font-semibold uppercase tracking-wider text-[#FB923C] block mb-1.5"
+              >
                 Confirm Password *
               </label>
               <div className="relative">
                 <input
+                  id="register-confirm-password"
+                  name="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   required
                   minLength={8}
                   value={confirmPassword}

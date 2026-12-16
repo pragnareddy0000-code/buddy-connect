@@ -12,6 +12,13 @@ import {
   decryptQrToken,
 } from "../lib/crypto";
 import { intervalsOverlap } from "../lib/date";
+import {
+  arePhonesSame,
+  canonicalizePhone,
+  institutionFriendSchema,
+  phoneSchema,
+  studentProfileSchema,
+} from "../lib/validations/profile";
 
 function testGeoBoundaries() {
   assert.equal(EARTH_RADIUS_KM, 6371);
@@ -164,7 +171,66 @@ function testScheduleOverlaps() {
   );
 }
 
+function testInputValidations() {
+  assert.equal(canonicalizePhone("+91 98765 43210"), "9876543210");
+  assert.equal(canonicalizePhone("09876543210"), "9876543210");
+  assert.equal(arePhonesSame("+91 9876543210", "98765-43210"), true);
+  assert.equal(arePhonesSame("9876543210", "9876543211"), false);
+
+  assert.equal(phoneSchema.safeParse("9876543210").success, true);
+  assert.equal(phoneSchema.safeParse("+91 98765 43210").success, true);
+  assert.equal(phoneSchema.safeParse("12345").success, false);
+  assert.equal(phoneSchema.safeParse("0000000000").success, false);
+  assert.equal(phoneSchema.safeParse("9999999999").success, false);
+  assert.equal(phoneSchema.safeParse("abcdefghij").success, false);
+
+  assert.equal(
+    studentProfileSchema.safeParse({
+      name: "Ananya Sharma",
+      institution: "Sanskrithi School of Engineering",
+      department: "CSE",
+      year: "2nd Year",
+      phone: "9876543210",
+    }).success,
+    true
+  );
+  assert.equal(
+    studentProfileSchema.safeParse({
+      name: "123",
+      institution: "Sanskrithi School of Engineering",
+      department: "CSE",
+      year: "2nd Year",
+      phone: "9876543210",
+    }).success,
+    false
+  );
+
+  const parsedFriend = institutionFriendSchema.safeParse({
+    friendName: "Rahul Kumar",
+    department: "ECE",
+    year: "2nd Year",
+    rollOrEmail: "24xx1a0501",
+    phone: "9876543211",
+  });
+  assert.equal(parsedFriend.success, true);
+  if (parsedFriend.success) {
+    assert.equal(parsedFriend.data.rollOrEmail, "24XX1A0501");
+  }
+
+  assert.equal(
+    institutionFriendSchema.safeParse({
+      friendName: "Rahul Kumar",
+      department: "ECE",
+      year: "2nd Year",
+      rollOrEmail: "bad roll!",
+      phone: "9876543211",
+    }).success,
+    false
+  );
+}
+
 testGeoBoundaries();
 testPickerUniquenessAndCrypto();
 testScheduleOverlaps();
+testInputValidations();
 console.log("All Buddy Connect core verification assertions passed.");

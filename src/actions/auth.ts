@@ -3,10 +3,10 @@
 import { auth } from "@/lib/auth/server";
 import { getSession } from "@/lib/auth/session";
 import { db } from "@/db";
-import { profiles, travelOrigins, localities, programSettings, registrations } from "@/db/schema";
-import { profileSchema, travelOriginSchema } from "@/lib/validations/profile";
+import { profiles, travelOrigins, localities, programSettings, registrations, institutionFriends } from "@/db/schema";
+import { studentProfileSchema, travelOriginSchema, arePhonesSame, canonicalizePhone } from "@/lib/validations/profile";
 import { calculateHaversineKm, normalizeLocalityText, normalizePinCode } from "@/lib/geo";
-import { eq, and, or, sql } from "drizzle-orm";
+import { eq, and, ne, or, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
@@ -134,27 +134,71 @@ export async function updateProfileAction(
     return { error: "Please sign in to update your profile." };
   }
 
-  const parsed = profileSchema.safeParse({
-    name: formData.get("name"),
-    institution: formData.get("institution"),
-    department: formData.get("department"),
-    year: formData.get("year"),
+  const parsed = studentProfileSchema.safeParse({
+    name: String(formData.get("name") ?? ""),
+    institution: String(formData.get("institution") ?? ""),
+    department: String(formData.get("department") ?? ""),
+    year: String(formData.get("year") ?? ""),
+    phone: String(formData.get("phone") ?? ""),
   });
 
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message || "Invalid profile details." };
   }
 
-  await db
-    .update(profiles)
-    .set({
-      name: parsed.data.name,
-      institution: parsed.data.institution,
-      department: parsed.data.department,
-      year: parsed.data.year,
-      updatedAt: new Date(),
-    })
-    .where(eq(profiles.id, session.user.id));
+  const [existingFriend] = await db
+    .select({ phone: institutionFriends.phone })
+    .from(institutionFriends)
+    .where(eq(institutionFriends.participantId, session.user.id))
+    .limit(1);
+
+  if (existingFriend?.phone && arePhonesSame(parsed.data.phone, existingFriend.phone)) {
+    return {
+      error: "Your phone number cannot be the same as your friend's phone number.",
+    };
+  }
+
+  const phoneCanonical = canonicalizePhone(parsed.data.phone);
+
+  const [duplicateAccountPhone] = await db
+    .select({ id: profiles.id })
+    .from(profiles)
+    .where(
+      and(
+        eq(profiles.phoneCanonical, phoneCanonical),
+        ne(profiles.id, session.user.id)
+      )
+    )
+    .limit(1);
+
+  if (duplicateAccountPhone) {
+    return {
+      error: "This phone number is already used by another account.",
+    };
+  }
+
+  try {
+    await db
+      .update(profiles)
+      .set({
+        name: parsed.data.name,
+        institution: parsed.data.institution,
+        department: parsed.data.department,
+        year: parsed.data.year,
+        phone: parsed.data.phone,
+        phoneCanonical,
+        updatedAt: new Date(),
+      })
+      .where(eq(profiles.id, session.user.id));
+  } catch (err) {
+    const pgErr = err as { code?: string; cause?: { code?: string } };
+    if (pgErr?.code === "23505" || pgErr?.cause?.code === "23505") {
+      return {
+        error: "This phone number is already used by another account.",
+      };
+    }
+    throw err;
+  }
 
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/profile");
