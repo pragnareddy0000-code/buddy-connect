@@ -6,7 +6,7 @@ import {
   submitMultiRegistrationAction,
   type ActivityRegistrationOutcome,
 } from "@/actions/registrations";
-import { formatISTDateTime, formatISTTime, intervalsOverlap } from "@/lib/date";
+import { intervalsOverlap } from "@/lib/date";
 import {
   AlertCircle,
   AlertTriangle,
@@ -240,10 +240,7 @@ export function MultiRegisterForm({
                         {ev.schedules[0] && (
                           <span className="inline-flex items-center gap-1.5 text-[#FB923C]">
                             <Clock className="w-3.5 h-3.5 shrink-0" />
-                            <span>
-                              {formatISTDateTime(ev.schedules[0].startTime)} –{" "}
-                              {formatISTTime(ev.schedules[0].endTime)}
-                            </span>
+                            <span>Coming Soon</span>
                           </span>
                         )}
                       </div>

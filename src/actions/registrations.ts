@@ -14,7 +14,7 @@ import {
   encryptQrToken,
   generateRegistrationCode,
 } from "@/lib/crypto";
-import { intervalsOverlap, formatISTDateTime } from "@/lib/date";
+import { intervalsOverlap } from "@/lib/date";
 import { logAudit } from "@/lib/audit";
 import { sendRegistrationConfirmationEmail } from "@/lib/mail";
 import { and, eq, inArray } from "drizzle-orm";
@@ -183,8 +183,8 @@ export async function submitMultiRegistrationAction(
             ev.status !== "PUBLISHED"
               ? "This activity is not open for registration."
               : now < ev.registrationOpen
-              ? `Registration opens on ${formatISTDateTime(ev.registrationOpen)}.`
-              : `Registration closed on ${formatISTDateTime(ev.registrationClose)}.`,
+              ? "Registration opens soon."
+              : "Registration is currently closed.",
         };
       }
 
@@ -240,12 +240,11 @@ export async function submitMultiRegistrationAction(
         tx
       );
 
-      const evSlot = schedRows.find((s) => s.eventId === ev.id);
       newlyConfirmedForMail.push({
         eventTitle: ev.title,
         registrationCode,
         venue: ev.venue,
-        scheduleText: evSlot ? formatISTDateTime(evSlot.startTime) : "See My Buddy Connect",
+        scheduleText: "Coming Soon",
       });
 
       return {

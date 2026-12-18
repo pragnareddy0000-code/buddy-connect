@@ -13,7 +13,6 @@ import {
   getPublishedEventsWithDetails,
 } from "@/db/queries/events";
 import { getSession } from "@/lib/auth/session";
-import { formatISTDateTime, formatISTTime } from "@/lib/date";
 import { Hero } from "@/components/buddy/landing/hero";
 import { FestivalCountdown } from "@/components/buddy/landing/countdown";
 import { FAQ } from "@/components/buddy/landing/faq";
@@ -31,18 +30,6 @@ export default async function HomePage() {
   ]);
 
   const isAdmin = session?.user.role === "ADMIN";
-
-  const earliestSchedule = scheduleItems[0];
-  const targetIso = earliestSchedule
-    ? new Date(earliestSchedule.startTime).toISOString()
-    : "2026-12-28T09:30:00+05:30";
-  const eventDateLabel = earliestSchedule
-    ? `${formatISTDateTime(earliestSchedule.startTime)} • ${
-        settings?.campusName ?? "Sanskrithi School of Engineering"
-      }`
-    : `BUDDY CONNECT 2026 • ${
-        settings?.campusName ?? "Sanskrithi School of Engineering"
-      }`;
 
   // Deduplicate coordinators assigned across published activities
   const coordinatorMap = new Map<
@@ -79,8 +66,12 @@ export default async function HomePage() {
       {/* Section 1: Hero */}
       <Hero isAdmin={isAdmin} />
 
-      {/* Countdown Banner */}
-      <FestivalCountdown targetIso={targetIso} eventDateLabel={eventDateLabel} />
+      {/* Coming Soon Banner */}
+      <FestivalCountdown
+        campusName={
+          settings?.campusName ?? "Sanskrithi School of Engineering"
+        }
+      />
 
       {/* Section 2: About & Stats (Warm Cream Contrast Band) */}
       <section className="w-full py-16 sm:py-24 lg:py-28 px-4 sm:px-6 bg-[#F8FAFF] text-[#0B162C]">
@@ -215,7 +206,6 @@ export default async function HomePage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {publishedEvents.map((ev, index) => {
-                const firstSchedule = ev.schedules[0];
                 const poster = getHomepageEventPoster(
                   ev.slug,
                   ev.posterUrl,
@@ -258,12 +248,10 @@ export default async function HomePage() {
                           <MapPin className="w-3.5 h-3.5 text-[#EA580C] shrink-0" />
                           <span className="truncate">{ev.venue}</span>
                         </div>
-                        {firstSchedule && (
-                          <div className="flex items-center gap-2">
-                            <Calendar className="w-3.5 h-3.5 text-[#EA580C] shrink-0" />
-                            <span>{formatISTDateTime(firstSchedule.startTime)}</span>
-                          </div>
-                        )}
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-3.5 h-3.5 text-[#EA580C] shrink-0" />
+                          <span>Coming Soon</span>
+                        </div>
                         {ev.speakerInfo && (
                           <div className="flex items-center gap-2">
                             <Mic className="w-3.5 h-3.5 text-[#EA580C] shrink-0" />
@@ -335,7 +323,7 @@ export default async function HomePage() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold tracking-wider uppercase text-[#FB923C]">
-                        {formatISTTime(item.startTime)} — {formatISTTime(item.endTime)}
+                        Coming Soon
                       </span>
                       {item.sessionLabel && (
                         <span className="px-2.5 py-0.5 rounded-full bg-[#2563EB]/25 border border-[#3B82F6] text-[#93C5FD] text-[10px] font-bold uppercase tracking-wider">

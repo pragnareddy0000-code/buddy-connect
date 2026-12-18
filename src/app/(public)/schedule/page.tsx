@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { getPublicSchedule } from "@/db/queries/events";
-import { formatISTDate, formatISTTime } from "@/lib/date";
 import { Clock, MapPin, Accessibility } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +12,7 @@ export default async function PublicSchedulePage() {
       <div className="border-b border-[#3B82F6]/25 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#FB923C]">
-            India Standard Time (IST)
+            Coming Soon
           </span>
           <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#F8FAFF] mt-1">
             Program Schedule
@@ -40,7 +39,7 @@ export default async function PublicSchedulePage() {
             >
               <div className="space-y-1.5">
                 <div className="text-xs font-semibold text-[#FB923C]">
-                  {formatISTDate(slot.startTime)}
+                  Coming Soon
                 </div>
                 <Link
                   href={`/events/${slot.eventSlug}`}
@@ -68,7 +67,7 @@ export default async function PublicSchedulePage() {
               <div className="sm:text-right shrink-0">
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0B162C] border border-[#3B82F6]/30 text-xs font-semibold text-[#FB923C]">
                   <Clock className="w-3.5 h-3.5" />
-                  {formatISTTime(slot.startTime)} – {formatISTTime(slot.endTime)}
+                  Coming Soon
                 </span>
               </div>
             </div>

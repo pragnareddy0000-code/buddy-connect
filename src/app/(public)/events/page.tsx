@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getPublishedEventsWithDetails } from "@/db/queries/events";
-import { formatISTDateTime } from "@/lib/date";
 import { getEventPoster } from "@/lib/event-posters";
 import { MapPin, Clock, Users, Accessibility, ArrowRight } from "lucide-react";
 
@@ -37,7 +36,6 @@ export default async function EventsPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {events.map((ev) => {
-            const firstSlot = ev.schedules[0];
             const poster = getEventPoster(ev.slug, ev.posterUrl);
             return (
               <div
@@ -73,12 +71,10 @@ export default async function EventsPage() {
                         <MapPin className="w-4 h-4 text-[#FB923C] shrink-0" />
                         <span>{ev.venue}</span>
                       </div>
-                      {firstSlot && (
-                        <div className="flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-[#FB923C] shrink-0" />
-                          <span>{formatISTDateTime(firstSlot.startTime)}</span>
-                        </div>
-                      )}
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-[#FB923C] shrink-0" />
+                        <span>Coming Soon</span>
+                      </div>
                       {ev.accessibilityInfo && (
                         <div className="flex items-start gap-2">
                           <Accessibility className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />

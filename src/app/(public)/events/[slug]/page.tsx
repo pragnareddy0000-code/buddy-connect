@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { getPublishedEventBySlug } from "@/db/queries/events";
-import { formatISTDateTime, formatISTTime } from "@/lib/date";
 import { getEventPoster } from "@/lib/event-posters";
 import { formatCoordinatorSlotLabel } from "@/lib/coordinator-labels";
 import {
@@ -81,14 +80,9 @@ export default async function EventDetailPage({
 
             <div className="p-4 rounded-xl bg-[#0B162C] border border-[#3B82F6]/25 space-y-1">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#FB923C]">
-                <Clock className="w-4 h-4" /> Registration Window (IST)
+                <Clock className="w-4 h-4" /> Date &amp; Time
               </div>
-              <p className="text-xs text-[#F8FAFF]/80">
-                Opens: {formatISTDateTime(ev.registrationOpen)}
-              </p>
-              <p className="text-xs text-[#F8FAFF]/80">
-                Closes: {formatISTDateTime(ev.registrationClose)}
-              </p>
+              <p className="text-sm text-[#F8FAFF] font-medium">Coming Soon</p>
             </div>
           </div>
 
@@ -119,7 +113,7 @@ export default async function EventDetailPage({
           {/* Schedule Slots */}
           <div className="space-y-3">
             <h2 className="font-serif text-2xl font-bold text-[#F8FAFF]">
-              Schedule Slots (IST)
+              Schedule Slots
             </h2>
             <div className="space-y-2">
               {ev.schedules.map((slot) => (
@@ -134,7 +128,7 @@ export default async function EventDetailPage({
                     <div className="text-xs text-[#F8FAFF]/65">{slot.venue}</div>
                   </div>
                   <div className="text-xs font-semibold text-[#FB923C]">
-                    {formatISTDateTime(slot.startTime)} – {formatISTTime(slot.endTime)}
+                    Coming Soon
                   </div>
                 </div>
               ))}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { cancelRegistrationAction } from "@/actions/registrations";
-import { formatISTDateTime, formatISTTime } from "@/lib/date";
+import { formatISTTime } from "@/lib/date";
 import {
   MapPin,
   Clock,
@@ -134,9 +134,7 @@ export function QrPassCard({ registration }: QrPassCardProps) {
             {registration.schedules.map((s) => (
               <div key={s.id} className="flex items-center gap-2 text-[#FB923C]">
                 <Clock className="w-4 h-4 shrink-0" />
-                <span>
-                  {formatISTDateTime(s.startTime)} – {formatISTTime(s.endTime)}
-                </span>
+                <span>Coming Soon</span>
               </div>
             ))}
           </div>
