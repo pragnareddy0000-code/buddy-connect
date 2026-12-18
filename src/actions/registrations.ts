@@ -15,6 +15,7 @@ import {
   generateRegistrationCode,
 } from "@/lib/crypto";
 import { intervalsOverlap } from "@/lib/date";
+import { REGISTRATIONS_COMING_SOON } from "@/config/site";
 import { logAudit } from "@/lib/audit";
 import { sendRegistrationConfirmationEmail } from "@/lib/mail";
 import { and, eq, inArray } from "drizzle-orm";
@@ -47,6 +48,12 @@ export async function submitMultiRegistrationAction(
   _prevState: MultiRegistrationActionState | null,
   formData: FormData
 ): Promise<MultiRegistrationActionState> {
+  if (REGISTRATIONS_COMING_SOON) {
+    return {
+      error: "Activity registrations are coming soon and are currently closed.",
+    };
+  }
+
   const actor = await getAuthorizedActor();
   if (!actor) {
     return { error: "Please sign in to register for activities." };

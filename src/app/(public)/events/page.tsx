@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getPublishedEventsWithDetails } from "@/db/queries/events";
+import { REGISTRATIONS_COMING_SOON } from "@/config/site";
 import { getEventPoster } from "@/lib/event-posters";
 import { MapPin, Clock, Users, Accessibility, ArrowRight } from "lucide-react";
 
@@ -21,12 +22,18 @@ export default async function EventsPage() {
           </h1>
         </div>
 
-        <Link
-          href="/register"
-          className="min-h-[48px] px-6 py-3 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
-        >
-          Register free <ArrowRight className="w-4 h-4" />
-        </Link>
+        {REGISTRATIONS_COMING_SOON ? (
+          <span className="min-h-[48px] px-6 py-3 rounded-full bg-[#132242] text-[#FB923C] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center shrink-0">
+            Registrations Coming Soon
+          </span>
+        ) : (
+          <Link
+            href="/register"
+            className="min-h-[48px] px-6 py-3 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
+          >
+            Register free <ArrowRight className="w-4 h-4" />
+          </Link>
+        )}
       </div>
 
       {events.length === 0 ? (
@@ -97,12 +104,18 @@ export default async function EventsPage() {
                     >
                       View details
                     </Link>
-                    <Link
-                      href={`/register?activity=${encodeURIComponent(ev.slug)}`}
-                      className="min-h-[44px] px-5 inline-flex items-center justify-center rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 text-xs font-bold uppercase tracking-wider transition-colors"
-                    >
-                      Register free
-                    </Link>
+                    {REGISTRATIONS_COMING_SOON ? (
+                      <span className="min-h-[44px] px-5 inline-flex items-center justify-center rounded-full bg-[#0B162C] text-[#FB923C] border border-[#FB923C]/40 text-xs font-bold uppercase tracking-wider">
+                        Coming Soon
+                      </span>
+                    ) : (
+                      <Link
+                        href={`/register?activity=${encodeURIComponent(ev.slug)}`}
+                        className="min-h-[44px] px-5 inline-flex items-center justify-center rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 text-xs font-bold uppercase tracking-wider transition-colors"
+                      >
+                        Register free
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>

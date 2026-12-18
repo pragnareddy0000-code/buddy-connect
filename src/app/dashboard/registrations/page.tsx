@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireAuth } from "@/lib/auth/permissions";
+import { REGISTRATIONS_COMING_SOON } from "@/config/site";
 import { getMyBuddyConnectData } from "@/db/queries/registrations";
 import { QrPassCard } from "@/components/buddy/qr-pass-card";
 
@@ -20,12 +21,18 @@ export default async function DashboardRegistrationsPage() {
             All Registrations &amp; Passes
           </h1>
         </div>
-        <Link
-          href="/register"
-          className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center shrink-0 transition-colors"
-        >
-          + Register for Activities
-        </Link>
+        {REGISTRATIONS_COMING_SOON ? (
+          <span className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full bg-[#0B162C] text-[#FB923C] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center shrink-0">
+            Registrations Coming Soon
+          </span>
+        ) : (
+          <Link
+            href="/register"
+            className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center shrink-0 transition-colors"
+          >
+            + Register for Activities
+          </Link>
+        )}
       </div>
 
       {data.registrations.length === 0 ? (

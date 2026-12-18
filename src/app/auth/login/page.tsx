@@ -3,7 +3,7 @@
 import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { authClient } from "@/lib/auth/client";
+import { authClient, getAuthErrorMessage } from "@/lib/auth/client";
 import { BuddyLogo } from "@/components/buddy/buddy-logo";
 import { AlertCircle } from "lucide-react";
 
@@ -45,16 +45,7 @@ function LoginForm() {
       router.push(target);
       router.refresh();
     } catch (err) {
-      const message =
-        err instanceof Error && err.message
-          ? err.message
-          : typeof err === "object" &&
-            err !== null &&
-            "message" in err &&
-            typeof (err as { message?: unknown }).message === "string"
-          ? (err as { message: string }).message
-          : "Invalid email or password.";
-      setError(message);
+      setError(getAuthErrorMessage(err, "Invalid email or password."));
       setLoading(false);
     }
   }

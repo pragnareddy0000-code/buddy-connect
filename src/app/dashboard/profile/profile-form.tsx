@@ -8,6 +8,7 @@ import {
   deleteInstitutionFriendAction,
 } from "@/actions/friends";
 import { arePhonesSame } from "@/lib/validations/profile";
+import { REGISTRATIONS_COMING_SOON } from "@/config/site";
 import type { InstitutionFriend, Profile } from "@/db/schema";
 import {
   AlertCircle,
@@ -439,10 +440,13 @@ export function ProfileForms({ user, friend }: ProfileFormsProps) {
       {/* Next Step Navigation */}
       <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
         <Link
-          href="/register"
+          href={REGISTRATIONS_COMING_SOON ? "/dashboard" : "/register"}
           className="w-full sm:w-auto min-h-[46px] px-6 py-3 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 transition-colors"
         >
-          Continue to Register Activities <ArrowRight className="w-4 h-4" />
+          {REGISTRATIONS_COMING_SOON
+            ? "Continue to My Buddy Connect"
+            : "Continue to Register Activities"}{" "}
+          <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
     </div>

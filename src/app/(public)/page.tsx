@@ -13,6 +13,7 @@ import {
   getPublishedEventsWithDetails,
 } from "@/db/queries/events";
 import { getSession } from "@/lib/auth/session";
+import { REGISTRATIONS_COMING_SOON } from "@/config/site";
 import { Hero } from "@/components/buddy/landing/hero";
 import { FestivalCountdown } from "@/components/buddy/landing/countdown";
 import { FAQ } from "@/components/buddy/landing/faq";
@@ -161,7 +162,7 @@ export default async function HomePage() {
                 FREE
               </div>
               <div className="text-[10px] sm:text-[11px] font-bold tracking-[0.18em] sm:tracking-[0.22em] text-[#EA580C] uppercase">
-                OPEN REGISTRATION
+                {REGISTRATIONS_COMING_SOON ? "REGISTRATIONS COMING SOON" : "OPEN REGISTRATION"}
               </div>
             </div>
           </div>
@@ -267,14 +268,19 @@ export default async function HomePage() {
                         >
                           Details
                         </Link>
-                        {!isAdmin && (
-                          <Link
-                            href="/register"
-                            className="flex-1 text-center py-2.5 rounded-full bg-[#EA580C] text-[#F8FAFF] text-xs font-bold tracking-wider uppercase hover:bg-[#C2410C] transition-colors"
-                          >
-                            Register
-                          </Link>
-                        )}
+                        {!isAdmin &&
+                          (REGISTRATIONS_COMING_SOON ? (
+                            <span className="flex-1 text-center py-2.5 rounded-full bg-[#EA580C]/15 border border-[#EA580C]/35 text-[#EA580C] text-xs font-bold tracking-wider uppercase">
+                              Coming Soon
+                            </span>
+                          ) : (
+                            <Link
+                              href="/register"
+                              className="flex-1 text-center py-2.5 rounded-full bg-[#EA580C] text-[#F8FAFF] text-xs font-bold tracking-wider uppercase hover:bg-[#C2410C] transition-colors"
+                            >
+                              Register
+                            </Link>
+                          ))}
                       </div>
                     </div>
                   </div>
@@ -311,7 +317,7 @@ export default async function HomePage() {
 
             {scheduleItems.length === 0 ? (
               <div className="rounded-2xl border border-[#3B82F6]/25 bg-[#0B162C] p-8 text-sm text-[#F8FAFF]/70">
-                Session timings will be published shortly.
+                Coming Soon
               </div>
             ) : (
               <div className="space-y-4">

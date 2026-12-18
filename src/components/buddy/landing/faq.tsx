@@ -10,7 +10,7 @@ const faqs = [
   },
   {
     q: "HOW DO I REGISTER FOR ACTIVITIES?",
-    a: "Sign in with your student account, open Register Activities, and choose the sessions you would like to attend. Your digital QR passes are generated immediately in My Buddy Connect.",
+    a: "Activity registrations are coming soon. Create your student account and complete your profile now so you are ready as soon as registrations open.",
   },
   {
     q: "DO I HAVE TO PAY ANY REGISTRATION FEE?",

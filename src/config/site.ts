@@ -1,3 +1,5 @@
+export const REGISTRATIONS_COMING_SOON = true;
+
 export const siteConfig = {
   name: "Buddy Connect 2026",
   shortName: "Buddy Connect",

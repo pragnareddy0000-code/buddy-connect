@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { getPublishedEventBySlug } from "@/db/queries/events";
+import { REGISTRATIONS_COMING_SOON } from "@/config/site";
 import { getEventPoster } from "@/lib/event-posters";
 import { formatCoordinatorSlotLabel } from "@/lib/coordinator-labels";
 import {
@@ -161,12 +162,18 @@ export default async function EventDetailPage({
           </div>
 
           <div className="pt-4 border-t border-[#3B82F6]/20 flex flex-col sm:flex-row gap-3">
-            <Link
-              href={`/register?activity=${encodeURIComponent(ev.slug)}`}
-              className="flex-1 min-h-[48px] inline-flex items-center justify-center rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest px-6 transition-colors"
-            >
-              Register free for this activity
-            </Link>
+            {REGISTRATIONS_COMING_SOON ? (
+              <span className="flex-1 min-h-[48px] inline-flex items-center justify-center rounded-full bg-[#0B162C] text-[#FB923C] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest px-6">
+                Registrations Coming Soon
+              </span>
+            ) : (
+              <Link
+                href={`/register?activity=${encodeURIComponent(ev.slug)}`}
+                className="flex-1 min-h-[48px] inline-flex items-center justify-center rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest px-6 transition-colors"
+              >
+                Register free for this activity
+              </Link>
+            )}
             <Link
               href="/dashboard"
               className="min-h-[48px] inline-flex items-center justify-center rounded-full bg-[#0B162C] border border-[#3B82F6]/30 hover:border-[#FB923C] text-[#F8FAFF] font-semibold text-xs uppercase tracking-wider px-6 transition-colors"

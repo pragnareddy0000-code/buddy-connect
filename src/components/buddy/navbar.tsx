@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { BuddyLogo } from "./buddy-logo";
+import { REGISTRATIONS_COMING_SOON } from "@/config/site";
 
 interface NavbarProps {
   userRole?: string | null;
@@ -62,15 +63,21 @@ export function Navbar({ userRole }: NavbarProps) {
             </Link>
           )}
 
-          {userRole !== "ADMIN" && (
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-1 sm:gap-2 bg-[#EA580C] text-[#F8FAFF] px-2.5 sm:px-5 py-2 sm:py-2.5 rounded text-[10px] sm:text-xs font-bold tracking-[0.06em] sm:tracking-[0.12em] uppercase border border-[#FB923C]/40 shadow-lg shadow-[#EA580C]/30 hover:bg-[#F97316] hover:-translate-y-0.5 transition-all whitespace-nowrap"
-            >
-              Register Free
-              <span>→</span>
-            </Link>
-          )}
+          {userRole !== "ADMIN" &&
+            (REGISTRATIONS_COMING_SOON ? (
+              <span className="inline-flex items-center gap-1 sm:gap-2 bg-[#EA580C]/20 text-[#FB923C] px-2.5 sm:px-4 py-2 rounded text-[10px] sm:text-xs font-bold tracking-[0.06em] sm:tracking-[0.12em] uppercase border border-[#FB923C]/40 whitespace-nowrap">
+                <span className="sm:hidden">Coming Soon</span>
+                <span className="hidden sm:inline">Registrations Coming Soon</span>
+              </span>
+            ) : (
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-1 sm:gap-2 bg-[#EA580C] text-[#F8FAFF] px-2.5 sm:px-5 py-2 sm:py-2.5 rounded text-[10px] sm:text-xs font-bold tracking-[0.06em] sm:tracking-[0.12em] uppercase border border-[#FB923C]/40 shadow-lg shadow-[#EA580C]/30 hover:bg-[#F97316] hover:-translate-y-0.5 transition-all whitespace-nowrap"
+              >
+                Register Free
+                <span>→</span>
+              </Link>
+            ))}
         </div>
       </div>
     </header>

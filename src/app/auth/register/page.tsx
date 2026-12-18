@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth/client";
+import { authClient, getAuthErrorMessage } from "@/lib/auth/client";
 import {
   cleanupUnverifiedSignupAction,
   prepareEmailRegistrationAction,
@@ -99,8 +99,8 @@ export default function RegisterPage() {
 
       setTempPassword(initialPassword);
       setStep("verify");
-    } catch {
-      setError("Unable to send verification code. Please try again.");
+    } catch (err) {
+      setError(getAuthErrorMessage(err, "Unable to send verification code. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -131,8 +131,8 @@ export default function RegisterPage() {
 
       setStatus("Email verified! Now enter your password to complete signup and sign in.");
       setStep("password");
-    } catch {
-      setError("Could not verify code. Please try again.");
+    } catch (err) {
+      setError(getAuthErrorMessage(err, "Could not verify code. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -152,8 +152,8 @@ export default function RegisterPage() {
       } else {
         setStatus("A fresh verification code was sent to your inbox.");
       }
-    } catch {
-      setError("Could not resend verification code.");
+    } catch (err) {
+      setError(getAuthErrorMessage(err, "Could not resend verification code."));
     } finally {
       setLoading(false);
     }
@@ -239,8 +239,8 @@ export default function RegisterPage() {
       setTempPassword(null);
       router.push("/auth/post-login?next=%2Fdashboard%2Fprofile%3Fonboarding%3D1");
       router.refresh();
-    } catch {
-      setError("Could not complete registration. Please try again.");
+    } catch (err) {
+      setError(getAuthErrorMessage(err, "Could not complete registration. Please try again."));
       setLoading(false);
     }
   }

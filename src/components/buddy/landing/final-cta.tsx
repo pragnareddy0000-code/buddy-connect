@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { REGISTRATIONS_COMING_SOON } from "@/config/site";
 
 type FinalCtaProps = {
   isAdmin?: boolean;
@@ -31,6 +32,10 @@ export function FinalCta({ isAdmin = false }: FinalCtaProps) {
           >
             Explore Activities <ArrowRight className="w-5 h-5" />
           </a>
+        ) : REGISTRATIONS_COMING_SOON ? (
+          <span className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-4 sm:py-5 rounded-full bg-[#132242] text-[#FB923C] border border-[#FB923C]/45 font-bold text-xs sm:text-sm tracking-widest uppercase">
+            Registrations Coming Soon
+          </span>
         ) : (
           <Link
             href="/register"

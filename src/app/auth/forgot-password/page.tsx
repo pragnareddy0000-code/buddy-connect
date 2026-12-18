@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth/client";
+import { authClient, getAuthErrorMessage } from "@/lib/auth/client";
 import { BuddyLogo } from "@/components/buddy/buddy-logo";
 import { AlertCircle, KeyRound } from "lucide-react";
 
@@ -16,6 +16,24 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+
+  async function requestRecoveryOtp(): Promise<boolean> {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError("Please enter a valid email address.");
+      return false;
+    }
+    const { error: reqErr } = await authClient.emailOtp.sendVerificationOtp({
+      email: normalizedEmail,
+      type: "forget-password",
+    });
+    if (reqErr) {
+      setError(reqErr.message || "Could not send recovery code.");
+      return false;
+    }
+    return true;
+  }
 
   async function handleRequestCode(e: React.FormEvent) {
     e.preventDefault();
@@ -23,21 +41,29 @@ export default function ForgotPasswordPage() {
     setMessage(null);
     setLoading(true);
     try {
-      const { error: reqErr } = await authClient.emailOtp.sendVerificationOtp({
-        email: email.trim().toLowerCase(),
-        type: "forget-password",
-      });
-      if (reqErr) {
-        setError(reqErr.message || "Could not send recovery code.");
-        setLoading(false);
-        return;
-      }
+      const ok = await requestRecoveryOtp();
+      if (!ok) return;
       setMessage("If that email has an account, a recovery code has been sent.");
       setStep("reset");
-    } catch {
-      setError("Failed to request password reset.");
+    } catch (err) {
+      setError(getAuthErrorMessage(err, "Failed to request password reset."));
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleResendCode() {
+    setError(null);
+    setMessage(null);
+    setResending(true);
+    try {
+      const ok = await requestRecoveryOtp();
+      if (!ok) return;
+      setMessage("A fresh recovery code has been sent if that email has an account.");
+    } catch (err) {
+      setError(getAuthErrorMessage(err, "Could not resend recovery code. Please try again."));
+    } finally {
+      setResending(false);
     }
   }
 
@@ -45,6 +71,10 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setError(null);
     setMessage(null);
+    if (otp.trim().length < 6) {
+      setError("Please enter the 6-digit recovery code sent to your email.");
+      return;
+    }
     if (password.length < 8) {
       setError("New password must be at least 8 characters.");
       return;
@@ -62,8 +92,8 @@ export default function ForgotPasswordPage() {
         return;
       }
       router.push("/auth/login");
-    } catch {
-      setError("Password reset failed. Please try again.");
+    } catch (err) {
+      setError(getAuthErrorMessage(err, "Password reset failed. Please try again."));
       setLoading(false);
     }
   }
@@ -167,11 +197,35 @@ export default function ForgotPasswordPage() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || resending}
               className="w-full min-h-[48px] py-3 bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest rounded-full transition-colors disabled:opacity-50 cursor-pointer"
             >
               {loading ? "Resetting..." : "Set new password"}
             </button>
+
+            <div className="flex items-center justify-between text-xs pt-1">
+              <button
+                type="button"
+                onClick={handleResendCode}
+                disabled={loading || resending}
+                className="text-[#FB923C] font-semibold hover:underline disabled:opacity-50 cursor-pointer"
+              >
+                {resending ? "Resending code..." : "Resend code"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setMessage(null);
+                  setOtp("");
+                  setStep("request");
+                }}
+                disabled={loading || resending}
+                className="text-[#F8FAFF]/65 hover:text-[#FB923C] cursor-pointer"
+              >
+                Change email
+              </button>
+            </div>
           </form>
         )}
 

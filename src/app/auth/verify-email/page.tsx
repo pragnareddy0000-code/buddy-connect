@@ -3,7 +3,7 @@
 import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { authClient } from "@/lib/auth/client";
+import { authClient, getAuthErrorMessage } from "@/lib/auth/client";
 import { BuddyLogo } from "@/components/buddy/buddy-logo";
 import { AlertCircle, MailCheck } from "lucide-react";
 
@@ -18,6 +18,7 @@ function VerifyEmailForm() {
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
 
   async function handleVerify(e: React.FormEvent) {
     e.preventDefault();
@@ -40,8 +41,8 @@ function VerifyEmailForm() {
       setStatus("Email verified! Redirecting to your Buddy Connect setup...");
       router.push("/register");
       router.refresh();
-    } catch {
-      setError("Could not verify code. Please try again.");
+    } catch (err) {
+      setError(getAuthErrorMessage(err, "Could not verify code. Please try again."));
       setLoading(false);
     }
   }
@@ -49,21 +50,29 @@ function VerifyEmailForm() {
   async function handleResend() {
     setError(null);
     setStatus(null);
-    if (!email.trim()) {
-      setError("Enter your email address first.");
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError("Enter a valid email address first.");
       return;
     }
 
-    const { error: resendErr } = await authClient.emailOtp.sendVerificationOtp({
-      email: email.trim().toLowerCase(),
-      type: "email-verification",
-    });
+    setResending(true);
+    try {
+      const { error: resendErr } = await authClient.emailOtp.sendVerificationOtp({
+        email: normalizedEmail,
+        type: "email-verification",
+      });
 
-    if (resendErr) {
-      setError(resendErr.message || "Failed to send verification code.");
-      return;
+      if (resendErr) {
+        setError(resendErr.message || "Failed to send verification code.");
+        return;
+      }
+      setStatus("A fresh verification code was sent to your inbox.");
+    } catch (err) {
+      setError(getAuthErrorMessage(err, "Failed to send verification code."));
+    } finally {
+      setResending(false);
     }
-    setStatus("A fresh verification code was sent to your inbox.");
   }
 
   return (
@@ -133,7 +142,7 @@ function VerifyEmailForm() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || resending}
             className="w-full min-h-[48px] py-3 bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest rounded-full transition-colors disabled:opacity-50 cursor-pointer"
           >
             {loading ? "Verifying..." : "Verify email"}
@@ -144,9 +153,10 @@ function VerifyEmailForm() {
           <button
             type="button"
             onClick={handleResend}
-            className="text-[#FB923C] font-semibold hover:underline cursor-pointer"
+            disabled={loading || resending}
+            className="text-[#FB923C] font-semibold hover:underline disabled:opacity-50 cursor-pointer"
           >
-            Send / resend code
+            {resending ? "Sending code..." : "Send / resend code"}
           </button>
           <Link href="/auth/login" className="text-[#F8FAFF]/65 hover:text-[#FB923C]">
             Back to Sign in

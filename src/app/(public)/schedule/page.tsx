@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getPublicSchedule } from "@/db/queries/events";
+import { REGISTRATIONS_COMING_SOON } from "@/config/site";
 import { Clock, MapPin, Accessibility } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -18,12 +19,18 @@ export default async function PublicSchedulePage() {
             Program Schedule
           </h1>
         </div>
-        <Link
-          href="/register"
-          className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center transition-colors"
-        >
-          Register free
-        </Link>
+        {REGISTRATIONS_COMING_SOON ? (
+          <span className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#132242] text-[#FB923C] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center">
+            Registrations Coming Soon
+          </span>
+        ) : (
+          <Link
+            href="/register"
+            className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-[#F8FAFF] border border-[#FB923C]/40 font-bold text-xs uppercase tracking-widest inline-flex items-center justify-center transition-colors"
+          >
+            Register free
+          </Link>
+        )}
       </div>
 
       {slots.length === 0 ? (

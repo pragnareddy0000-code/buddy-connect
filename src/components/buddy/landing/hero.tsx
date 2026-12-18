@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { REGISTRATIONS_COMING_SOON } from "@/config/site";
 
 type HeroProps = {
   isAdmin?: boolean;
@@ -86,6 +87,10 @@ export function Hero({ isAdmin = false }: HeroProps) {
             >
               View Schedule
             </a>
+          ) : REGISTRATIONS_COMING_SOON ? (
+            <span className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-full border border-[#FB923C]/40 text-[#FB923C] bg-[#132242]/80 backdrop-blur-sm font-semibold text-xs sm:text-sm tracking-widest uppercase text-center">
+              Registrations Coming Soon
+            </span>
           ) : (
             <Link
               href="/register"

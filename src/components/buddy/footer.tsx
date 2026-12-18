@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BuddyLogo } from "./buddy-logo";
+import { REGISTRATIONS_COMING_SOON } from "@/config/site";
 
 export function Footer() {
   return (
@@ -9,17 +10,23 @@ export function Footer() {
           <div>
             <BuddyLogo size="lg" />
             <p className="mt-3 text-sm text-[#F8FAFF]/65 max-w-md">
-              Free campus peer networking, guided campus tour, international tech expert session, study abroad pathways, and team games. All schedule times are in India Standard Time (IST).
+              Free campus peer networking, guided campus tour, international tech expert session, study abroad pathways, and team games. Schedule and registration dates will be announced soon.
             </p>
           </div>
 
           <div className="w-full md:w-auto flex flex-wrap gap-4">
-            <Link
-              href="/register"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#EA580C] text-[#F8FAFF] px-6 py-3 rounded text-xs font-bold tracking-[0.14em] uppercase border border-[#FB923C]/40 hover:bg-[#F97316] transition-all"
-            >
-              Register Free →
-            </Link>
+            {REGISTRATIONS_COMING_SOON ? (
+              <span className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#EA580C]/20 text-[#FB923C] px-6 py-3 rounded text-xs font-bold tracking-[0.14em] uppercase border border-[#FB923C]/40">
+                Registrations Coming Soon
+              </span>
+            ) : (
+              <Link
+                href="/register"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#EA580C] text-[#F8FAFF] px-6 py-3 rounded text-xs font-bold tracking-[0.14em] uppercase border border-[#FB923C]/40 hover:bg-[#F97316] transition-all"
+              >
+                Register Free →
+              </Link>
+            )}
           </div>
         </div>
 
